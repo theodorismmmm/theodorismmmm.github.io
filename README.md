@@ -4,7 +4,9 @@ Diese Version der Seite erweitert das eingebettete Spiel um:
 
 - Steuerungs-Hinweise für **WASD + Pfeiltasten**
 - einen **Menü-Button unten rechts**
-- ein erstes **Touch-Control-Feature als Platzhalter**
+- **Touch-Steuerung** mit **Joystick** oder **D-Pad** (umschaltbar)
+- **Vollbild-Button** für das Spiel
+- **Tutorial-Button**, um die Regeln jederzeit wieder zu öffnen
 - **Leaderboard + Login/Registrierung** mit **Benutzername + Passwort**
 - **Statusanzeige** für Scores: wartend ⏰, bestätigt ✅, abgelehnt ❌
 - eine **erste Besuchs-Ansicht** mit Lade-Screen und Regeln
@@ -34,18 +36,15 @@ const APP_CONFIG = {
 };
 ```
 
-## Auth-Logik: nur Benutzername + Passwort
+## Auth-Logik: nur Benutzername + Passwort (ohne E-Mail)
 
-Supabase Auth arbeitet standardmäßig mit `email + password`. Damit die Oberfläche trotzdem **nur Benutzername + Passwort** zeigt, nutzt die Seite intern eine technische E-Mail nach diesem Muster:
+Die Seite nutzt für neue Accounts **anonyme Supabase-Sessions** und speichert Login-Daten lokal im Browser.
+Damit entfällt E-Mail-Registrierung vollständig (kein `email rate limit exceeded` durch Bestätigungs-Mails).
 
-```text
-<username>@two-ball-3d.local
-```
+Wichtig:
 
-Beispiel:
-
-- Benutzername: `max`
-- intern verwendete E-Mail: `max@two-ball-3d.local`
+- Accounts sind damit **geräte-/browser-lokal**.
+- Benutzername + Passwort werden lokal für den Login auf diesem Gerät verwendet.
 
 ### Empfehlung in Supabase
 
