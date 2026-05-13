@@ -929,6 +929,16 @@
                 return;
             }
 
+            if (currentSession) {
+                const { error: signOutError } = await supabaseClient.auth.signOut();
+                if (signOutError) {
+                    showMessage("error", signOutError.message);
+                    return;
+                }
+                currentSession = null;
+                currentProfile = null;
+            }
+
             const localAccounts = loadLocalAccounts();
             if (localAccounts[username]) {
                 showMessage("error", "Benutzername bereits lokal registriert. Bitte einloggen.");
