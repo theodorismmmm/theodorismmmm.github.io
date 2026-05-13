@@ -579,7 +579,7 @@
             </div>
             <div class="field">
                 <label class="field-label" for="passwordInput">Passwort</label>
-                <input id="passwordInput" type="password" minlength="12" placeholder="mind. 12 Zeichen" autocomplete="current-password" />
+                <input id="passwordInput" type="password" minlength="12" placeholder="mind. 12 Zeichen" autocomplete="new-password" />
             </div>
             <div class="row" style="margin-top:12px">
                 <button class="btn btn-w" id="signUpButton" style="flex:1">Registrieren</button>
@@ -1064,7 +1064,7 @@
                 passwordVerifier = await createPasswordVerifier(password);
                 encryptedRefreshToken = await encryptSecret(currentSession.refresh_token, password);
             } catch (error) {
-                showMessage("error", error?.message || "Lokale Anmeldung fehlgeschlagen.");
+                showMessage("error", error?.message || "Passwort oder Sessiondaten konnten nicht sicher verarbeitet werden.");
                 return;
             }
             localAccounts[username] = {
@@ -1304,6 +1304,12 @@
                 elements.touchHint.textContent = "Joystick ziehen zum Steuern";
             }
 
+            function maybeResetJoystick() {
+                if (pointerActive) {
+                    resetJoystick();
+                }
+            }
+
             function moveJoystick(clientX, clientY) {
                 const rect = joystick.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
@@ -1337,13 +1343,9 @@
                 moveJoystick(event.clientX, event.clientY);
             }, { passive: false });
 
-            joystick.addEventListener("pointerup", resetJoystick);
-            joystick.addEventListener("pointercancel", resetJoystick);
-            joystick.addEventListener("pointerleave", () => {
-                if (pointerActive) {
-                    resetJoystick();
-                }
-            });
+            joystick.addEventListener("pointerup", maybeResetJoystick);
+            joystick.addEventListener("pointercancel", maybeResetJoystick);
+            joystick.addEventListener("pointerleave", maybeResetJoystick);
         }
 
         function setupIntro() {
