@@ -136,6 +136,13 @@
             color: var(--m2);
         }
 
+        .game-bar-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         /* DPAD */
         .dpad {
             display: none;
@@ -169,6 +176,48 @@
         .dp-left  { grid-area: left; }
         .dp-right { grid-area: right; }
         .dp-down  { grid-area: down; }
+
+        .touch-joystick-wrap {
+            display: none;
+            margin: 14px auto 0;
+            width: fit-content;
+            text-align: center;
+        }
+
+        .touch-joystick {
+            width: 156px;
+            height: 156px;
+            border: 1px solid var(--b2);
+            background: var(--s1);
+            position: relative;
+            border-radius: 999px;
+            touch-action: none;
+        }
+
+        .touch-joystick-stick {
+            width: 62px;
+            height: 62px;
+            border-radius: 999px;
+            border: 1px solid var(--b2);
+            background: var(--s2);
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.05s linear;
+        }
+
+        .touch-hint {
+            margin-top: 8px;
+            font-size: 0.76rem;
+            color: var(--m2);
+        }
+
+        @media (pointer: coarse) {
+            .touch-joystick-wrap { display: block; }
+            body.touch-mode-dpad .touch-joystick-wrap { display: none; }
+            body.touch-mode-joystick .dpad { display: none; }
+        }
 
         /* MAIN GRID */
         .main-grid {
@@ -439,6 +488,8 @@
             <div class="topbar-right">
                 <span class="countdown" id="countdown"></span>
                 <button class="btn btn-w" id="focusGameButton">Fokus</button>
+                <button class="btn" id="fullscreenButton">Vollbild</button>
+                <button class="btn" id="tutorialButton">Tutorial</button>
             </div>
         </header>
 
@@ -455,7 +506,10 @@
             </div>
             <div class="game-bar">
                 <span>WASD / Pfeiltasten &nbsp;·&nbsp; Spiel antippen zum Aktivieren</span>
-                <button class="btn" id="openMenuShortcut">Menü</button>
+                <div class="game-bar-actions">
+                    <button class="btn" id="touchModeButton">Touch: Joystick</button>
+                    <button class="btn" id="openMenuShortcut">Menü</button>
+                </div>
             </div>
 
             <!-- Virtual D-Pad (touch devices) -->
@@ -464,6 +518,12 @@
                 <button class="dp dp-left"  data-key="ArrowLeft">←</button>
                 <button class="dp dp-right" data-key="ArrowRight">→</button>
                 <button class="dp dp-down"  data-key="ArrowDown">↓</button>
+            </div>
+            <div class="touch-joystick-wrap" id="touchJoystickWrap" aria-hidden="true">
+                <div class="touch-joystick" id="touchJoystick">
+                    <div class="touch-joystick-stick" id="touchJoystickStick"></div>
+                </div>
+                <p class="touch-hint" id="touchHint">Joystick ziehen zum Steuern</p>
             </div>
         </section>
 
@@ -519,14 +579,14 @@
             </div>
             <div class="field">
                 <label class="field-label" for="passwordInput">Passwort</label>
-                <input id="passwordInput" type="password" minlength="6" placeholder="mind. 6 Zeichen" autocomplete="current-password" />
+                <input id="passwordInput" type="password" minlength="12" placeholder="mind. 12 Zeichen" autocomplete="new-password" />
             </div>
             <div class="row" style="margin-top:12px">
                 <button class="btn btn-w" id="signUpButton" style="flex:1">Registrieren</button>
                 <button class="btn" id="loginButton" style="flex:1">Einloggen</button>
             </div>
             <button class="btn btn-full" id="logoutButton" style="margin-top:8px">Ausloggen</button>
-            <p class="muted" style="margin-top:10px;font-size:0.76rem">Login nur mit Benutzername + Passwort.</p>
+            <p class="muted" style="margin-top:10px;font-size:0.76rem">Login lokal auf diesem Gerät mit Benutzername + Passwort (ohne E-Mail).</p>
         </div>
     </div>
 
@@ -539,7 +599,9 @@
             MAX_SCORE: 25000,
             MIN_SUBMIT_INTERVAL_SECONDS: 45,
             INTRO_STORAGE_KEY: "two-ball-3d-intro-seen",
-            LAST_SUBMISSION_STORAGE_KEY: "two-ball-3d-last-submit"
+            LAST_SUBMISSION_STORAGE_KEY: "two-ball-3d-last-submit",
+            TOUCH_MODE_STORAGE_KEY: "two-ball-3d-touch-mode",
+            LOCAL_ACCOUNTS_STORAGE_KEY: "two-ball-3d-local-accounts"
         };
 
         const STATUS_META = {
@@ -558,7 +620,14 @@
             menuCloseButton:          document.getElementById("menuCloseButton"),
             openMenuShortcut:         document.getElementById("openMenuShortcut"),
             focusGameButton:          document.getElementById("focusGameButton"),
+            fullscreenButton:         document.getElementById("fullscreenButton"),
+            tutorialButton:           document.getElementById("tutorialButton"),
+            touchModeButton:          document.getElementById("touchModeButton"),
             gameFrame:                document.getElementById("gameFrame"),
+            dpad:                     document.getElementById("dpad"),
+            touchJoystick:            document.getElementById("touchJoystick"),
+            touchJoystickStick:       document.getElementById("touchJoystickStick"),
+            touchHint:                document.getElementById("touchHint"),
             leaderboardList:          document.getElementById("leaderboardList"),
             leaderboardState:         document.getElementById("leaderboardState"),
             refreshLeaderboardButton: document.getElementById("refreshLeaderboardButton"),
@@ -578,13 +647,16 @@
         let currentSession = null;
         let currentProfile = null;
         let leaderboardChannel = null;
+        let activeVirtualKeys = new Set();
+        const MSG_CRYPTO_UNSUPPORTED = "Ihr Browser unterstützt die erforderlichen Sicherheitsfunktionen (Web Crypto API) nicht. Bitte verwenden Sie einen modernen Browser.";
+        const PASSWORD_KDF_ITERATIONS = 1300000;
+        const virtualControlSources = {
+            dpad: new Set(),
+            joystick: new Set()
+        };
 
         function isSupabaseConfigured() {
             return Boolean(APP_CONFIG.SUPABASE_URL && APP_CONFIG.SUPABASE_ANON_KEY && window.supabase);
-        }
-
-        function usernameToEmail(username) {
-            return `${username.trim().toLowerCase()}@two-ball-3d.local`;
         }
 
         function normalizeUsername(username) {
@@ -593,6 +665,131 @@
 
         function validateUsername(username) {
             return /^[a-z0-9_]{3,20}$/.test(username);
+        }
+
+        function loadLocalAccounts() {
+            try {
+                const raw = localStorage.getItem(APP_CONFIG.LOCAL_ACCOUNTS_STORAGE_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === "object" ? parsed : {};
+            } catch (_error) {
+                return {};
+            }
+        }
+
+        function saveLocalAccounts(accounts) {
+            localStorage.setItem(APP_CONFIG.LOCAL_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+        }
+
+        function ensureCryptoSupport() {
+            if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
+                throw new Error(MSG_CRYPTO_UNSUPPORTED);
+            }
+        }
+
+        function bytesToBase64(bytes) {
+            return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
+        }
+
+        function base64ToBytes(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function derivePbkdf2Bytes(password, saltBytes, iterations = PASSWORD_KDF_ITERATIONS, lengthBytes = 32) {
+            ensureCryptoSupport();
+            const encoded = new TextEncoder().encode(password);
+            const baseKey = await crypto.subtle.importKey(
+                "raw",
+                encoded,
+                "PBKDF2",
+                false,
+                ["deriveBits", "deriveKey"]
+            );
+            const derived = await crypto.subtle.deriveBits(
+                {
+                    name: "PBKDF2",
+                    salt: saltBytes,
+                    iterations,
+                    hash: "SHA-256"
+                },
+                baseKey,
+                lengthBytes * 8
+            );
+            return new Uint8Array(derived);
+        }
+
+        async function deriveAesKey(password, saltBytes) {
+            ensureCryptoSupport();
+            const encoded = new TextEncoder().encode(password);
+            const baseKey = await crypto.subtle.importKey(
+                "raw",
+                encoded,
+                "PBKDF2",
+                false,
+                ["deriveKey"]
+            );
+            return crypto.subtle.deriveKey(
+                {
+                    name: "PBKDF2",
+                    salt: saltBytes,
+                    iterations: PASSWORD_KDF_ITERATIONS,
+                    hash: "SHA-256"
+                },
+                baseKey,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["encrypt", "decrypt"]
+            );
+        }
+
+        async function encryptSecret(secret, password) {
+            ensureCryptoSupport();
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const key = await deriveAesKey(password, salt);
+            const encodedSecret = new TextEncoder().encode(secret);
+            const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encodedSecret);
+            return {
+                cipher: bytesToBase64(new Uint8Array(encrypted)),
+                iv: bytesToBase64(iv),
+                salt: bytesToBase64(salt)
+            };
+        }
+
+        async function decryptSecret(payload, password) {
+            ensureCryptoSupport();
+            const iv = base64ToBytes(payload.iv);
+            const salt = base64ToBytes(payload.salt);
+            const cipherBytes = base64ToBytes(payload.cipher);
+            const key = await deriveAesKey(password, salt);
+            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBytes);
+            return new TextDecoder().decode(decrypted);
+        }
+
+        async function createPasswordVerifier(password) {
+            ensureCryptoSupport();
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const hashBytes = await derivePbkdf2Bytes(password, salt);
+            return {
+                salt: bytesToBase64(salt),
+                hash: bytesToBase64(hashBytes),
+                iterations: PASSWORD_KDF_ITERATIONS
+            };
+        }
+
+        async function verifyPassword(password, verifier) {
+            ensureCryptoSupport();
+            if (!verifier?.salt || !verifier?.hash) return false;
+            const salt = base64ToBytes(verifier.salt);
+            const iterations = Number(verifier.iterations) || PASSWORD_KDF_ITERATIONS;
+            const hashBytes = await derivePbkdf2Bytes(password, salt, iterations);
+            return bytesToBase64(hashBytes) === verifier.hash;
         }
 
         function showMessage(type, text) {
@@ -622,9 +819,99 @@
             elements.countdown.textContent = `${days}T ${hours}Std ${mins}Min`;
         }
 
-        function focusGame() {
+        function focusGame(notify = true) {
             elements.gameFrame.focus();
-            showMessage("info", "Klicke jetzt ins Spiel – dann sind WASD und Pfeiltasten aktiv.");
+            if (notify) {
+                showMessage("info", "Klicke jetzt ins Spiel – dann sind WASD und Pfeiltasten aktiv.");
+            }
+        }
+
+        function updateFullscreenButton() {
+            const isFullscreen = Boolean(document.fullscreenElement);
+            elements.fullscreenButton.textContent = isFullscreen ? "Vollbild aus" : "Vollbild";
+        }
+
+        async function toggleFullscreen() {
+            const frame = elements.gameFrame;
+            if (!frame) return;
+            try {
+                if (!document.fullscreenElement) {
+                    if (frame.requestFullscreen) {
+                        await frame.requestFullscreen();
+                    } else {
+                        showMessage("error", "Vollbild wird auf diesem Gerät nicht unterstützt.");
+                        return;
+                    }
+                    showMessage("success", "Vollbild aktiviert.");
+                } else if (document.exitFullscreen) {
+                    await document.exitFullscreen();
+                    showMessage("info", "Vollbild beendet.");
+                }
+            } catch (error) {
+                showMessage("error", error?.message || "Vollbild konnte nicht gestartet werden.");
+            }
+            updateFullscreenButton();
+        }
+
+        function dispatchVirtualKey(type, key) {
+            const eventInit = { key, bubbles: true, cancelable: true };
+            window.dispatchEvent(new KeyboardEvent(type, eventInit));
+            document.dispatchEvent(new KeyboardEvent(type, eventInit));
+            try {
+                elements.gameFrame.contentWindow?.postMessage(
+                    { source: "two-ball-3d-controls", type, key },
+                    "*"
+                );
+            } catch (_error) {
+                // cross-origin iframe may ignore messages
+            }
+        }
+
+        function syncVirtualKeys() {
+            const desiredKeys = new Set([
+                ...virtualControlSources.dpad,
+                ...virtualControlSources.joystick
+            ]);
+
+            activeVirtualKeys.forEach(key => {
+                if (!desiredKeys.has(key)) {
+                    dispatchVirtualKey("keyup", key);
+                }
+            });
+            desiredKeys.forEach(key => {
+                if (!activeVirtualKeys.has(key)) {
+                    focusGame(false);
+                    dispatchVirtualKey("keydown", key);
+                }
+            });
+            activeVirtualKeys = desiredKeys;
+        }
+
+        function clearVirtualKeys(sourceName) {
+            virtualControlSources[sourceName].clear();
+            syncVirtualKeys();
+        }
+
+        function showTutorial() {
+            elements.introModal.classList.add("show");
+        }
+
+        function getSavedTouchMode() {
+            const stored = localStorage.getItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY);
+            return stored === "dpad" ? "dpad" : "joystick";
+        }
+
+        function applyTouchMode(mode) {
+            const nextMode = mode === "dpad" ? "dpad" : "joystick";
+            document.body.classList.toggle("touch-mode-dpad", nextMode === "dpad");
+            document.body.classList.toggle("touch-mode-joystick", nextMode === "joystick");
+            elements.touchModeButton.textContent = nextMode === "dpad" ? "Touch: D-Pad" : "Touch: Joystick";
+            localStorage.setItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY, nextMode);
+        }
+
+        function toggleTouchMode() {
+            const currentMode = document.body.classList.contains("touch-mode-dpad") ? "dpad" : "joystick";
+            applyTouchMode(currentMode === "dpad" ? "joystick" : "dpad");
         }
 
         function toggleMenu(forceOpen) {
@@ -738,21 +1025,57 @@
                 showMessage("error", "Benutzername: a-z, 0-9 und _ erlaubt; 3–20 Zeichen.");
                 return;
             }
-            if (password.length < 6) {
-                showMessage("error", "Passwort muss mindestens 6 Zeichen lang sein.");
+            if (password.length < 12) {
+                showMessage("error", "Passwort muss mindestens 12 Zeichen lang sein.");
                 return;
             }
 
-            const { data, error } = await supabaseClient.auth.signUp({
-                email: usernameToEmail(username),
-                password,
+            if (currentSession) {
+                const { error: signOutError } = await supabaseClient.auth.signOut();
+                if (signOutError) {
+                    showMessage("error", signOutError.message);
+                    return;
+                }
+                currentSession = null;
+                currentProfile = null;
+            }
+
+            const localAccounts = loadLocalAccounts();
+            if (localAccounts[username]) {
+                showMessage("error", "Benutzername bereits lokal registriert. Bitte einloggen.");
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.signInAnonymously({
                 options: { data: { username } }
             });
 
             if (error) { showMessage("error", error.message); return; }
 
-            currentSession = data.session || currentSession;
+            currentSession = data.session || null;
+            if (!currentSession) {
+                showMessage("error", "Session konnte nicht erstellt werden.");
+                return;
+            }
+
+            let passwordVerifier = null;
+            let encryptedRefreshToken = null;
+            try {
+                passwordVerifier = await createPasswordVerifier(password);
+                encryptedRefreshToken = await encryptSecret(currentSession.refresh_token, password);
+            } catch (error) {
+                showMessage("error", error?.message || "Passwort oder Sessiondaten konnten nicht sicher verarbeitet werden.");
+                return;
+            }
+            localAccounts[username] = {
+                passwordVerifier,
+                refreshTokenEncrypted: encryptedRefreshToken
+            };
+            saveLocalAccounts(localAccounts);
+
             await ensureProfile(username);
+            elements.passwordInput.value = "";
+            elements.usernameInput.value = "";
             showMessage("success", "Account erstellt. Trage jetzt deinen Score ein.");
             await refreshLeaderboard();
         }
@@ -767,16 +1090,72 @@
                 showMessage("error", "Bitte einen gültigen Benutzernamen eingeben.");
                 return;
             }
+            if (password.length < 12) {
+                showMessage("error", "Passwort muss mindestens 12 Zeichen lang sein.");
+                return;
+            }
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-                email: usernameToEmail(username),
-                password
+            const localAccounts = loadLocalAccounts();
+            const account = localAccounts[username];
+            if (!account) {
+                showMessage("error", "Benutzername nicht lokal registriert. Bitte zuerst registrieren.");
+                return;
+            }
+
+            let isPasswordValid = false;
+            try {
+                isPasswordValid = await verifyPassword(password, account.passwordVerifier);
+            } catch (error) {
+                showMessage("error", error?.message || MSG_CRYPTO_UNSUPPORTED);
+                return;
+            }
+            if (!isPasswordValid) {
+                showMessage("error", "Falsches Passwort.");
+                return;
+            }
+
+            if (!account.refreshTokenEncrypted) {
+                showMessage("error", "Lokale Sessiondaten fehlen. Bitte neu registrieren.");
+                return;
+            }
+
+            let refreshToken = "";
+            try {
+                refreshToken = await decryptSecret(account.refreshTokenEncrypted, password);
+            } catch (_error) {
+                showMessage("error", "Lokale Sessiondaten konnten nicht entschlüsselt werden.");
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.refreshSession({
+                refresh_token: refreshToken
             });
 
             if (error) { showMessage("error", error.message); return; }
+            if (!data.session) {
+                showMessage("error", "Session konnte nicht wiederhergestellt werden.");
+                return;
+            }
 
             currentSession = data.session;
+            let encryptedRefreshToken = null;
+            try {
+                encryptedRefreshToken = await encryptSecret(data.session.refresh_token, password);
+            } catch (error) {
+                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden.");
+                return;
+            }
+            localAccounts[username] = {
+                ...account,
+                refreshTokenEncrypted: encryptedRefreshToken
+            };
+            saveLocalAccounts(localAccounts);
             await loadProfile();
+            if (!currentProfile || currentProfile.username !== username) {
+                await ensureProfile(username);
+            }
+            elements.passwordInput.value = "";
+            elements.usernameInput.value = "";
             showMessage("success", "Eingeloggt.");
             await refreshLeaderboard();
         }
@@ -852,36 +1231,121 @@
         }
 
         function setupDpad() {
-            const dpad = document.getElementById("dpad");
+            const dpad = elements.dpad;
             if (!dpad) return;
 
             dpad.querySelectorAll(".dp").forEach(btn => {
                 const key = btn.dataset.key;
+                if (!key) return;
 
-                function fireKey(type) {
-                    const ev = new KeyboardEvent(type, {
-                        key, bubbles: true, cancelable: true
-                    });
-                    document.dispatchEvent(ev);
+                function press() {
+                    virtualControlSources.dpad.add(key);
+                    btn.classList.add("held");
+                    syncVirtualKeys();
                 }
 
-                btn.addEventListener("touchstart", e => {
+                function release() {
+                    virtualControlSources.dpad.delete(key);
+                    btn.classList.remove("held");
+                    syncVirtualKeys();
+                }
+
+                btn.addEventListener("pointerdown", e => {
+                    if (e.pointerType === "mouse" && e.button !== 0) return;
                     e.preventDefault();
-                    btn.classList.add("held");
-                    fireKey("keydown");
+                    if (typeof btn.setPointerCapture === "function") {
+                        btn.setPointerCapture(e.pointerId);
+                    }
+                    press();
                 }, { passive: false });
 
-                btn.addEventListener("touchend", e => {
+                btn.addEventListener("pointerup", e => {
                     e.preventDefault();
-                    btn.classList.remove("held");
-                    fireKey("keyup");
+                    release();
                 }, { passive: false });
 
-                btn.addEventListener("touchcancel", () => {
-                    btn.classList.remove("held");
-                    fireKey("keyup");
-                });
+                btn.addEventListener("pointercancel", release);
+                btn.addEventListener("pointerleave", release);
             });
+        }
+
+        function setupJoystick() {
+            const joystick = elements.touchJoystick;
+            const stick = elements.touchJoystickStick;
+            if (!joystick || !stick) return;
+
+            const MAX_RADIUS = 52;
+            const DEAD_ZONE = 14;
+            let pointerActive = false;
+
+            function setStick(dx, dy) {
+                stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            }
+
+            function updateKeysFromVector(dx, dy) {
+                const nextKeys = new Set();
+                if (Math.abs(dx) > DEAD_ZONE) {
+                    nextKeys.add(dx > 0 ? "ArrowRight" : "ArrowLeft");
+                }
+                if (Math.abs(dy) > DEAD_ZONE) {
+                    nextKeys.add(dy > 0 ? "ArrowDown" : "ArrowUp");
+                }
+                virtualControlSources.joystick = nextKeys;
+                syncVirtualKeys();
+                elements.touchHint.textContent = nextKeys.size
+                    ? `Aktiv: ${Array.from(nextKeys).join(" + ")}`
+                    : "Joystick ziehen zum Steuern";
+            }
+
+            function resetJoystick() {
+                pointerActive = false;
+                setStick(0, 0);
+                clearVirtualKeys("joystick");
+                elements.touchHint.textContent = "Joystick ziehen zum Steuern";
+            }
+
+            function maybeResetJoystick() {
+                if (pointerActive) {
+                    resetJoystick();
+                }
+            }
+
+            function moveJoystick(clientX, clientY) {
+                const rect = joystick.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const distance = Math.hypot(dx, dy);
+                if (distance > MAX_RADIUS) {
+                    const scale = MAX_RADIUS / distance;
+                    dx *= scale;
+                    dy *= scale;
+                }
+                setStick(dx, dy);
+                updateKeysFromVector(dx, dy);
+            }
+
+            joystick.addEventListener("pointerdown", event => {
+                if (event.pointerType === "mouse" && event.button !== 0) return;
+                event.preventDefault();
+                if (typeof joystick.setPointerCapture === "function") {
+                    joystick.setPointerCapture(event.pointerId);
+                }
+                pointerActive = true;
+                focusGame(false);
+                moveJoystick(event.clientX, event.clientY);
+            }, { passive: false });
+
+            joystick.addEventListener("pointermove", event => {
+                if (!pointerActive) return;
+                event.preventDefault();
+                moveJoystick(event.clientX, event.clientY);
+            }, { passive: false });
+
+            joystick.addEventListener("pointerup", maybeResetJoystick);
+            joystick.addEventListener("pointercancel", maybeResetJoystick);
+            joystick.addEventListener("pointerleave", maybeResetJoystick);
         }
 
         function setupIntro() {
@@ -926,7 +1390,10 @@
         elements.menuToggleButton.addEventListener("click", () => toggleMenu());
         elements.menuCloseButton.addEventListener("click", () => toggleMenu(false));
         elements.openMenuShortcut.addEventListener("click", e => { e.stopPropagation(); toggleMenu(true); });
-        elements.focusGameButton.addEventListener("click", focusGame);
+        elements.focusGameButton.addEventListener("click", () => focusGame(true));
+        elements.fullscreenButton.addEventListener("click", toggleFullscreen);
+        elements.tutorialButton.addEventListener("click", showTutorial);
+        elements.touchModeButton.addEventListener("click", toggleTouchMode);
         elements.refreshLeaderboardButton.addEventListener("click", refreshLeaderboard);
         elements.signUpButton.addEventListener("click", signUp);
         elements.loginButton.addEventListener("click", login);
@@ -934,6 +1401,16 @@
         elements.submitScoreButton.addEventListener("click", submitScore);
 
         window.addEventListener("keydown", handleKeyboardForwarding);
+        window.addEventListener("blur", () => {
+            clearVirtualKeys("dpad");
+            clearVirtualKeys("joystick");
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                clearVirtualKeys("dpad");
+                clearVirtualKeys("joystick");
+            }
+        });
         window.addEventListener("click", event => {
             if (
                 !elements.menuPanel.contains(event.target) &&
@@ -947,7 +1424,11 @@
         /* Boot */
         updateCountdown();
         setInterval(updateCountdown, 30000);
+        applyTouchMode(getSavedTouchMode());
+        updateFullscreenButton();
+        document.addEventListener("fullscreenchange", updateFullscreenButton);
         setupDpad();
+        setupJoystick();
         setupIntro();
         initializeSupabase();
     </script>
