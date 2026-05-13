@@ -648,6 +648,7 @@
         let currentProfile = null;
         let leaderboardChannel = null;
         let activeVirtualKeys = new Set();
+        const MSG_CRYPTO_UNSUPPORTED = "Ihr Browser unterstützt die erforderlichen Sicherheitsfunktionen (Web Crypto API) nicht. Bitte verwenden Sie einen modernen Browser.";
         const virtualControlSources = {
             dpad: new Set(),
             joystick: new Set()
@@ -682,7 +683,7 @@
 
         function ensureCryptoSupport() {
             if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
-                throw new Error("Dieser Browser unterstützt keine sichere lokale Anmeldung.");
+                throw new Error(MSG_CRYPTO_UNSUPPORTED);
             }
         }
 
@@ -1030,7 +1031,7 @@
                 passwordHash = await hashPassword(password);
                 encryptedRefreshToken = await encryptSecret(currentSession.refresh_token, password);
             } catch (error) {
-                showMessage("error", error?.message || "Sichere Anmeldung wird im Browser nicht unterstützt.");
+                showMessage("error", error?.message || MSG_CRYPTO_UNSUPPORTED);
                 return;
             }
             localAccounts[username] = {
@@ -1041,6 +1042,7 @@
 
             await ensureProfile(username);
             elements.passwordInput.value = "";
+            elements.usernameInput.value = "";
             showMessage("success", "Account erstellt. Trage jetzt deinen Score ein.");
             await refreshLeaderboard();
         }
@@ -1071,7 +1073,7 @@
             try {
                 passwordHash = await hashPassword(password);
             } catch (error) {
-                showMessage("error", error?.message || "Sichere Anmeldung wird im Browser nicht unterstützt.");
+                showMessage("error", error?.message || MSG_CRYPTO_UNSUPPORTED);
                 return;
             }
             if (passwordHash !== account.passwordHash) {
@@ -1107,7 +1109,7 @@
             try {
                 encryptedRefreshToken = await encryptSecret(data.session.refresh_token, password);
             } catch (error) {
-                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden.");
+                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden. Bitte versuche es erneut oder verwende einen anderen Browser.");
                 return;
             }
             localAccounts[username] = {
@@ -1120,6 +1122,7 @@
                 await ensureProfile(username);
             }
             elements.passwordInput.value = "";
+            elements.usernameInput.value = "";
             showMessage("success", "Eingeloggt.");
             await refreshLeaderboard();
         }
@@ -1303,8 +1306,8 @@
 
             joystick.addEventListener("pointerup", resetJoystick);
             joystick.addEventListener("pointercancel", resetJoystick);
-            joystick.addEventListener("pointerleave", event => {
-                if (pointerActive && event.pointerType !== "mouse") {
+            joystick.addEventListener("pointerleave", () => {
+                if (pointerActive) {
                     resetJoystick();
                 }
             });
