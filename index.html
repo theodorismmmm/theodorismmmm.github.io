@@ -688,15 +688,13 @@
         }
 
         function bytesToBase64(bytes) {
-            let binary = "";
-            bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-            return btoa(binary);
+            return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(""));
         }
 
         function base64ToBytes(base64) {
             const binary = atob(base64);
             const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i += 1) {
+            for (let i = 0; i < binary.length; i++) {
                 bytes[i] = binary.charCodeAt(i);
             }
             return bytes;
@@ -716,7 +714,7 @@
                 {
                     name: "PBKDF2",
                     salt: saltBytes,
-                    iterations: 100000,
+                    iterations: 600000,
                     hash: "SHA-256"
                 },
                 baseKey,
@@ -1031,7 +1029,7 @@
                 passwordHash = await hashPassword(password);
                 encryptedRefreshToken = await encryptSecret(currentSession.refresh_token, password);
             } catch (error) {
-                showMessage("error", error?.message || MSG_CRYPTO_UNSUPPORTED);
+                showMessage("error", error?.message || "Lokale Anmeldung fehlgeschlagen.");
                 return;
             }
             localAccounts[username] = {
@@ -1109,7 +1107,7 @@
             try {
                 encryptedRefreshToken = await encryptSecret(data.session.refresh_token, password);
             } catch (error) {
-                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden. Bitte versuche es erneut oder verwende einen anderen Browser.");
+                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden.");
                 return;
             }
             localAccounts[username] = {
