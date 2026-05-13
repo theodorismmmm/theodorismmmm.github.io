@@ -680,10 +680,77 @@
             localStorage.setItem(APP_CONFIG.LOCAL_ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
         }
 
-        async function hashPassword(password) {
-            if (!window.crypto?.subtle) {
-                return btoa(unescape(encodeURIComponent(password)));
+        function ensureCryptoSupport() {
+            if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
+                throw new Error("Dieser Browser unterstützt keine sichere lokale Anmeldung.");
             }
+        }
+
+        function bytesToBase64(bytes) {
+            let binary = "";
+            bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+            return btoa(binary);
+        }
+
+        function base64ToBytes(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i += 1) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function deriveAesKey(password, saltBytes) {
+            ensureCryptoSupport();
+            const encoded = new TextEncoder().encode(password);
+            const baseKey = await crypto.subtle.importKey(
+                "raw",
+                encoded,
+                "PBKDF2",
+                false,
+                ["deriveKey"]
+            );
+            return crypto.subtle.deriveKey(
+                {
+                    name: "PBKDF2",
+                    salt: saltBytes,
+                    iterations: 100000,
+                    hash: "SHA-256"
+                },
+                baseKey,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["encrypt", "decrypt"]
+            );
+        }
+
+        async function encryptSecret(secret, password) {
+            ensureCryptoSupport();
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const key = await deriveAesKey(password, salt);
+            const encodedSecret = new TextEncoder().encode(secret);
+            const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encodedSecret);
+            return {
+                cipher: bytesToBase64(new Uint8Array(encrypted)),
+                iv: bytesToBase64(iv),
+                salt: bytesToBase64(salt)
+            };
+        }
+
+        async function decryptSecret(payload, password) {
+            ensureCryptoSupport();
+            const iv = base64ToBytes(payload.iv);
+            const salt = base64ToBytes(payload.salt);
+            const cipherBytes = base64ToBytes(payload.cipher);
+            const key = await deriveAesKey(password, salt);
+            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBytes);
+            return new TextDecoder().decode(decrypted);
+        }
+
+        async function hashPassword(password) {
+            ensureCryptoSupport();
             const encoded = new TextEncoder().encode(password);
             const digest = await crypto.subtle.digest("SHA-256", encoded);
             return Array.from(new Uint8Array(digest))
@@ -957,11 +1024,18 @@
                 return;
             }
 
-            const passwordHash = await hashPassword(password);
+            let passwordHash = "";
+            let encryptedRefreshToken = null;
+            try {
+                passwordHash = await hashPassword(password);
+                encryptedRefreshToken = await encryptSecret(currentSession.refresh_token, password);
+            } catch (error) {
+                showMessage("error", error?.message || "Sichere Anmeldung wird im Browser nicht unterstützt.");
+                return;
+            }
             localAccounts[username] = {
                 passwordHash,
-                accessToken: currentSession.access_token,
-                refreshToken: currentSession.refresh_token
+                refreshTokenEncrypted: encryptedRefreshToken
             };
             saveLocalAccounts(localAccounts);
 
@@ -993,15 +1067,33 @@
                 return;
             }
 
-            const passwordHash = await hashPassword(password);
+            let passwordHash = "";
+            try {
+                passwordHash = await hashPassword(password);
+            } catch (error) {
+                showMessage("error", error?.message || "Sichere Anmeldung wird im Browser nicht unterstützt.");
+                return;
+            }
             if (passwordHash !== account.passwordHash) {
                 showMessage("error", "Falsches Passwort.");
                 return;
             }
 
-            const { data, error } = await supabaseClient.auth.setSession({
-                access_token: account.accessToken,
-                refresh_token: account.refreshToken
+            if (!account.refreshTokenEncrypted) {
+                showMessage("error", "Lokale Sessiondaten fehlen. Bitte neu registrieren.");
+                return;
+            }
+
+            let refreshToken = "";
+            try {
+                refreshToken = await decryptSecret(account.refreshTokenEncrypted, password);
+            } catch (_error) {
+                showMessage("error", "Lokale Sessiondaten konnten nicht entschlüsselt werden.");
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.refreshSession({
+                refresh_token: refreshToken
             });
 
             if (error) { showMessage("error", error.message); return; }
@@ -1011,10 +1103,16 @@
             }
 
             currentSession = data.session;
+            let encryptedRefreshToken = null;
+            try {
+                encryptedRefreshToken = await encryptSecret(data.session.refresh_token, password);
+            } catch (error) {
+                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden.");
+                return;
+            }
             localAccounts[username] = {
                 ...account,
-                accessToken: data.session.access_token,
-                refreshToken: data.session.refresh_token
+                refreshTokenEncrypted: encryptedRefreshToken
             };
             saveLocalAccounts(localAccounts);
             await loadProfile();
@@ -1119,7 +1217,9 @@
                 btn.addEventListener("pointerdown", e => {
                     if (e.pointerType === "mouse" && e.button !== 0) return;
                     e.preventDefault();
-                    btn.setPointerCapture?.(e.pointerId);
+                    if (typeof btn.setPointerCapture === "function") {
+                        btn.setPointerCapture(e.pointerId);
+                    }
                     press();
                 }, { passive: false });
 
@@ -1187,7 +1287,9 @@
             joystick.addEventListener("pointerdown", event => {
                 if (event.pointerType === "mouse" && event.button !== 0) return;
                 event.preventDefault();
-                joystick.setPointerCapture?.(event.pointerId);
+                if (typeof joystick.setPointerCapture === "function") {
+                    joystick.setPointerCapture(event.pointerId);
+                }
                 pointerActive = true;
                 focusGame(false);
                 moveJoystick(event.clientX, event.clientY);

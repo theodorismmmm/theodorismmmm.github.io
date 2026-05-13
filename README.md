@@ -45,6 +45,7 @@ Wichtig:
 
 - Accounts sind damit **geräte-/browser-lokal**.
 - Benutzername + Passwort werden lokal für den Login auf diesem Gerät verwendet.
+- Session-Tokens werden lokal **verschlüsselt** gespeichert.
 
 ### Empfehlung in Supabase
 
