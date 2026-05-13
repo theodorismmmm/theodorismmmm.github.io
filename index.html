@@ -1,23 +1,1022 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-    <title>Klassen Leaderboard - Two Ball 3D</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Two Ball 3D Klassenliga</title>
     <style>
-        body { margin: 0; display: flex; flex-direction: column; align-items: center; background: #222; color: white; font-family: sans-serif; }
-        iframe { width: 100vw; height: 70vh; border: none; }
-        .leaderboard { padding: 20px; }
+        :root {
+            color-scheme: dark;
+            --bg: #09111f;
+            --panel: rgba(7, 16, 31, 0.88);
+            --panel-strong: #0f1f3c;
+            --text: #f4f7fb;
+            --muted: #99a7c2;
+            --accent: #5fb0ff;
+            --accent-2: #00d3a7;
+            --danger: #ff6b6b;
+            --warning: #f7c948;
+            --success: #3fd17f;
+            --border: rgba(255, 255, 255, 0.12);
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top, rgba(95, 176, 255, 0.16), transparent 32%),
+                linear-gradient(180deg, #0d1630 0%, var(--bg) 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        a {
+            color: var(--accent);
+        }
+
+        .page {
+            width: min(1200px, calc(100vw - 24px));
+            margin: 0 auto;
+            padding: 24px 0 96px;
+        }
+
+        .hero {
+            display: grid;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .hero-card,
+        .panel,
+        .leaderboard-card,
+        .menu-panel,
+        .modal-card,
+        .status-banner {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+            border-radius: var(--radius);
+        }
+
+        .hero-card {
+            padding: 24px;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0;
+        }
+
+        .hero-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .badge,
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .badge strong {
+            color: var(--text);
+        }
+
+        .countdown {
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        .game-wrap {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            background: #000;
+        }
+
+        iframe {
+            width: 100%;
+            height: 72vh;
+            min-height: 520px;
+            border: 0;
+            display: block;
+            background: #000;
+        }
+
+        .game-toolbar {
+            position: absolute;
+            inset: auto 16px 16px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .toolbar-pill {
+            pointer-events: auto;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--text);
+        }
+
+        .toolbar-pill button {
+            background: transparent;
+            border: 0;
+            color: inherit;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .content-grid {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.9fr);
+            margin-top: 18px;
+        }
+
+        .leaderboard-card,
+        .panel {
+            padding: 20px;
+        }
+
+        .info-list,
+        .rules-list,
+        .feature-list,
+        .leaderboard-list {
+            display: grid;
+            gap: 12px;
+            margin: 16px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .rules-list li,
+        .feature-list li,
+        .leaderboard-item,
+        .info-item {
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .info-item strong,
+        .leaderboard-item strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .leaderboard-header,
+        .auth-actions,
+        .submit-actions,
+        .modal-actions,
+        .menu-header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .button,
+        .ghost-button,
+        .menu-button {
+            border: 0;
+            cursor: pointer;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-weight: 700;
+            transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .button:hover,
+        .ghost-button:hover,
+        .menu-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .button {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #041021;
+        }
+
+        .ghost-button,
+        .menu-button {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+            margin-top: 14px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(5, 10, 20, 0.8);
+            color: var(--text);
+        }
+
+        .hint,
+        .muted {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .leaderboard-item {
+            display: grid;
+            gap: 8px;
+        }
+
+        .leaderboard-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .status-pill.pending { color: var(--warning); }
+        .status-pill.approved { color: var(--success); }
+        .status-pill.rejected { color: var(--danger); }
+
+        .status-banner {
+            padding: 16px 18px;
+            margin-top: 18px;
+            display: none;
+        }
+
+        .status-banner.show {
+            display: block;
+        }
+
+        .status-banner.success { border-color: rgba(63, 209, 127, 0.45); }
+        .status-banner.error { border-color: rgba(255, 107, 107, 0.45); }
+        .status-banner.info { border-color: rgba(95, 176, 255, 0.45); }
+
+        .floating-menu {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 50;
+        }
+
+        .menu-button {
+            box-shadow: var(--shadow);
+            min-width: 124px;
+        }
+
+        .menu-panel {
+            position: absolute;
+            right: 0;
+            bottom: 64px;
+            width: min(360px, calc(100vw - 28px));
+            padding: 18px;
+            display: none;
+        }
+
+        .menu-panel.open {
+            display: block;
+        }
+
+        .menu-section {
+            margin-top: 16px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .menu-chip {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .overlay,
+        .intro-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(1, 5, 12, 0.86);
+            backdrop-filter: blur(12px);
+        }
+
+        .overlay.show,
+        .intro-modal.show {
+            display: flex;
+        }
+
+        .loading-card,
+        .modal-card {
+            width: min(560px, 100%);
+            padding: 26px;
+            text-align: left;
+        }
+
+        .spinner {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.16);
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+            margin-bottom: 18px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 920px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            iframe {
+                min-height: 420px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100vw - 16px, 1200px);
+                padding-top: 16px;
+            }
+
+            .hero-card,
+            .panel,
+            .leaderboard-card,
+            .modal-card,
+            .loading-card {
+                padding: 18px;
+            }
+
+            iframe {
+                height: 62vh;
+                min-height: 360px;
+            }
+
+            .game-toolbar {
+                inset: auto 10px 10px 10px;
+            }
+        }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-
-    <!-- Hier wird das Spiel direkt von deren Server geladen -->
-    <iframe src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"></iframe>
-
-    <div class="leaderboard">
-        <h2>Klassen-Rangliste</h2>
-        <p>Poste deinen Highscore in unsere Gruppe!</p>
-        <!-- Hier käme dein Leaderboard-Code hin -->
+    <div class="overlay show" id="loadingOverlay" aria-live="polite">
+        <div class="loading-card hero-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <h2>Two Ball 3D Klassenliga wird geladen...</h2>
+            <p class="muted" style="margin-top: 12px;">Beim ersten Besuch zeigen wir dir direkt die Regeln für das Leaderboard und die Beweis-Screenshots.</p>
+        </div>
     </div>
 
+    <div class="intro-modal" id="introModal" aria-modal="true" role="dialog" aria-labelledby="introTitle">
+        <div class="modal-card">
+            <h2 id="introTitle">Regeln beim Leaderboard</h2>
+            <ol class="rules-list">
+                <li>Immer Screenshot machen, wenn du einen neuen Rekord einträgst.</li>
+                <li>Schicke den Screenshot an mich auf Webex, Itslearning oder WhatsApp als Beweis.</li>
+                <li>Unrealistische Scores werden ausgeschlossen und zu schnelle Einträge werden geblockt.</li>
+                <li>Es wird pro Nutzer nur der beste Score angezeigt.</li>
+            </ol>
+            <div class="modal-actions" style="margin-top: 18px;">
+                <span class="muted">Sieger bekommt einen Preis. Liga endet am 20. Mai um 20:00 Uhr.</span>
+                <button class="button" id="acceptRulesButton">Verstanden</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="page">
+        <section class="hero">
+            <div class="hero-card">
+                <div class="hero-top">
+                    <div>
+                        <h1>Two Ball 3D Klassenliga</h1>
+                        <p class="muted" style="margin-top: 8px;">Spiele direkt im Browser, steuere mit WASD oder den Pfeiltasten und trage deinen besten Rekord fürs Klassen-Leaderboard ein.</p>
+                    </div>
+                    <button class="button" id="focusGameButton">Spiel fokussieren</button>
+                </div>
+                <div class="badge-row">
+                    <span class="badge"><strong>Steuerung:</strong> WASD + Pfeiltasten</span>
+                    <span class="badge"><strong>Touch Control:</strong> kommt bald</span>
+                    <span class="badge"><strong>Liga Ende:</strong> <span class="countdown" id="countdown">wird berechnet...</span></span>
+                    <span class="badge"><strong>Preis:</strong> Sieger bekommt einen Preis</span>
+                </div>
+            </div>
+
+            <div class="game-wrap">
+                <iframe
+                    id="gameFrame"
+                    title="Two Ball 3D"
+                    src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
+                    allow="fullscreen"
+                    tabindex="0"
+                ></iframe>
+                <div class="game-toolbar">
+                    <span class="toolbar-pill">Klicke ins Spiel oder nutze den Button, damit WASD/Pfeiltasten aktiv sind.</span>
+                    <span class="toolbar-pill"><button id="openMenuShortcut">Menü öffnen</button></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="status-banner info show" id="messageBanner">
+            <strong>Hinweis:</strong>
+            <span id="messageText">Verbinde Supabase unten im Menü, damit Login und Leaderboard live funktionieren.</span>
+        </div>
+
+        <section class="content-grid">
+            <section class="leaderboard-card">
+                <div class="leaderboard-header">
+                    <div>
+                        <h2>Leaderboard</h2>
+                        <p class="muted" style="margin-top: 6px;">Jeder sieht den aktuellen Bestscore, inklusive Prüfstatus.</p>
+                    </div>
+                    <button class="ghost-button" id="refreshLeaderboardButton">Aktualisieren</button>
+                </div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <strong>Prüfstatus</strong>
+                        <span class="muted">⏰ = wartet auf Prüfung, ✅ = bestätigt, ❌ = nicht akzeptiert</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Wichtig</strong>
+                        <span class="muted">Nach dem Eintragen steht automatisch: „Schicke einen Screenshot auf WhatsApp, damit der Score bestätigt wird.“</span>
+                    </div>
+                </div>
+                <div id="leaderboardState" class="muted" style="margin-top: 16px;">Leaderboard wird geladen...</div>
+                <div class="leaderboard-list" id="leaderboardList"></div>
+            </section>
+
+            <aside class="panel">
+                <h2>Score eintragen</h2>
+                <p class="muted" style="margin-top: 8px;">Du brauchst nur Benutzername und Passwort. Dein Score wird erst grün bestätigt, wenn der Screenshot geprüft wurde.</p>
+
+                <div id="authState" class="info-list">
+                    <div class="info-item">
+                        <strong>Nicht eingeloggt</strong>
+                        <span class="muted">Öffne das Menü unten rechts und melde dich an oder erstelle einen Account.</span>
+                    </div>
+                </div>
+
+                <label class="field">
+                    <span>Neuer Rekord</span>
+                    <input id="scoreInput" type="number" min="1" max="25000" placeholder="z. B. 420" />
+                </label>
+                <p class="hint" style="margin-top: 10px;">Unrealistische Werte werden abgelehnt. Limit aktuell: maximal 25.000 Punkte und ein Eintrag pro 45 Sekunden.</p>
+                <div class="submit-actions" style="margin-top: 14px;">
+                    <button class="button" id="submitScoreButton">Bestscore senden</button>
+                    <span class="muted">Nur dein bester Score bleibt sichtbar.</span>
+                </div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <strong>Screenshot-Pflicht</strong>
+                        <span class="muted">Schicke einen Screenshot auf WhatsApp, Webex oder Itslearning, damit der Score bestätigt wird.</span>
+                    </div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <div class="floating-menu">
+        <button class="menu-button" id="menuToggleButton" aria-expanded="false" aria-controls="menuPanel">☰ Menü</button>
+        <div class="menu-panel" id="menuPanel">
+            <div class="menu-header">
+                <h3>Schnellmenü</h3>
+                <button class="ghost-button" id="menuCloseButton">Schließen</button>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-chip">
+                    <strong>Controls</strong>
+                    <div class="muted" style="margin-top: 6px;">WASD und Pfeiltasten werden an das Spiel weitergegeben, sobald das Spiel fokussiert ist.</div>
+                </div>
+                <div class="menu-chip">
+                    <strong>Touch Control</strong>
+                    <div class="muted" style="margin-top: 6px;">Feature ist vorbereitet und wird als nächstes ergänzt.</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <h3>Account</h3>
+                <label class="field">
+                    <span>Benutzername</span>
+                    <input id="usernameInput" type="text" maxlength="20" placeholder="dein_name" autocomplete="username" />
+                </label>
+                <label class="field">
+                    <span>Passwort</span>
+                    <input id="passwordInput" type="password" minlength="6" placeholder="mindestens 6 Zeichen" autocomplete="current-password" />
+                </label>
+                <div class="auth-actions" style="margin-top: 14px;">
+                    <button class="button" id="signUpButton">Account erstellen</button>
+                    <button class="ghost-button" id="loginButton">Einloggen</button>
+                </div>
+                <button class="ghost-button" id="logoutButton" style="margin-top: 10px; width: 100%;">Ausloggen</button>
+                <p class="hint" style="margin-top: 10px;">Das Frontend nutzt intern eine technische E-Mail aus dem Benutzernamen, damit du dich nur mit Nutzername + Passwort anmeldest.</p>
+            </div>
+
+            <div class="menu-section">
+                <h3>Supabase</h3>
+                <div class="menu-chip">
+                    <div class="muted">Trage in <code>index.html</code> deine <code>SUPABASE_URL</code>, den <code>SUPABASE_ANON_KEY</code> und optional eine WhatsApp-Nummer ein. Die SQL-Anleitung steht in der README.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APP_CONFIG = {
+            SUPABASE_URL: "",
+            SUPABASE_ANON_KEY: "",
+            WHATSAPP_NUMBER: "",
+            LEAGUE_END: "2026-05-20T20:00:00",
+            MAX_SCORE: 25000,
+            MIN_SUBMIT_INTERVAL_SECONDS: 45,
+            INTRO_STORAGE_KEY: "two-ball-3d-intro-seen",
+            LAST_SUBMISSION_STORAGE_KEY: "two-ball-3d-last-submit"
+        };
+
+        const STATUS_META = {
+            pending: { label: "⏰ Wartet auf Prüfung", className: "pending" },
+            approved: { label: "✅ Bestätigt", className: "approved" },
+            rejected: { label: "❌ Nicht akzeptiert", className: "rejected" }
+        };
+
+        const elements = {
+            loadingOverlay: document.getElementById("loadingOverlay"),
+            introModal: document.getElementById("introModal"),
+            acceptRulesButton: document.getElementById("acceptRulesButton"),
+            countdown: document.getElementById("countdown"),
+            menuToggleButton: document.getElementById("menuToggleButton"),
+            menuPanel: document.getElementById("menuPanel"),
+            menuCloseButton: document.getElementById("menuCloseButton"),
+            openMenuShortcut: document.getElementById("openMenuShortcut"),
+            focusGameButton: document.getElementById("focusGameButton"),
+            gameFrame: document.getElementById("gameFrame"),
+            leaderboardList: document.getElementById("leaderboardList"),
+            leaderboardState: document.getElementById("leaderboardState"),
+            refreshLeaderboardButton: document.getElementById("refreshLeaderboardButton"),
+            messageBanner: document.getElementById("messageBanner"),
+            messageText: document.getElementById("messageText"),
+            authState: document.getElementById("authState"),
+            scoreInput: document.getElementById("scoreInput"),
+            submitScoreButton: document.getElementById("submitScoreButton"),
+            usernameInput: document.getElementById("usernameInput"),
+            passwordInput: document.getElementById("passwordInput"),
+            signUpButton: document.getElementById("signUpButton"),
+            loginButton: document.getElementById("loginButton"),
+            logoutButton: document.getElementById("logoutButton")
+        };
+
+        let supabaseClient = null;
+        let currentSession = null;
+        let currentProfile = null;
+        let leaderboardChannel = null;
+
+        function isSupabaseConfigured() {
+            return Boolean(APP_CONFIG.SUPABASE_URL && APP_CONFIG.SUPABASE_ANON_KEY && window.supabase);
+        }
+
+        function usernameToEmail(username) {
+            return `${username.trim().toLowerCase()}@two-ball-3d.local`;
+        }
+
+        function normalizeUsername(username) {
+            return username.trim().toLowerCase();
+        }
+
+        function validateUsername(username) {
+            return /^[a-z0-9_]{3,20}$/.test(username);
+        }
+
+        function showMessage(type, text) {
+            elements.messageBanner.className = `status-banner show ${type}`;
+            elements.messageText.textContent = text;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return "-";
+            return new Intl.DateTimeFormat("de-DE", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            }).format(new Date(dateString));
+        }
+
+        function updateCountdown() {
+            const endDate = new Date(APP_CONFIG.LEAGUE_END);
+            const diffMs = endDate.getTime() - Date.now();
+            if (Number.isNaN(endDate.getTime()) || diffMs <= 0) {
+                elements.countdown.textContent = "Liga beendet";
+                return;
+            }
+
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            elements.countdown.textContent = `${days}T ${hours}Std ${minutes}Min`;
+        }
+
+        function focusGame() {
+            elements.gameFrame.focus();
+            showMessage("info", "Spiel fokussiert: Klicke jetzt ins Spiel, dann funktionieren WASD und Pfeiltasten am zuverlässigsten.");
+        }
+
+        function toggleMenu(forceOpen) {
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !elements.menuPanel.classList.contains("open");
+            elements.menuPanel.classList.toggle("open", shouldOpen);
+            elements.menuToggleButton.setAttribute("aria-expanded", String(shouldOpen));
+        }
+
+        function renderAuthState() {
+            if (!currentSession || !currentProfile) {
+                elements.authState.innerHTML = `
+                    <div class="info-item">
+                        <strong>Nicht eingeloggt</strong>
+                        <span class="muted">Öffne das Menü unten rechts und melde dich an oder erstelle einen Account.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            elements.authState.innerHTML = `
+                <div class="info-item">
+                    <strong>Eingeloggt als ${currentProfile.username}</strong>
+                    <span class="muted">Dein bester Score bleibt sichtbar. Neue Rekorde werden zuerst mit ⏰ markiert.</span>
+                </div>
+            `;
+        }
+
+        function renderLeaderboard(entries) {
+            elements.leaderboardList.innerHTML = "";
+            if (!entries || entries.length === 0) {
+                elements.leaderboardState.textContent = "Noch keine Scores vorhanden.";
+                return;
+            }
+
+            elements.leaderboardState.textContent = `${entries.length} Spieler angezeigt.`;
+
+            entries.forEach((entry, index) => {
+                const meta = STATUS_META[entry.review_status] || STATUS_META.pending;
+                const item = document.createElement("article");
+                item.className = "leaderboard-item";
+                item.innerHTML = `
+                    <div class="leaderboard-meta">
+                        <span>#${index + 1}</span>
+                        <span class="status-pill ${meta.className}">${meta.label}</span>
+                    </div>
+                    <div>
+                        <strong>${entry.username}</strong>
+                        <div style="font-size: 1.3rem; font-weight: 800;">${entry.best_score} Punkte</div>
+                    </div>
+                    <div class="leaderboard-meta">
+                        <span>Aktualisiert: ${formatDate(entry.updated_at)}</span>
+                        <span>${entry.screenshot_notice || "Screenshot an WhatsApp senden"}</span>
+                    </div>
+                `;
+                elements.leaderboardList.appendChild(item);
+            });
+        }
+
+        async function refreshLeaderboard() {
+            if (!isSupabaseConfigured()) {
+                elements.leaderboardState.textContent = "Leaderboard bereit – verbinde jetzt Supabase, damit Live-Daten geladen werden.";
+                renderLeaderboard([]);
+                return;
+            }
+
+            elements.leaderboardState.textContent = "Leaderboard wird geladen...";
+            const { data, error } = await supabaseClient
+                .from("leaderboard_public")
+                .select("username,best_score,review_status,updated_at,screenshot_notice")
+                .order("best_score", { ascending: false })
+                .order("updated_at", { ascending: true });
+
+            if (error) {
+                elements.leaderboardState.textContent = "Leaderboard konnte nicht geladen werden.";
+                showMessage("error", error.message);
+                return;
+            }
+
+            renderLeaderboard(data || []);
+        }
+
+        async function ensureProfile(username) {
+            if (!currentSession || !isSupabaseConfigured()) return;
+            const payload = {
+                id: currentSession.user.id,
+                username: normalizeUsername(username)
+            };
+            const { error } = await supabaseClient.from("profiles").upsert(payload, { onConflict: "id" });
+            if (error) {
+                throw error;
+            }
+            currentProfile = payload;
+            renderAuthState();
+        }
+
+        async function loadProfile() {
+            if (!currentSession || !isSupabaseConfigured()) {
+                currentProfile = null;
+                renderAuthState();
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from("profiles")
+                .select("username,is_admin")
+                .eq("id", currentSession.user.id)
+                .maybeSingle();
+
+            if (error) {
+                showMessage("error", error.message);
+                return;
+            }
+
+            if (!data) {
+                const fallbackName = normalizeUsername(currentSession.user.user_metadata?.username || currentSession.user.email?.split("@")[0] || "spieler");
+                await ensureProfile(fallbackName);
+                return;
+            }
+
+            currentProfile = data;
+            renderAuthState();
+        }
+
+        async function signUp() {
+            if (!isSupabaseConfigured()) {
+                showMessage("error", "Bitte zuerst SUPABASE_URL und SUPABASE_ANON_KEY in index.html eintragen.");
+                return;
+            }
+
+            const username = normalizeUsername(elements.usernameInput.value);
+            const password = elements.passwordInput.value;
+            if (!validateUsername(username)) {
+                showMessage("error", "Benutzername nur mit a-z, 0-9 und _; 3 bis 20 Zeichen.");
+                return;
+            }
+            if (password.length < 6) {
+                showMessage("error", "Passwort muss mindestens 6 Zeichen lang sein.");
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: usernameToEmail(username),
+                password,
+                options: {
+                    data: { username }
+                }
+            });
+
+            if (error) {
+                showMessage("error", error.message);
+                return;
+            }
+
+            currentSession = data.session || currentSession;
+            await ensureProfile(username);
+            showMessage("success", "Account erstellt. Du kannst jetzt deinen Bestscore eintragen.");
+            await refreshLeaderboard();
+        }
+
+        async function login() {
+            if (!isSupabaseConfigured()) {
+                showMessage("error", "Bitte zuerst SUPABASE_URL und SUPABASE_ANON_KEY in index.html eintragen.");
+                return;
+            }
+
+            const username = normalizeUsername(elements.usernameInput.value);
+            const password = elements.passwordInput.value;
+            if (!validateUsername(username)) {
+                showMessage("error", "Bitte einen gültigen Benutzernamen eingeben.");
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: usernameToEmail(username),
+                password
+            });
+
+            if (error) {
+                showMessage("error", error.message);
+                return;
+            }
+
+            currentSession = data.session;
+            await loadProfile();
+            showMessage("success", "Erfolgreich eingeloggt.");
+            await refreshLeaderboard();
+        }
+
+        async function logout() {
+            if (!isSupabaseConfigured()) {
+                showMessage("info", "Kein Supabase verbunden – nichts zum Ausloggen.");
+                return;
+            }
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) {
+                showMessage("error", error.message);
+                return;
+            }
+            currentSession = null;
+            currentProfile = null;
+            renderAuthState();
+            showMessage("info", "Du wurdest ausgeloggt.");
+        }
+
+        function checkClientRateLimit() {
+            const rawValue = localStorage.getItem(APP_CONFIG.LAST_SUBMISSION_STORAGE_KEY);
+            if (!rawValue) return null;
+            const lastTime = Number(rawValue);
+            const remainingMs = lastTime + APP_CONFIG.MIN_SUBMIT_INTERVAL_SECONDS * 1000 - Date.now();
+            return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : null;
+        }
+
+        async function submitScore() {
+            if (!isSupabaseConfigured()) {
+                showMessage("error", "Bitte zuerst Supabase konfigurieren.");
+                return;
+            }
+            if (!currentSession || !currentProfile) {
+                showMessage("error", "Bitte zuerst einloggen oder einen Account erstellen.");
+                return;
+            }
+
+            const score = Number(elements.scoreInput.value);
+            if (!Number.isInteger(score) || score < 1) {
+                showMessage("error", "Bitte einen gültigen Score eingeben.");
+                return;
+            }
+            if (score > APP_CONFIG.MAX_SCORE) {
+                showMessage("error", `Score zu hoch: maximal ${APP_CONFIG.MAX_SCORE} Punkte erlaubt.`);
+                return;
+            }
+
+            const remainingSeconds = checkClientRateLimit();
+            if (remainingSeconds) {
+                showMessage("error", `Bitte warte noch ${remainingSeconds} Sekunden bis zum nächsten Versuch.`);
+                return;
+            }
+
+            const { error } = await supabaseClient.rpc("submit_score", { p_score: score });
+            if (error) {
+                showMessage("error", error.message);
+                return;
+            }
+
+            localStorage.setItem(APP_CONFIG.LAST_SUBMISSION_STORAGE_KEY, String(Date.now()));
+            const whatsAppText = APP_CONFIG.WHATSAPP_NUMBER
+                ? `Schicke jetzt deinen Screenshot an WhatsApp: ${APP_CONFIG.WHATSAPP_NUMBER}.`
+                : "Schicke jetzt deinen Screenshot an WhatsApp, damit der Score bestätigt wird.";
+            showMessage("success", `Score eingetragen. ${whatsAppText} Dein Eintrag ist vorerst mit ⏰ sichtbar.`);
+            elements.scoreInput.value = "";
+            await refreshLeaderboard();
+        }
+
+        function subscribeToLeaderboard() {
+            if (!isSupabaseConfigured() || leaderboardChannel) return;
+            leaderboardChannel = supabaseClient
+                .channel("public:leaderboard_entries")
+                .on("postgres_changes", { event: "*", schema: "public", table: "leaderboard_entries" }, refreshLeaderboard)
+                .subscribe();
+        }
+
+        function handleKeyboardForwarding(event) {
+            const activeTag = document.activeElement?.tagName;
+            if (["INPUT", "TEXTAREA"].includes(activeTag)) return;
+
+            const validKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d", "W", "A", "S", "D"];
+            if (!validKeys.includes(event.key)) return;
+            event.preventDefault();
+            elements.gameFrame.focus();
+        }
+
+        function setupIntro() {
+            setTimeout(() => {
+                elements.loadingOverlay.classList.remove("show");
+                if (!localStorage.getItem(APP_CONFIG.INTRO_STORAGE_KEY)) {
+                    elements.introModal.classList.add("show");
+                }
+            }, 1400);
+        }
+
+        function closeIntro() {
+            localStorage.setItem(APP_CONFIG.INTRO_STORAGE_KEY, "1");
+            elements.introModal.classList.remove("show");
+            showMessage("info", "Regeln bestätigt. Denk bei jedem Rekord an den Screenshot als Nachweis.");
+        }
+
+        async function initializeSupabase() {
+            if (!isSupabaseConfigured()) {
+                renderAuthState();
+                await refreshLeaderboard();
+                return;
+            }
+
+            supabaseClient = window.supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY);
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                showMessage("error", error.message);
+                return;
+            }
+
+            currentSession = data.session;
+            await loadProfile();
+            await refreshLeaderboard();
+            subscribeToLeaderboard();
+            supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+                currentSession = session;
+                await loadProfile();
+                await refreshLeaderboard();
+            });
+        }
+
+        elements.acceptRulesButton.addEventListener("click", closeIntro);
+        elements.menuToggleButton.addEventListener("click", () => toggleMenu());
+        elements.menuCloseButton.addEventListener("click", () => toggleMenu(false));
+        elements.openMenuShortcut.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleMenu(true);
+        });
+        elements.focusGameButton.addEventListener("click", focusGame);
+        elements.refreshLeaderboardButton.addEventListener("click", refreshLeaderboard);
+        elements.signUpButton.addEventListener("click", signUp);
+        elements.loginButton.addEventListener("click", login);
+        elements.logoutButton.addEventListener("click", logout);
+        elements.submitScoreButton.addEventListener("click", submitScore);
+        window.addEventListener("keydown", handleKeyboardForwarding);
+        window.addEventListener("click", (event) => {
+            if (
+                !elements.menuPanel.contains(event.target) &&
+                event.target !== elements.menuToggleButton &&
+                event.target !== elements.openMenuShortcut
+            ) {
+                toggleMenu(false);
+            }
+        });
+
+        updateCountdown();
+        setInterval(updateCountdown, 30000);
+        setupIntro();
+        initializeSupabase();
+    </script>
 </body>
 </html>
