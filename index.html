@@ -757,7 +757,8 @@
         const PASSWORD_KDF_ITERATIONS = 1300000;
         const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
         const QUEST_REWARD_CENTS = 250;
-        const REWARD_LOADING_TEXT = "Loading reward…";
+        const REWARD_LOADING_BUTTON_TEXT = "Loading reward…";
+        const REWARD_LOADING_HINT_TEXT = "Bitte kurz warten…";
         const REWARD_LOADING_DELAY_MS = 900;
         const REWARD_COLLECTION_TEXT = "Sammel deine Belohnung ein (WhatsApp, Webex oder Itslearning).";
         const QUESTS = [
@@ -772,6 +773,10 @@
 
         if (elements.firstPlacePrizeText) {
             elements.firstPlacePrizeText.textContent = FIRST_PLACE_PRIZE_TEXT;
+        }
+
+        function createEmptyQuestRewardsState() {
+            return { claims: {}, redeemedCount: {} };
         }
 
         function isSupabaseConfigured() {
@@ -1066,15 +1071,15 @@
         function loadQuestRewardsState() {
             try {
                 const raw = localStorage.getItem(APP_CONFIG.QUEST_REWARDS_STORAGE_KEY);
-                if (!raw) return { claims: {}, redeemedCount: {} };
+                if (!raw) return createEmptyQuestRewardsState();
                 const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== "object") return { claims: {}, redeemedCount: {} };
+                if (!parsed || typeof parsed !== "object") return createEmptyQuestRewardsState();
                 return {
                     claims: parsed.claims && typeof parsed.claims === "object" ? parsed.claims : {},
                     redeemedCount: parsed.redeemedCount && typeof parsed.redeemedCount === "object" ? parsed.redeemedCount : {}
                 };
             } catch (_error) {
-                return { claims: {}, redeemedCount: {} };
+                return createEmptyQuestRewardsState();
             }
         }
 
@@ -1108,15 +1113,16 @@
 
             elements.balanceAmount.textContent = formatEuroFromCents(balanceCents);
             elements.redeemRewardButton.disabled = !username || balanceCents < QUEST_REWARD_CENTS;
+            const scoreHintText = `Verifizierter Score: ${verifiedScore}`;
             if (!username) {
                 elements.redeemHint.textContent = "Bitte zuerst einloggen.";
-                elements.questsHint.textContent = "Bitte zuerst einloggen, um Quests zu claimen.";
+                elements.questsHint.textContent = "Bitte zuerst einloggen, um Quests einzulösen.";
             } else if (balanceCents < QUEST_REWARD_CENTS) {
                 elements.redeemHint.textContent = "Ab 2,50 € kannst du einlösen.";
-                elements.questsHint.textContent = `Verifizierter Score: ${verifiedScore}`;
+                elements.questsHint.textContent = scoreHintText;
             } else {
                 elements.redeemHint.textContent = "Wähle Google Play oder Apple Geschenkkarte.";
-                elements.questsHint.textContent = `Verifizierter Score: ${verifiedScore}`;
+                elements.questsHint.textContent = scoreHintText;
             }
 
             elements.questsList.innerHTML = "";
@@ -1676,8 +1682,8 @@
                 ? "Apple Geschenkkarte"
                 : "Google Play Geschenkkarte";
             elements.redeemRewardButton.disabled = true;
-            elements.redeemRewardButton.textContent = REWARD_LOADING_TEXT;
-            elements.redeemHint.textContent = REWARD_LOADING_TEXT;
+            elements.redeemRewardButton.textContent = REWARD_LOADING_BUTTON_TEXT;
+            elements.redeemHint.textContent = REWARD_LOADING_HINT_TEXT;
             setTimeout(() => {
                 const nextState = loadQuestRewardsState();
                 nextState.redeemedCount[username] = Math.max(0, Number(nextState.redeemedCount[username]) || 0) + 1;
