@@ -258,7 +258,7 @@
             border-top: 1px solid var(--b);
             padding: 11px 0;
             display: grid;
-            grid-template-columns: auto 1fr auto;
+            grid-template-columns: 28px 1fr auto;
             gap: 8px;
             align-items: center;
         }
@@ -944,11 +944,10 @@
 
             entries.forEach((entry, index) => {
                 const meta = STATUS_META[entry.review_status] || STATUS_META.pending;
-                const firstPlacePrize = index === 0 ? ' <span class="lb-prize">🏆 2,50&nbsp;€ Google Play/Apple Gift Card</span>' : "";
                 const item = document.createElement("article");
                 item.className = "lb-item";
                 item.innerHTML = `
-                    <span class="lb-rank">#${index + 1}${firstPlacePrize}</span>
+                    <span class="lb-rank">#${index + 1}</span>
                     <span class="lb-name">${entry.username}</span>
                     <span class="lb-pts">${entry.best_score}</span>
                     <span class="lb-detail">
@@ -956,6 +955,15 @@
                         <span class="lb-status ${meta.className}">${meta.label}</span>
                     </span>
                 `;
+                if (index === 0) {
+                    const nameNode = item.querySelector(".lb-name");
+                    if (nameNode) {
+                        const prizeNode = document.createElement("span");
+                        prizeNode.className = "lb-prize";
+                        prizeNode.textContent = "🏆 2,50 € Google Play/Apple Gift Card";
+                        nameNode.appendChild(prizeNode);
+                    }
+                }
                 elements.leaderboardList.appendChild(item);
             });
         }
