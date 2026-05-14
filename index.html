@@ -758,7 +758,7 @@
         const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
         const QUEST_REWARD_CENTS = 250;
         const QUESTS = [
-            { id: "reach_3000_points", title: "Reach 3000 Points", subtitle: "Erreiche 3000 Punkte", minScore: 3000 },
+            { id: "reach_3000_points", title: "Erreiche 3000 Punkte", subtitle: "Erreiche 3000 Punkte", minScore: 3000 },
             { id: "reach_20000_diamonds", title: "Erreiche 20000 Diamanten", subtitle: "Erreiche 20000 Diamanten", minScore: 20000 }
         ];
         const virtualControlSources = {
@@ -1679,10 +1679,10 @@
                 const nextState = loadQuestRewardsState();
                 nextState.redeemedCount[username] = Math.max(0, Number(nextState.redeemedCount[username]) || 0) + 1;
                 saveQuestRewardsState(nextState);
-                elements.redeemHint.textContent = "Sammel deine belohnung auf Whatsapp ein";
+                elements.redeemHint.textContent = "Sammel deine Belohnung auf WhatsApp ein";
                 elements.redeemRewardButton.textContent = "Redeem 2,50 €";
                 renderQuestAndBalance();
-                showMessage("success", `${rewardLabel} wird vorbereitet. Sammel deine belohnung auf Whatsapp ein`);
+                showMessage("success", `${rewardLabel} wird vorbereitet. Sammel deine Belohnung auf WhatsApp ein`);
             }, 900);
         });
         elements.refreshLeaderboardButton.addEventListener("click", refreshLeaderboard);
