@@ -1295,6 +1295,7 @@
             const MAX_RADIUS = 52;
             const DEAD_ZONE = 14;
             let pointerActive = false;
+            let activePointerId = null;
 
             function setStick(dx, dy) {
                 stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
@@ -1317,15 +1318,16 @@
 
             function resetJoystick() {
                 pointerActive = false;
+                activePointerId = null;
                 setStick(0, 0);
                 clearVirtualKeys("joystick");
                 elements.touchHint.textContent = "Joystick ziehen zum Steuern";
             }
 
-            function maybeResetJoystick() {
-                if (pointerActive) {
-                    resetJoystick();
-                }
+            function maybeResetJoystick(event) {
+                if (!pointerActive) return;
+                if (typeof event?.pointerId === "number" && activePointerId !== null && event.pointerId !== activePointerId) return;
+                resetJoystick();
             }
 
             function moveJoystick(clientX, clientY) {
@@ -1347,23 +1349,25 @@
             joystick.addEventListener("pointerdown", event => {
                 if (event.pointerType === "mouse" && event.button !== 0) return;
                 event.preventDefault();
+                if (pointerActive && activePointerId !== event.pointerId) return;
                 if (typeof joystick.setPointerCapture === "function") {
                     joystick.setPointerCapture(event.pointerId);
                 }
                 pointerActive = true;
+                activePointerId = event.pointerId;
                 focusGame(false);
                 moveJoystick(event.clientX, event.clientY);
             }, { passive: false });
 
             joystick.addEventListener("pointermove", event => {
-                if (!pointerActive) return;
+                if (!pointerActive || event.pointerId !== activePointerId) return;
                 event.preventDefault();
                 moveJoystick(event.clientX, event.clientY);
             }, { passive: false });
 
             joystick.addEventListener("pointerup", maybeResetJoystick);
             joystick.addEventListener("pointercancel", maybeResetJoystick);
-            joystick.addEventListener("pointerleave", maybeResetJoystick);
+            joystick.addEventListener("lostpointercapture", maybeResetJoystick);
         }
 
         function setupIntro() {
