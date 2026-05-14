@@ -476,7 +476,7 @@
                 <li>Pro Nutzer wird nur der beste Score angezeigt.</li>
             </ol>
             <div class="modal-footer">
-                <span class="muted">Liga endet am 20.&nbsp;Mai, 20:00 Uhr. 1. Platz: 2,50&nbsp;€ Google Play oder Apple Gift Card.</span>
+                <span class="muted">Liga endet am 20.&nbsp;Mai, 20:00 Uhr. 1. Platz: <span id="firstPlacePrizeText">2,50&nbsp;€ Google Play oder Apple Gift Card</span>.</span>
                 <button class="btn btn-w" id="acceptRulesButton">Verstanden</button>
             </div>
         </div>
@@ -631,6 +631,7 @@
             touchJoystick:            document.getElementById("touchJoystick"),
             touchJoystickStick:       document.getElementById("touchJoystickStick"),
             touchHint:                document.getElementById("touchHint"),
+            firstPlacePrizeText:      document.getElementById("firstPlacePrizeText"),
             leaderboardList:          document.getElementById("leaderboardList"),
             leaderboardState:         document.getElementById("leaderboardState"),
             refreshLeaderboardButton: document.getElementById("refreshLeaderboardButton"),
@@ -653,10 +654,15 @@
         let activeVirtualKeys = new Set();
         const MSG_CRYPTO_UNSUPPORTED = "Ihr Browser unterstützt die erforderlichen Sicherheitsfunktionen (Web Crypto API) nicht. Bitte verwenden Sie einen modernen Browser.";
         const PASSWORD_KDF_ITERATIONS = 1300000;
+        const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
         const virtualControlSources = {
             dpad: new Set(),
             joystick: new Set()
         };
+
+        if (elements.firstPlacePrizeText) {
+            elements.firstPlacePrizeText.textContent = FIRST_PLACE_PRIZE_TEXT;
+        }
 
         function isSupabaseConfigured() {
             return Boolean(APP_CONFIG.SUPABASE_URL && APP_CONFIG.SUPABASE_ANON_KEY && window.supabase);
@@ -960,7 +966,7 @@
                     if (nameNode) {
                         const prizeNode = document.createElement("span");
                         prizeNode.className = "lb-prize";
-                        prizeNode.textContent = "🏆 2,50 € Google Play/Apple Gift Card";
+                        prizeNode.textContent = `🏆 ${FIRST_PLACE_PRIZE_TEXT}`;
                         nameNode.appendChild(prizeNode);
                     }
                 }
