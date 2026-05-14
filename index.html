@@ -258,14 +258,16 @@
             border-top: 1px solid var(--b);
             padding: 11px 0;
             display: grid;
-            grid-template-columns: 28px 1fr auto;
+            grid-template-columns: auto 1fr auto;
             gap: 8px;
             align-items: center;
         }
 
         .lb-rank { font-size: 0.75rem; font-weight: 700; color: var(--m); }
+        .lb-prize { margin-left: 6px; font-size: 0.68rem; color: var(--ok); font-weight: 700; }
         .lb-name { font-weight: 600; font-size: 0.92rem; }
         .lb-pts  { font-weight: 700; font-size: 0.92rem; }
+        .lb-sign { color: var(--ok); font-size: 0.8rem; font-weight: 700; margin: 2px 0 8px; }
 
         .lb-detail {
             grid-column: 2 / -1;
@@ -541,6 +543,7 @@
                     <h2>Leaderboard</h2>
                     <button class="btn" id="refreshLeaderboardButton">Laden</button>
                 </div>
+                <div class="lb-sign">Mehr Teilnehmer = Mehr Preisgeld</div>
                 <div id="leaderboardState" class="lb-empty">Wird geladen…</div>
                 <div id="leaderboardList"></div>
             </section>
@@ -941,10 +944,11 @@
 
             entries.forEach((entry, index) => {
                 const meta = STATUS_META[entry.review_status] || STATUS_META.pending;
+                const firstPlacePrize = index === 0 ? ' <span class="lb-prize">🏆 2,50&nbsp;€ Google Play/Apple Gift Card</span>' : "";
                 const item = document.createElement("article");
                 item.className = "lb-item";
                 item.innerHTML = `
-                    <span class="lb-rank">#${index + 1}</span>
+                    <span class="lb-rank">#${index + 1}${firstPlacePrize}</span>
                     <span class="lb-name">${entry.username}</span>
                     <span class="lb-pts">${entry.best_score}</span>
                     <span class="lb-detail">
