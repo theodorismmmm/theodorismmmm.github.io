@@ -757,6 +757,9 @@
         const PASSWORD_KDF_ITERATIONS = 1300000;
         const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
         const QUEST_REWARD_CENTS = 250;
+        const REWARD_LOADING_TEXT = "Loading reward…";
+        const REWARD_LOADING_DELAY_MS = 900;
+        const REWARD_COLLECTION_TEXT = "Sammel deine Belohnung ein (WhatsApp, Webex oder Itslearning).";
         const QUESTS = [
             { id: "reach_3000_points", title: "Erreiche 3000 Punkte", subtitle: "Erreiche 3000 Punkte", minScore: 3000 },
             { id: "reach_20000_diamonds_via_score", title: "Erreiche 20000 Diamanten", subtitle: "Quest-Check via verifiziertem Score (20000+)", minScore: 20000 }
@@ -1109,7 +1112,7 @@
                 elements.redeemHint.textContent = "Bitte zuerst einloggen.";
                 elements.questsHint.textContent = "Bitte zuerst einloggen, um Quests zu claimen.";
             } else if (balanceCents < QUEST_REWARD_CENTS) {
-                elements.redeemHint.textContent = "Ab 2,50 € kannst du redeemen.";
+                elements.redeemHint.textContent = "Ab 2,50 € kannst du einlösen.";
                 elements.questsHint.textContent = `Verifizierter Score: ${verifiedScore}`;
             } else {
                 elements.redeemHint.textContent = "Wähle Google Play oder Apple Geschenkkarte.";
@@ -1673,17 +1676,17 @@
                 ? "Apple Geschenkkarte"
                 : "Google Play Geschenkkarte";
             elements.redeemRewardButton.disabled = true;
-            elements.redeemRewardButton.textContent = "Loading reward…";
-            elements.redeemHint.textContent = "Loading reward…";
+            elements.redeemRewardButton.textContent = REWARD_LOADING_TEXT;
+            elements.redeemHint.textContent = REWARD_LOADING_TEXT;
             setTimeout(() => {
                 const nextState = loadQuestRewardsState();
                 nextState.redeemedCount[username] = Math.max(0, Number(nextState.redeemedCount[username]) || 0) + 1;
                 saveQuestRewardsState(nextState);
-                elements.redeemHint.textContent = "Sammel deine Belohnung auf WhatsApp ein";
+                elements.redeemHint.textContent = REWARD_COLLECTION_TEXT;
                 elements.redeemRewardButton.textContent = "Redeem 2,50 €";
                 renderQuestAndBalance();
-                showMessage("success", `${rewardLabel} wird vorbereitet. Sammel deine Belohnung auf WhatsApp ein`);
-            }, 900);
+                showMessage("success", `${rewardLabel} wird vorbereitet. ${REWARD_COLLECTION_TEXT}`);
+            }, REWARD_LOADING_DELAY_MS);
         });
         elements.refreshLeaderboardButton.addEventListener("click", refreshLeaderboard);
         elements.signUpButton.addEventListener("click", signUp);
