@@ -303,7 +303,8 @@
             margin-bottom: 5px;
         }
 
-        .field input {
+        .field input,
+        .field select {
             width: 100%;
             background: var(--bg);
             border: 1px solid var(--b2);
@@ -314,7 +315,64 @@
             min-height: 44px;
         }
 
-        .field input:focus { outline: none; border-color: var(--t); }
+        .field input:focus,
+        .field select:focus { outline: none; border-color: var(--t); }
+
+        .tab-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            min-height: 40px;
+            background: var(--bg);
+            border: 1px solid var(--b2);
+            color: var(--m2);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active {
+            color: var(--t);
+            border-color: var(--t);
+            background: var(--s2);
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .quest-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .quest-item {
+            border: 1px solid var(--b2);
+            background: var(--bg);
+            padding: 10px;
+        }
+
+        .quest-title { font-weight: 700; font-size: 0.88rem; }
+        .quest-meta  { margin-top: 5px; color: var(--m2); font-size: 0.76rem; }
+
+        .balance-box {
+            border: 1px solid var(--b2);
+            background: var(--bg);
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .balance-amount {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--ok);
+            margin-top: 4px;
+        }
 
         /* BANNER */
         .banner {
@@ -548,20 +606,50 @@
                 <div id="leaderboardList"></div>
             </section>
 
-            <!-- Score submission -->
+            <!-- Player panel -->
             <aside class="panel">
                 <div class="panel-hdr">
-                    <h2>Score eintragen</h2>
+                    <h2>Spieler-Bereich</h2>
                 </div>
-                <div id="authState" class="muted">Nicht eingeloggt.</div>
 
-                <div class="field" style="margin-top:16px">
-                    <label class="field-label" for="scoreInput">Neuer Rekord</label>
-                    <input id="scoreInput" type="number" min="1" max="25000" placeholder="z. B. 420" inputmode="numeric" />
+                <div class="tab-row" role="tablist" aria-label="Spieler Tabs">
+                    <button class="tab-btn active" id="playerTabScore" data-player-tab="score" role="tab" aria-selected="true">Score</button>
+                    <button class="tab-btn" id="playerTabQuests" data-player-tab="quests" role="tab" aria-selected="false">Quests</button>
+                    <button class="tab-btn" id="playerTabBalance" data-player-tab="balance" role="tab" aria-selected="false">Balance</button>
                 </div>
-                <p class="muted" style="margin-top:8px;font-size:0.78rem">Max. 25.000 · Ein Eintrag alle 45 Sek.</p>
-                <button class="btn btn-w btn-full" id="submitScoreButton" style="margin-top:12px">Score senden</button>
-                <p class="muted" style="margin-top:10px;font-size:0.78rem">Screenshot danach an mich senden — WhatsApp, Webex oder Itslearning.</p>
+
+                <div class="tab-panel active" id="playerPanelScore" role="tabpanel">
+                    <div id="authState" class="muted">Nicht eingeloggt.</div>
+                    <div class="field" style="margin-top:16px">
+                        <label class="field-label" for="scoreInput">Neuer Rekord</label>
+                        <input id="scoreInput" type="number" min="1" max="25000" placeholder="z. B. 420" inputmode="numeric" />
+                    </div>
+                    <p class="muted" style="margin-top:8px;font-size:0.78rem">Max. 25.000 · Ein Eintrag alle 45 Sek.</p>
+                    <button class="btn btn-w btn-full" id="submitScoreButton" style="margin-top:12px">Score senden</button>
+                    <p class="muted" style="margin-top:10px;font-size:0.78rem">Screenshot danach an mich senden — WhatsApp, Webex oder Itslearning.</p>
+                </div>
+
+                <div class="tab-panel" id="playerPanelQuests" role="tabpanel">
+                    <p class="muted" style="font-size:0.78rem">Jede Quest gibt 2,50&nbsp;€. Claim ist erst nach Verifizierung möglich.</p>
+                    <div class="quest-list" id="questsList"></div>
+                    <p class="muted" id="questsHint" style="margin-top:10px;font-size:0.76rem"></p>
+                </div>
+
+                <div class="tab-panel" id="playerPanelBalance" role="tabpanel">
+                    <div class="balance-box">
+                        <div class="muted" style="font-size:0.76rem">Verfügbares Guthaben</div>
+                        <div class="balance-amount" id="balanceAmount">0,00&nbsp;€</div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="rewardTypeSelect">Reward</label>
+                        <select id="rewardTypeSelect">
+                            <option value="google_play">Google Play Geschenkkarte</option>
+                            <option value="apple">Apple Geschenkkarte</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-w btn-full" id="redeemRewardButton" style="margin-top:12px">Redeem 2,50&nbsp;€</button>
+                    <p class="muted" id="redeemHint" style="margin-top:10px;font-size:0.78rem"></p>
+                </div>
             </aside>
         </div>
     </div>
@@ -604,7 +692,8 @@
             INTRO_STORAGE_KEY: "two-ball-3d-intro-seen",
             LAST_SUBMISSION_STORAGE_KEY: "two-ball-3d-last-submit",
             TOUCH_MODE_STORAGE_KEY: "two-ball-3d-touch-mode",
-            LOCAL_ACCOUNTS_STORAGE_KEY: "two-ball-3d-local-accounts"
+            LOCAL_ACCOUNTS_STORAGE_KEY: "two-ball-3d-local-accounts",
+            QUEST_REWARDS_STORAGE_KEY: "two-ball-3d-quest-rewards"
         };
 
         const STATUS_META = {
@@ -640,6 +729,18 @@
             authState:                document.getElementById("authState"),
             scoreInput:               document.getElementById("scoreInput"),
             submitScoreButton:        document.getElementById("submitScoreButton"),
+            playerTabScore:           document.getElementById("playerTabScore"),
+            playerTabQuests:          document.getElementById("playerTabQuests"),
+            playerTabBalance:         document.getElementById("playerTabBalance"),
+            playerPanelScore:         document.getElementById("playerPanelScore"),
+            playerPanelQuests:        document.getElementById("playerPanelQuests"),
+            playerPanelBalance:       document.getElementById("playerPanelBalance"),
+            questsList:               document.getElementById("questsList"),
+            questsHint:               document.getElementById("questsHint"),
+            balanceAmount:            document.getElementById("balanceAmount"),
+            rewardTypeSelect:         document.getElementById("rewardTypeSelect"),
+            redeemRewardButton:       document.getElementById("redeemRewardButton"),
+            redeemHint:               document.getElementById("redeemHint"),
             usernameInput:            document.getElementById("usernameInput"),
             passwordInput:            document.getElementById("passwordInput"),
             signUpButton:             document.getElementById("signUpButton"),
@@ -655,10 +756,16 @@
         const MSG_CRYPTO_UNSUPPORTED = "Ihr Browser unterstützt die erforderlichen Sicherheitsfunktionen (Web Crypto API) nicht. Bitte verwenden Sie einen modernen Browser.";
         const PASSWORD_KDF_ITERATIONS = 1300000;
         const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
+        const QUEST_REWARD_CENTS = 250;
+        const QUESTS = [
+            { id: "reach_3000_points", title: "Reach 3000 Points", subtitle: "Erreiche 3000 Punkte", minScore: 3000 },
+            { id: "reach_20000_diamonds", title: "Erreiche 20000 Diamanten", subtitle: "Erreiche 20000 Diamanten", minScore: 20000 }
+        ];
         const virtualControlSources = {
             dpad: new Set(),
             joystick: new Set()
         };
+        let latestLeaderboardEntries = [];
 
         if (elements.firstPlacePrizeText) {
             elements.firstPlacePrizeText.textContent = FIRST_PLACE_PRIZE_TEXT;
@@ -931,12 +1038,138 @@
             elements.menuToggleButton.setAttribute("aria-expanded", String(shouldOpen));
         }
 
+        function switchPlayerTab(nextTab) {
+            const tab = nextTab === "quests" || nextTab === "balance" ? nextTab : "score";
+            const tabButtons = [
+                { el: elements.playerTabScore, value: "score" },
+                { el: elements.playerTabQuests, value: "quests" },
+                { el: elements.playerTabBalance, value: "balance" }
+            ];
+            const tabPanels = [
+                { el: elements.playerPanelScore, value: "score" },
+                { el: elements.playerPanelQuests, value: "quests" },
+                { el: elements.playerPanelBalance, value: "balance" }
+            ];
+            tabButtons.forEach(item => {
+                const isActive = item.value === tab;
+                item.el.classList.toggle("active", isActive);
+                item.el.setAttribute("aria-selected", String(isActive));
+            });
+            tabPanels.forEach(item => {
+                item.el.classList.toggle("active", item.value === tab);
+            });
+        }
+
+        function loadQuestRewardsState() {
+            try {
+                const raw = localStorage.getItem(APP_CONFIG.QUEST_REWARDS_STORAGE_KEY);
+                if (!raw) return { claims: {}, redeemedCount: {} };
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") return { claims: {}, redeemedCount: {} };
+                return {
+                    claims: parsed.claims && typeof parsed.claims === "object" ? parsed.claims : {},
+                    redeemedCount: parsed.redeemedCount && typeof parsed.redeemedCount === "object" ? parsed.redeemedCount : {}
+                };
+            } catch (_error) {
+                return { claims: {}, redeemedCount: {} };
+            }
+        }
+
+        function saveQuestRewardsState(state) {
+            localStorage.setItem(APP_CONFIG.QUEST_REWARDS_STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function getVerifiedScoreForCurrentUser() {
+            if (!currentProfile?.username) return 0;
+            const normalizedUsername = normalizeUsername(currentProfile.username);
+            const approvedEntries = latestLeaderboardEntries.filter(entry =>
+                normalizeUsername(entry.username || "") === normalizedUsername &&
+                entry.review_status === "approved"
+            );
+            if (approvedEntries.length === 0) return 0;
+            return approvedEntries.reduce((max, entry) => Math.max(max, Number(entry.best_score) || 0), 0);
+        }
+
+        function formatEuroFromCents(cents) {
+            return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
+        }
+
+        function renderQuestAndBalance() {
+            const username = currentProfile?.username ? normalizeUsername(currentProfile.username) : null;
+            const verifiedScore = getVerifiedScoreForCurrentUser();
+            const rewardsState = loadQuestRewardsState();
+            const userClaims = username ? (rewardsState.claims[username] || {}) : {};
+            const claimedCount = Object.values(userClaims).filter(Boolean).length;
+            const redeemedCount = username ? Math.max(0, Number(rewardsState.redeemedCount[username]) || 0) : 0;
+            const balanceCents = Math.max(0, (claimedCount - redeemedCount) * QUEST_REWARD_CENTS);
+
+            elements.balanceAmount.textContent = formatEuroFromCents(balanceCents);
+            elements.redeemRewardButton.disabled = !username || balanceCents < QUEST_REWARD_CENTS;
+            if (!username) {
+                elements.redeemHint.textContent = "Bitte zuerst einloggen.";
+                elements.questsHint.textContent = "Bitte zuerst einloggen, um Quests zu claimen.";
+            } else if (balanceCents < QUEST_REWARD_CENTS) {
+                elements.redeemHint.textContent = "Ab 2,50 € kannst du redeemen.";
+                elements.questsHint.textContent = `Verifizierter Score: ${verifiedScore}`;
+            } else {
+                elements.redeemHint.textContent = "Wähle Google Play oder Apple Geschenkkarte.";
+                elements.questsHint.textContent = `Verifizierter Score: ${verifiedScore}`;
+            }
+
+            elements.questsList.innerHTML = "";
+            QUESTS.forEach(quest => {
+                const completed = verifiedScore >= quest.minScore;
+                const claimed = Boolean(userClaims[quest.id]);
+                const item = document.createElement("article");
+                item.className = "quest-item";
+                const questTitle = document.createElement("div");
+                questTitle.className = "quest-title";
+                questTitle.textContent = quest.title;
+                const questMeta = document.createElement("div");
+                questMeta.className = "quest-meta";
+                questMeta.textContent = `${quest.subtitle} · Reward: 2,50 €`;
+                const claimButton = document.createElement("button");
+                claimButton.className = "btn btn-w btn-full";
+                claimButton.style.marginTop = "10px";
+                if (!username) {
+                    claimButton.textContent = "Login erforderlich";
+                    claimButton.disabled = true;
+                } else if (claimed) {
+                    claimButton.textContent = "Geclaimt";
+                    claimButton.disabled = true;
+                } else if (completed) {
+                    claimButton.textContent = "Claim 2,50 €";
+                    claimButton.disabled = false;
+                } else {
+                    claimButton.textContent = "Nicht verfügbar";
+                    claimButton.disabled = true;
+                }
+                claimButton.addEventListener("click", () => {
+                    if (!username || !completed || claimed) return;
+                    const nextState = loadQuestRewardsState();
+                    if (!nextState.claims[username] || typeof nextState.claims[username] !== "object") {
+                        nextState.claims[username] = {};
+                    }
+                    nextState.claims[username][quest.id] = true;
+                    saveQuestRewardsState(nextState);
+                    renderQuestAndBalance();
+                    showMessage("success", `Quest geclaimt: ${quest.subtitle} (+2,50 €).`);
+                });
+                item.appendChild(questTitle);
+                item.appendChild(questMeta);
+                item.appendChild(claimButton);
+                elements.questsList.appendChild(item);
+            });
+        }
+
         function renderAuthState() {
             if (!currentSession || !currentProfile) {
                 elements.authState.textContent = "Nicht eingeloggt.";
+                renderQuestAndBalance();
                 return;
             }
             elements.authState.textContent = `Eingeloggt als ${currentProfile.username}`;
+            renderQuestAndBalance();
         }
 
         function renderLeaderboard(entries) {
@@ -993,7 +1226,9 @@
                 return;
             }
 
-            renderLeaderboard(data || []);
+            latestLeaderboardEntries = data || [];
+            renderLeaderboard(latestLeaderboardEntries);
+            renderQuestAndBalance();
         }
 
         async function ensureProfile(username) {
@@ -1416,6 +1651,40 @@
         elements.fullscreenButton.addEventListener("click", toggleFullscreen);
         elements.tutorialButton.addEventListener("click", showTutorial);
         elements.touchModeButton.addEventListener("click", toggleTouchMode);
+        elements.playerTabScore.addEventListener("click", () => switchPlayerTab("score"));
+        elements.playerTabQuests.addEventListener("click", () => switchPlayerTab("quests"));
+        elements.playerTabBalance.addEventListener("click", () => switchPlayerTab("balance"));
+        elements.redeemRewardButton.addEventListener("click", () => {
+            const username = currentProfile?.username ? normalizeUsername(currentProfile.username) : null;
+            if (!username) {
+                showMessage("error", "Bitte zuerst einloggen.");
+                return;
+            }
+            const state = loadQuestRewardsState();
+            const userClaims = state.claims[username] || {};
+            const claimedCount = Object.values(userClaims).filter(Boolean).length;
+            const redeemedCount = Math.max(0, Number(state.redeemedCount[username]) || 0);
+            const balanceCents = Math.max(0, (claimedCount - redeemedCount) * QUEST_REWARD_CENTS);
+            if (balanceCents < QUEST_REWARD_CENTS) {
+                showMessage("error", "Redeem erst ab 2,50 € möglich.");
+                return;
+            }
+            const rewardLabel = elements.rewardTypeSelect.value === "apple"
+                ? "Apple Geschenkkarte"
+                : "Google Play Geschenkkarte";
+            elements.redeemRewardButton.disabled = true;
+            elements.redeemRewardButton.textContent = "Loading reward…";
+            elements.redeemHint.textContent = "Loading reward…";
+            setTimeout(() => {
+                const nextState = loadQuestRewardsState();
+                nextState.redeemedCount[username] = Math.max(0, Number(nextState.redeemedCount[username]) || 0) + 1;
+                saveQuestRewardsState(nextState);
+                elements.redeemHint.textContent = "Sammel deine belohnung auf Whatsapp ein";
+                elements.redeemRewardButton.textContent = "Redeem 2,50 €";
+                renderQuestAndBalance();
+                showMessage("success", `${rewardLabel} wird vorbereitet. Sammel deine belohnung auf Whatsapp ein`);
+            }, 900);
+        });
         elements.refreshLeaderboardButton.addEventListener("click", refreshLeaderboard);
         elements.signUpButton.addEventListener("click", signUp);
         elements.loginButton.addEventListener("click", login);
@@ -1451,6 +1720,8 @@
         document.addEventListener("fullscreenchange", updateFullscreenButton);
         setupDpad();
         setupJoystick();
+        switchPlayerTab("score");
+        renderQuestAndBalance();
         setupIntro();
         initializeSupabase();
     </script>
