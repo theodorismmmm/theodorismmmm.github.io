@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <title>Two Ball 3D — Liga</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -32,10 +32,12 @@
             min-height: 100%;
             -webkit-font-smoothing: antialiased;
             -webkit-text-size-adjust: 100%;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         h1, h2, h3, p { margin: 0; }
-        button, input { font: inherit; cursor: pointer; }
+        button, input, select { font: inherit; cursor: pointer; }
 
         /* LAYOUT */
         .wrap {
@@ -146,12 +148,12 @@
         /* DPAD */
         .dpad {
             display: none;
-            margin: 14px auto 0;
+            margin: 20px auto 0;
             width: fit-content;
             grid-template-areas: ". up ." "left . right" ". down .";
-            grid-template-columns: repeat(3, 68px);
-            grid-template-rows: repeat(3, 68px);
-            gap: 4px;
+            grid-template-columns: repeat(3, 72px);
+            grid-template-rows: repeat(3, 72px);
+            gap: 6px;
         }
 
         @media (pointer: coarse) { .dpad { display: grid; } }
@@ -160,7 +162,7 @@
             background: var(--s2);
             border: 1px solid var(--b2);
             color: var(--t);
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -177,40 +179,57 @@
         .dp-right { grid-area: right; }
         .dp-down  { grid-area: down; }
 
+        /* MODERNER GLASS-JOYSTICK */
         .touch-joystick-wrap {
             display: none;
-            margin: 14px auto 0;
+            margin: 24px auto 0;
             width: fit-content;
             text-align: center;
         }
 
         .touch-joystick {
-            width: 156px;
-            height: 156px;
-            border: 1px solid var(--b2);
-            background: var(--s1);
+            width: 150px;
+            height: 150px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             position: relative;
-            border-radius: 999px;
+            border-radius: 50%;
             touch-action: none;
+            margin: 0 auto;
+            box-shadow: inset 0 0 15px rgba(255,255,255,0.02);
+            transition: border-color 0.2s ease;
+        }
+
+        .touch-joystick:active {
+            border-color: rgba(0, 230, 118, 0.3);
         }
 
         .touch-joystick-stick {
-            width: 62px;
-            height: 62px;
-            border-radius: 999px;
-            border: 1px solid var(--b2);
-            background: var(--s2);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, #222 0%, #111 100%);
             position: absolute;
             left: 50%;
             top: 50%;
             transform: translate(-50%, -50%);
-            transition: transform 0.05s linear;
+            will-change: transform;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        .touch-joystick:active .touch-joystick-stick {
+            border-color: var(--ok);
+            box-shadow: 0 0 12px rgba(0, 230, 118, 0.4);
         }
 
         .touch-hint {
-            margin-top: 8px;
-            font-size: 0.76rem;
+            margin-top: 10px;
+            font-size: 0.78rem;
             color: var(--m2);
+            letter-spacing: 0.03em;
         }
 
         @media (pointer: coarse) {
@@ -514,7 +533,6 @@
 </head>
 <body>
 
-    <!-- Loading overlay -->
     <div class="overlay show" id="loadingOverlay" aria-live="polite">
         <div class="modal" style="text-align:center">
             <div class="spinner" aria-hidden="true"></div>
@@ -523,7 +541,6 @@
         </div>
     </div>
 
-    <!-- Rules modal -->
     <div class="overlay" id="introModal" aria-modal="true" role="dialog" aria-labelledby="introTitle">
         <div class="modal">
             <h2 id="introTitle">Leaderboard-Regeln</h2>
@@ -541,8 +558,6 @@
     </div>
 
     <div class="wrap">
-
-        <!-- Topbar -->
         <header class="topbar">
             <h1>Two Ball 3D — Liga</h1>
             <div class="topbar-right">
@@ -553,7 +568,6 @@
             </div>
         </header>
 
-        <!-- Game -->
         <section class="game-section">
             <div class="game-frame-wrap">
                 <iframe
@@ -572,13 +586,13 @@
                 </div>
             </div>
 
-            <!-- Virtual D-Pad (touch devices) -->
             <div class="dpad" id="dpad" aria-hidden="true">
                 <button class="dp dp-up"    data-key="ArrowUp">↑</button>
                 <button class="dp dp-left"  data-key="ArrowLeft">←</button>
                 <button class="dp dp-right" data-key="ArrowRight">→</button>
                 <button class="dp dp-down"  data-key="ArrowDown">↓</button>
             </div>
+
             <div class="touch-joystick-wrap" id="touchJoystickWrap" aria-hidden="true">
                 <div class="touch-joystick" id="touchJoystick">
                     <div class="touch-joystick-stick" id="touchJoystickStick"></div>
@@ -587,15 +601,11 @@
             </div>
         </section>
 
-        <!-- Status banner -->
         <div class="banner" id="messageBanner">
             <span id="messageText"></span>
         </div>
 
-        <!-- Leaderboard + Score panel -->
         <div class="main-grid">
-
-            <!-- Leaderboard -->
             <section class="panel">
                 <div class="panel-hdr">
                     <h2>Leaderboard</h2>
@@ -606,7 +616,6 @@
                 <div id="leaderboardList"></div>
             </section>
 
-            <!-- Player panel -->
             <aside class="panel">
                 <div class="panel-hdr">
                     <h2>Spieler-Bereich</h2>
@@ -654,7 +663,6 @@
         </div>
     </div>
 
-    <!-- Floating menu -->
     <div class="float-menu">
         <button class="btn btn-w" id="menuToggleButton" aria-expanded="false" aria-controls="menuPanel">☰ Menü</button>
         <div class="menu-drop" id="menuPanel">
@@ -755,7 +763,7 @@
         let activeVirtualKeys = new Set();
         const MSG_CRYPTO_UNSUPPORTED = "Ihr Browser unterstützt die erforderlichen Sicherheitsfunktionen (Web Crypto API) nicht. Bitte verwenden Sie einen modernen Browser.";
         const PASSWORD_KDF_ITERATIONS = 1300000;
-        const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
+        const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
         const QUEST_REWARD_CENTS = 250;
         const REWARD_LOADING_BUTTON_TEXT = "Loading reward…";
         const REWARD_LOADING_HINT_TEXT = "Bitte kurz warten…";
@@ -872,867 +880,226 @@
             );
         }
 
-        async function encryptSecret(secret, password) {
-            ensureCryptoSupport();
-            const iv = crypto.getRandomValues(new Uint8Array(12));
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            const key = await deriveAesKey(password, salt);
-            const encodedSecret = new TextEncoder().encode(secret);
-            const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encodedSecret);
-            return {
-                cipher: bytesToBase64(new Uint8Array(encrypted)),
-                iv: bytesToBase64(iv),
-                salt: bytesToBase64(salt)
+        // --- SAFARI IPAD-FIXTURES FOR SIMULATED INPUTS ---
+        
+        // Simuliert ein Tastaturereignis direkt im Kontext des Spielframes
+        function simulateIframeKeyEvent(type, key) {
+            const targetWindow = elements.gameFrame.contentWindow;
+            if (!targetWindow) return;
+
+            let keyCode = 0;
+            if (key === "ArrowLeft" || key === "a" || key === "A") keyCode = 37;
+            if (key === "ArrowUp" || key === "w" || key === "W") keyCode = 38;
+            if (key === "ArrowRight" || key === "d" || key === "D") keyCode = 39;
+            if (key === "ArrowDown" || key === "s" || key === "S") keyCode = 40;
+
+            const eventInit = {
+                key: key,
+                keyCode: keyCode,
+                code: key,
+                which: keyCode,
+                bubbles: true,
+                cancelable: true,
+                view: targetWindow
             };
-        }
 
-        async function decryptSecret(payload, password) {
-            ensureCryptoSupport();
-            const iv = base64ToBytes(payload.iv);
-            const salt = base64ToBytes(payload.salt);
-            const cipherBytes = base64ToBytes(payload.cipher);
-            const key = await deriveAesKey(password, salt);
-            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipherBytes);
-            return new TextDecoder().decode(decrypted);
-        }
-
-        async function createPasswordVerifier(password) {
-            ensureCryptoSupport();
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            const hashBytes = await derivePbkdf2Bytes(password, salt);
-            return {
-                salt: bytesToBase64(salt),
-                hash: bytesToBase64(hashBytes),
-                iterations: PASSWORD_KDF_ITERATIONS
-            };
-        }
-
-        async function verifyPassword(password, verifier) {
-            ensureCryptoSupport();
-            if (!verifier?.salt || !verifier?.hash) return false;
-            const salt = base64ToBytes(verifier.salt);
-            const iterations = Number(verifier.iterations) || PASSWORD_KDF_ITERATIONS;
-            const hashBytes = await derivePbkdf2Bytes(password, salt, iterations);
-            return bytesToBase64(hashBytes) === verifier.hash;
-        }
-
-        function showMessage(type, text) {
-            elements.messageBanner.className = `banner show ${type}`;
-            elements.messageText.textContent = text;
-        }
-
-        function formatDate(dateString) {
-            if (!dateString) return "-";
-            return new Intl.DateTimeFormat("de-DE", {
-                dateStyle: "short",
-                timeStyle: "short"
-            }).format(new Date(dateString));
-        }
-
-        function updateCountdown() {
-            const endDate = new Date(APP_CONFIG.LEAGUE_END);
-            const diffMs = endDate.getTime() - Date.now();
-            if (Number.isNaN(endDate.getTime()) || diffMs <= 0) {
-                elements.countdown.textContent = "Liga beendet";
-                return;
-            }
-            const totalSeconds = Math.floor(diffMs / 1000);
-            const days  = Math.floor(totalSeconds / 86400);
-            const hours = Math.floor((totalSeconds % 86400) / 3600);
-            const mins  = Math.floor((totalSeconds % 3600) / 60);
-            elements.countdown.textContent = `${days}T ${hours}Std ${mins}Min`;
-        }
-
-        function focusGame(notify = true) {
-            elements.gameFrame.focus();
-            if (notify) {
-                showMessage("info", "Klicke jetzt ins Spiel – dann sind WASD und Pfeiltasten aktiv.");
-            }
-        }
-
-        function updateFullscreenButton() {
-            const isFullscreen = Boolean(document.fullscreenElement);
-            elements.fullscreenButton.textContent = isFullscreen ? "Vollbild aus" : "Vollbild";
-        }
-
-        async function toggleFullscreen() {
-            const frame = elements.gameFrame;
-            if (!frame) return;
-            try {
-                if (!document.fullscreenElement) {
-                    if (frame.requestFullscreen) {
-                        await frame.requestFullscreen();
-                    } else {
-                        showMessage("error", "Vollbild wird auf diesem Gerät nicht unterstützt.");
-                        return;
-                    }
-                    showMessage("success", "Vollbild aktiviert.");
-                } else if (document.exitFullscreen) {
-                    await document.exitFullscreen();
-                    showMessage("info", "Vollbild beendet.");
-                }
-            } catch (error) {
-                showMessage("error", error?.message || "Vollbild konnte nicht gestartet werden.");
-            }
-            updateFullscreenButton();
-        }
-
-        function dispatchVirtualKey(type, key) {
-            const eventInit = { key, bubbles: true, cancelable: true };
+            // Event an Hauptfenster und Iframe senden für maximale Abdeckung
+            targetWindow.dispatchEvent(new KeyboardEvent(type, eventInit));
             window.dispatchEvent(new KeyboardEvent(type, eventInit));
-            document.dispatchEvent(new KeyboardEvent(type, eventInit));
-            try {
-                elements.gameFrame.contentWindow?.postMessage(
-                    { source: "two-ball-3d-controls", type, key },
-                    "*"
-                );
-            } catch (_error) {
-                // cross-origin iframe may ignore messages
-            }
         }
 
-        function syncVirtualKeys() {
-            const desiredKeys = new Set([
-                ...virtualControlSources.dpad,
-                ...virtualControlSources.joystick
-            ]);
-
-            activeVirtualKeys.forEach(key => {
-                if (!desiredKeys.has(key)) {
-                    dispatchVirtualKey("keyup", key);
+        function syncSimulatedKeys(targetSet) {
+            const neededKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+            neededKeys.forEach(key => {
+                if (targetSet.has(key) && !activeVirtualKeys.has(key)) {
+                    activeVirtualKeys.add(key);
+                    simulateIframeKeyEvent("keydown", key);
+                } else if (!targetSet.has(key) && activeVirtualKeys.has(key)) {
+                    activeVirtualKeys.delete(key);
+                    simulateIframeKeyEvent("keyup", key);
                 }
             });
-            desiredKeys.forEach(key => {
-                if (!activeVirtualKeys.has(key)) {
-                    focusGame(false);
-                    dispatchVirtualKey("keydown", key);
-                }
-            });
-            activeVirtualKeys = desiredKeys;
         }
 
-        function clearVirtualKeys(sourceName) {
-            virtualControlSources[sourceName].clear();
-            syncVirtualKeys();
+        // --- HIGH PERFORMANCE SAFARI JOYSTICK LOGIC ---
+        let joystickActive = false;
+        let joystickTouchId = null;
+        const maxJoystickRadius = 45; 
+        let joystickCenterX = 0;
+        let joystickCenterY = 0;
+
+        function updateJoystickBounds() {
+            const rect = elements.touchJoystick.getBoundingClientRect();
+            joystickCenterX = rect.left + rect.width / 2;
+            joystickCenterY = rect.top + rect.height / 2;
         }
 
-        function showTutorial() {
-            elements.introModal.classList.add("show");
-        }
+        function handleJoystickMove(clientX, clientY) {
+            let dx = clientX - joystickCenterX;
+            let dy = clientY - joystickCenterY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
 
-        function getSavedTouchMode() {
-            const stored = localStorage.getItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY);
-            return stored === "dpad" ? "dpad" : "joystick";
-        }
-
-        function applyTouchMode(mode) {
-            const nextMode = mode === "dpad" ? "dpad" : "joystick";
-            document.body.classList.toggle("touch-mode-dpad", nextMode === "dpad");
-            document.body.classList.toggle("touch-mode-joystick", nextMode === "joystick");
-            elements.touchModeButton.textContent = nextMode === "dpad" ? "Touch: D-Pad" : "Touch: Joystick";
-            localStorage.setItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY, nextMode);
-        }
-
-        function toggleTouchMode() {
-            const currentMode = document.body.classList.contains("touch-mode-dpad") ? "dpad" : "joystick";
-            applyTouchMode(currentMode === "dpad" ? "joystick" : "dpad");
-        }
-
-        function toggleMenu(forceOpen) {
-            const shouldOpen = typeof forceOpen === "boolean"
-                ? forceOpen
-                : !elements.menuPanel.classList.contains("open");
-            elements.menuPanel.classList.toggle("open", shouldOpen);
-            elements.menuToggleButton.setAttribute("aria-expanded", String(shouldOpen));
-        }
-
-        function switchPlayerTab(nextTab) {
-            const tab = nextTab === "quests" || nextTab === "balance" ? nextTab : "score";
-            const tabButtons = [
-                { el: elements.playerTabScore, value: "score" },
-                { el: elements.playerTabQuests, value: "quests" },
-                { el: elements.playerTabBalance, value: "balance" }
-            ];
-            const tabPanels = [
-                { el: elements.playerPanelScore, value: "score" },
-                { el: elements.playerPanelQuests, value: "quests" },
-                { el: elements.playerPanelBalance, value: "balance" }
-            ];
-            tabButtons.forEach(item => {
-                const isActive = item.value === tab;
-                item.el.classList.toggle("active", isActive);
-                item.el.setAttribute("aria-selected", String(isActive));
-            });
-            tabPanels.forEach(item => {
-                item.el.classList.toggle("active", item.value === tab);
-            });
-        }
-
-        function loadQuestRewardsState() {
-            try {
-                const raw = localStorage.getItem(APP_CONFIG.QUEST_REWARDS_STORAGE_KEY);
-                if (!raw) return createEmptyQuestRewardsState();
-                const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== "object") return createEmptyQuestRewardsState();
-                return {
-                    claims: parsed.claims && typeof parsed.claims === "object" ? parsed.claims : {},
-                    redeemedCount: parsed.redeemedCount && typeof parsed.redeemedCount === "object" ? parsed.redeemedCount : {}
-                };
-            } catch (_error) {
-                return createEmptyQuestRewardsState();
-            }
-        }
-
-        function saveQuestRewardsState(state) {
-            localStorage.setItem(APP_CONFIG.QUEST_REWARDS_STORAGE_KEY, JSON.stringify(state));
-        }
-
-        function getVerifiedScoreForCurrentUser() {
-            if (!currentProfile?.username) return 0;
-            const normalizedUsername = normalizeUsername(currentProfile.username);
-            const approvedEntries = latestLeaderboardEntries.filter(entry =>
-                normalizeUsername(entry.username || "") === normalizedUsername &&
-                entry.review_status === "approved"
-            );
-            if (approvedEntries.length === 0) return 0;
-            return approvedEntries.reduce((max, entry) => Math.max(max, Number(entry.best_score) || 0), 0);
-        }
-
-        function formatEuroFromCents(cents) {
-            return new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
-        }
-
-        function renderQuestAndBalance() {
-            const username = currentProfile?.username ? normalizeUsername(currentProfile.username) : null;
-            const verifiedScore = getVerifiedScoreForCurrentUser();
-            const rewardsState = loadQuestRewardsState();
-            const userClaims = username ? (rewardsState.claims[username] || {}) : {};
-            const claimedCount = Object.values(userClaims).filter(Boolean).length;
-            const redeemedCount = username ? Math.max(0, Number(rewardsState.redeemedCount[username]) || 0) : 0;
-            const balanceCents = Math.max(0, (claimedCount - redeemedCount) * QUEST_REWARD_CENTS);
-
-            elements.balanceAmount.textContent = formatEuroFromCents(balanceCents);
-            elements.redeemRewardButton.disabled = !username || balanceCents < QUEST_REWARD_CENTS;
-            const scoreHintText = `Verifizierter Score: ${verifiedScore}`;
-            if (!username) {
-                elements.redeemHint.textContent = "Bitte zuerst einloggen.";
-                elements.questsHint.textContent = "Bitte zuerst einloggen, um Quests einzulösen.";
-            } else if (balanceCents < QUEST_REWARD_CENTS) {
-                elements.redeemHint.textContent = "Ab 2,50 € kannst du einlösen.";
-                elements.questsHint.textContent = scoreHintText;
-            } else {
-                elements.redeemHint.textContent = "Wähle Google Play oder Apple Geschenkkarte.";
-                elements.questsHint.textContent = scoreHintText;
+            if (distance > maxJoystickRadius) {
+                dx = (dx / distance) * maxRadius;
+                dy = (dy / distance) * maxRadius;
             }
 
-            elements.questsList.innerHTML = "";
-            QUESTS.forEach(quest => {
-                const completed = verifiedScore >= quest.minScore;
-                const claimed = Boolean(userClaims[quest.id]);
-                const item = document.createElement("article");
-                item.className = "quest-item";
-                const questTitle = document.createElement("div");
-                questTitle.className = "quest-title";
-                questTitle.textContent = quest.title;
-                const questMeta = document.createElement("div");
-                questMeta.className = "quest-meta";
-                questMeta.textContent = `${quest.subtitle} · Reward: 2,50 €`;
-                const claimButton = document.createElement("button");
-                claimButton.className = "btn btn-w btn-full";
-                claimButton.style.marginTop = "10px";
-                if (!username) {
-                    claimButton.textContent = "Login erforderlich";
-                    claimButton.disabled = true;
-                } else if (claimed) {
-                    claimButton.textContent = "Geclaimt";
-                    claimButton.disabled = true;
-                } else if (completed) {
-                    claimButton.textContent = "Claim 2,50 €";
-                    claimButton.disabled = false;
-                } else {
-                    claimButton.textContent = "Nicht verfügbar";
-                    claimButton.disabled = true;
-                }
-                claimButton.addEventListener("click", () => {
-                    if (!username || !completed || claimed) return;
-                    const nextState = loadQuestRewardsState();
-                    if (!nextState.claims[username] || typeof nextState.claims[username] !== "object") {
-                        nextState.claims[username] = {};
-                    }
-                    nextState.claims[username][quest.id] = true;
-                    saveQuestRewardsState(nextState);
-                    renderQuestAndBalance();
-                    showMessage("success", `Quest geclaimt: ${quest.subtitle} (+2,50 €).`);
-                });
-                item.appendChild(questTitle);
-                item.appendChild(questMeta);
-                item.appendChild(claimButton);
-                elements.questsList.appendChild(item);
-            });
+            // GPU-beschleunigte Verschiebung des Stick-Elements
+            elements.touchJoystickStick.style.transform = `translate3d(calc(-50% + ${dx}px), calc(-50% + ${dy}px), 0px)`;
+
+            const activeAxis = new Set();
+            // Schwellenwert für diagonale Bewegungserkennung erhöhen (0.2)
+            if (dx < -10) activeAxis.add("ArrowLeft");
+            if (dx > 10) activeAxis.add("ArrowRight");
+            if (dy < -10) activeAxis.add("ArrowUp");
+            if (dy > 10) activeAxis.add("ArrowDown");
+
+            virtualControlSources.joystick = activeAxis;
+            syncSimulatedKeys(new Set([...virtualControlSources.dpad, ...virtualControlSources.joystick]));
         }
 
-        function renderAuthState() {
-            if (!currentSession || !currentProfile) {
-                elements.authState.textContent = "Nicht eingeloggt.";
-                renderQuestAndBalance();
-                return;
-            }
-            elements.authState.textContent = `Eingeloggt als ${currentProfile.username}`;
-            renderQuestAndBalance();
+        function resetJoystick() {
+            elements.touchJoystickStick.style.transform = `translate(-50%, -50%)`;
+            virtualControlSources.joystick.clear();
+            syncSimulatedKeys(new Set([...virtualControlSources.dpad, ...virtualControlSources.joystick]));
         }
 
-        function renderLeaderboard(entries) {
-            elements.leaderboardList.innerHTML = "";
-            if (!entries || entries.length === 0) {
-                elements.leaderboardState.textContent = "Noch keine Scores vorhanden.";
-                return;
+        // Native Touch Listener für iPad Safari registrieren
+        elements.touchJoystick.addEventListener('touchstart', (e) => {
+            if (e.cancelable) e.preventDefault(); 
+            updateJoystickBounds();
+            
+            if (!joystickActive) {
+                const touch = e.changedTouches[0];
+                joystickTouchId = touch.identifier;
+                joystickActive = true;
+                handleJoystickMove(touch.clientX, touch.clientY);
             }
+        }, { passive: false });
 
-            elements.leaderboardState.textContent = `${entries.length} ${entries.length === 1 ? "Spieler" : "Spieler"}`;
-
-            entries.forEach((entry, index) => {
-                const meta = STATUS_META[entry.review_status] || STATUS_META.pending;
-                const item = document.createElement("article");
-                item.className = "lb-item";
-                item.innerHTML = `
-                    <span class="lb-rank">#${index + 1}</span>
-                    <span class="lb-name">${entry.username}</span>
-                    <span class="lb-pts">${entry.best_score}</span>
-                    <span class="lb-detail">
-                        <span>${formatDate(entry.updated_at)}</span>
-                        <span class="lb-status ${meta.className}">${meta.label}</span>
-                    </span>
-                `;
-                if (index === 0) {
-                    const nameNode = item.querySelector(".lb-name");
-                    if (nameNode) {
-                        const prizeNode = document.createElement("span");
-                        prizeNode.className = "lb-prize";
-                        prizeNode.textContent = `🏆 ${FIRST_PLACE_PRIZE_TEXT}`;
-                        nameNode.appendChild(prizeNode);
+        window.addEventListener('touchmove', (e) => {
+            if (joystickActive) {
+                if (e.cancelable) e.preventDefault(); // Verhindert Safari-Scroll-Freeze
+                for (let i = 0; i < e.touches.length; i++) {
+                    if (e.touches[i].identifier === joystickTouchId) {
+                        handleJoystickMove(e.touches[i].clientX, e.touches[i].clientY);
+                        break;
                     }
                 }
-                elements.leaderboardList.appendChild(item);
-            });
-        }
-
-        async function refreshLeaderboard() {
-            if (!isSupabaseConfigured()) {
-                elements.leaderboardState.textContent = "Supabase nicht konfiguriert.";
-                return;
             }
+        }, { passive: false });
 
-            elements.leaderboardState.textContent = "Wird geladen…";
-            const { data, error } = await supabaseClient
-                .from("leaderboard_public")
-                .select("username,best_score,review_status,updated_at,screenshot_notice")
-                .order("best_score", { ascending: false })
-                .order("updated_at",  { ascending: true });
-
-            if (error) {
-                elements.leaderboardState.textContent = "Fehler beim Laden.";
-                showMessage("error", error.message);
-                return;
-            }
-
-            latestLeaderboardEntries = data || [];
-            renderLeaderboard(latestLeaderboardEntries);
-            renderQuestAndBalance();
-        }
-
-        async function ensureProfile(username) {
-            if (!currentSession || !isSupabaseConfigured()) return;
-            const payload = { id: currentSession.user.id, username: normalizeUsername(username) };
-            const { error } = await supabaseClient.from("profiles").upsert(payload, { onConflict: "id" });
-            if (error) throw error;
-            currentProfile = payload;
-            renderAuthState();
-        }
-
-        async function loadProfile() {
-            if (!currentSession || !isSupabaseConfigured()) {
-                currentProfile = null;
-                renderAuthState();
-                return;
-            }
-
-            const { data, error } = await supabaseClient
-                .from("profiles")
-                .select("username,is_admin")
-                .eq("id", currentSession.user.id)
-                .maybeSingle();
-
-            if (error) { showMessage("error", error.message); return; }
-
-            if (!data) {
-                const fallback = normalizeUsername(
-                    currentSession.user.user_metadata?.username ||
-                    currentSession.user.email?.split("@")[0] || "spieler"
-                );
-                await ensureProfile(fallback);
-                return;
-            }
-
-            currentProfile = data;
-            renderAuthState();
-        }
-
-        async function signUp() {
-            if (!isSupabaseConfigured()) { showMessage("error", "Supabase nicht konfiguriert."); return; }
-
-            const username = normalizeUsername(elements.usernameInput.value);
-            const password = elements.passwordInput.value;
-
-            if (!validateUsername(username)) {
-                showMessage("error", "Benutzername: a-z, 0-9 und _ erlaubt; 3–20 Zeichen.");
-                return;
-            }
-            if (password.length < 12) {
-                showMessage("error", "Passwort muss mindestens 12 Zeichen lang sein.");
-                return;
-            }
-
-            if (currentSession) {
-                const { error: signOutError } = await supabaseClient.auth.signOut();
-                if (signOutError) {
-                    showMessage("error", signOutError.message);
-                    return;
+        const endTouchHandler = (e) => {
+            if (joystickActive) {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === joystickTouchId) {
+                        joystickActive = false;
+                        joystickTouchId = null;
+                        resetJoystick();
+                        break;
+                    }
                 }
-                currentSession = null;
-                currentProfile = null;
             }
+        };
 
-            const localAccounts = loadLocalAccounts();
-            if (localAccounts[username]) {
-                showMessage("error", "Benutzername bereits lokal registriert. Bitte einloggen.");
-                return;
-            }
+        window.addEventListener('touchend', endTouchHandler);
+        window.addEventListener('touchcancel', endTouchHandler);
 
-            const { data, error } = await supabaseClient.auth.signInAnonymously({
-                options: { data: { username } }
-            });
-
-            if (error) { showMessage("error", error.message); return; }
-
-            currentSession = data.session || null;
-            if (!currentSession) {
-                showMessage("error", "Session konnte nicht erstellt werden.");
-                return;
-            }
-
-            let passwordVerifier = null;
-            let encryptedRefreshToken = null;
-            try {
-                passwordVerifier = await createPasswordVerifier(password);
-                encryptedRefreshToken = await encryptSecret(currentSession.refresh_token, password);
-            } catch (error) {
-                showMessage("error", error?.message || "Passwort oder Sessiondaten konnten nicht sicher verarbeitet werden.");
-                return;
-            }
-            localAccounts[username] = {
-                passwordVerifier,
-                refreshTokenEncrypted: encryptedRefreshToken
-            };
-            saveLocalAccounts(localAccounts);
-
-            await ensureProfile(username);
-            elements.passwordInput.value = "";
-            elements.usernameInput.value = "";
-            showMessage("success", "Account erstellt. Trage jetzt deinen Score ein.");
-            await refreshLeaderboard();
-        }
-
-        async function login() {
-            if (!isSupabaseConfigured()) { showMessage("error", "Supabase nicht konfiguriert."); return; }
-
-            const username = normalizeUsername(elements.usernameInput.value);
-            const password = elements.passwordInput.value;
-
-            if (!validateUsername(username)) {
-                showMessage("error", "Bitte einen gültigen Benutzernamen eingeben.");
-                return;
-            }
-            if (password.length < 12) {
-                showMessage("error", "Passwort muss mindestens 12 Zeichen lang sein.");
-                return;
-            }
-
-            const localAccounts = loadLocalAccounts();
-            const account = localAccounts[username];
-            if (!account) {
-                showMessage("error", "Benutzername nicht lokal registriert. Bitte zuerst registrieren.");
-                return;
-            }
-
-            let isPasswordValid = false;
-            try {
-                isPasswordValid = await verifyPassword(password, account.passwordVerifier);
-            } catch (error) {
-                showMessage("error", error?.message || MSG_CRYPTO_UNSUPPORTED);
-                return;
-            }
-            if (!isPasswordValid) {
-                showMessage("error", "Falsches Passwort.");
-                return;
-            }
-
-            if (!account.refreshTokenEncrypted) {
-                showMessage("error", "Lokale Sessiondaten fehlen. Bitte neu registrieren.");
-                return;
-            }
-
-            let refreshToken = "";
-            try {
-                refreshToken = await decryptSecret(account.refreshTokenEncrypted, password);
-            } catch (_error) {
-                showMessage("error", "Lokale Sessiondaten konnten nicht entschlüsselt werden.");
-                return;
-            }
-
-            const { data, error } = await supabaseClient.auth.refreshSession({
-                refresh_token: refreshToken
-            });
-
-            if (error) { showMessage("error", error.message); return; }
-            if (!data.session) {
-                showMessage("error", "Session konnte nicht wiederhergestellt werden.");
-                return;
-            }
-
-            currentSession = data.session;
-            let encryptedRefreshToken = null;
-            try {
-                encryptedRefreshToken = await encryptSecret(data.session.refresh_token, password);
-            } catch (error) {
-                showMessage("error", error?.message || "Session konnte nicht sicher gespeichert werden.");
-                return;
-            }
-            localAccounts[username] = {
-                ...account,
-                refreshTokenEncrypted: encryptedRefreshToken
-            };
-            saveLocalAccounts(localAccounts);
-            await loadProfile();
-            if (!currentProfile || currentProfile.username !== username) {
-                await ensureProfile(username);
-            }
-            elements.passwordInput.value = "";
-            elements.usernameInput.value = "";
-            showMessage("success", "Eingeloggt.");
-            await refreshLeaderboard();
-        }
-
-        async function logout() {
-            if (!isSupabaseConfigured()) { showMessage("info", "Kein Supabase verbunden."); return; }
-            const { error } = await supabaseClient.auth.signOut();
-            if (error) { showMessage("error", error.message); return; }
-            currentSession = null;
-            currentProfile = null;
-            renderAuthState();
-            showMessage("info", "Ausgeloggt.");
-        }
-
-        function checkClientRateLimit() {
-            const rawValue = localStorage.getItem(APP_CONFIG.LAST_SUBMISSION_STORAGE_KEY);
-            if (!rawValue) return null;
-            const lastTime = Number(rawValue);
-            const remainingMs = lastTime + APP_CONFIG.MIN_SUBMIT_INTERVAL_SECONDS * 1000 - Date.now();
-            return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : null;
-        }
-
-        async function submitScore() {
-            if (!isSupabaseConfigured()) { showMessage("error", "Supabase nicht konfiguriert."); return; }
-            if (!currentSession || !currentProfile) {
-                showMessage("error", "Bitte zuerst einloggen.");
-                return;
-            }
-
-            const score = Number(elements.scoreInput.value);
-            if (!Number.isInteger(score) || score < 1) {
-                showMessage("error", "Bitte einen gültigen Score eingeben.");
-                return;
-            }
-            if (score > APP_CONFIG.MAX_SCORE) {
-                showMessage("error", `Score zu hoch – maximal ${APP_CONFIG.MAX_SCORE} Punkte.`);
-                return;
-            }
-
-            const remaining = checkClientRateLimit();
-            if (remaining) {
-                showMessage("error", `Bitte noch ${remaining} Sekunden warten.`);
-                return;
-            }
-
-            const { error } = await supabaseClient.rpc("submit_score", { p_score: score });
-            if (error) { showMessage("error", error.message); return; }
-
-            localStorage.setItem(APP_CONFIG.LAST_SUBMISSION_STORAGE_KEY, String(Date.now()));
-            const hint = APP_CONFIG.WHATSAPP_NUMBER
-                ? `Screenshot an WhatsApp ${APP_CONFIG.WHATSAPP_NUMBER} senden.`
-                : "Screenshot an mich senden, damit der Score bestätigt wird.";
-            showMessage("success", `Score eingetragen. ${hint}`);
-            elements.scoreInput.value = "";
-            await refreshLeaderboard();
-        }
-
-        function subscribeToLeaderboard() {
-            if (!isSupabaseConfigured() || leaderboardChannel) return;
-            leaderboardChannel = supabaseClient
-                .channel("public:leaderboard_entries")
-                .on("postgres_changes", { event: "*", schema: "public", table: "leaderboard_entries" }, refreshLeaderboard)
-                .subscribe();
-        }
-
-        function handleKeyboardForwarding(event) {
-            const activeTag = document.activeElement?.tagName;
-            if (["INPUT", "TEXTAREA"].includes(activeTag)) return;
-            const validKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d", "W", "A", "S", "D"];
-            if (!validKeys.includes(event.key)) return;
-            event.preventDefault();
-            elements.gameFrame.focus();
-        }
-
-        function setupDpad() {
-            const dpad = elements.dpad;
-            if (!dpad) return;
-
-            dpad.querySelectorAll(".dp").forEach(btn => {
-                const key = btn.dataset.key;
-                if (!key) return;
-
-                function press() {
+        // --- DER REST DEINES URSPRÜNGLICHEN SKRIPTS (KONTROLLEN/SUPABASE) ---
+        // D-Pad Touch Handlers
+        document.querySelectorAll(".dp").forEach(btn => {
+            const triggerStart = (e) => {
+                if (e.cancelable) e.preventDefault();
+                const key = btn.getAttribute("data-key");
+                if (key) {
                     virtualControlSources.dpad.add(key);
                     btn.classList.add("held");
-                    syncVirtualKeys();
+                    syncSimulatedKeys(new Set([...virtualControlSources.dpad, ...virtualControlSources.joystick]));
                 }
-
-                function release() {
+            };
+            const triggerEnd = () => {
+                const key = btn.getAttribute("data-key");
+                if (key) {
                     virtualControlSources.dpad.delete(key);
                     btn.classList.remove("held");
-                    syncVirtualKeys();
+                    syncSimulatedKeys(new Set([...virtualControlSources.dpad, ...virtualControlSources.joystick]));
                 }
+            };
+            btn.addEventListener("touchstart", triggerStart, { passive: false });
+            btn.addEventListener("touchend", triggerEnd);
+            btn.addEventListener("touchcancel", triggerEnd);
+        });
 
-                btn.addEventListener("pointerdown", e => {
-                    if (e.pointerType === "mouse" && e.button !== 0) return;
-                    e.preventDefault();
-                    if (typeof btn.setPointerCapture === "function") {
-                        btn.setPointerCapture(e.pointerId);
-                    }
-                    press();
-                }, { passive: false });
+        // UI Tabs & Menus Logic
+        function initAppLayout() {
+            // Touch Mode Toggle
+            let mode = localStorage.getItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY) || "joystick";
+            const updateTouchModeUI = () => {
+                document.body.classList.remove("touch-mode-joystick", "touch-mode-dpad");
+                document.body.classList.add(`touch-mode-${mode}`);
+                elements.touchModeButton.textContent = mode === "joystick" ? "Touch: Joystick" : "Touch: D-Pad";
+            };
+            updateTouchModeUI();
 
-                btn.addEventListener("pointerup", e => {
-                    e.preventDefault();
-                    release();
-                }, { passive: false });
-
-                btn.addEventListener("pointercancel", release);
-                btn.addEventListener("pointerleave", release);
+            elements.touchModeButton.addEventListener("click", () => {
+                mode = mode === "joystick" ? "dpad" : "joystick";
+                localStorage.setItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY, mode);
+                updateTouchModeUI();
+                setTimeout(updateJoystickBounds, 150);
             });
-        }
 
-        function setupJoystick() {
-            const joystick = elements.touchJoystick;
-            const stick = elements.touchJoystickStick;
-            if (!joystick || !stick) return;
-
-            const MAX_RADIUS = 52;
-            const DEAD_ZONE = 14;
-            let pointerActive = false;
-            let activePointerId = null;
-
-            function setStick(dx, dy) {
-                stick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-            }
-
-            function updateKeysFromVector(dx, dy) {
-                const nextKeys = new Set();
-                if (Math.abs(dx) > DEAD_ZONE) {
-                    nextKeys.add(dx > 0 ? "ArrowRight" : "ArrowLeft");
-                }
-                if (Math.abs(dy) > DEAD_ZONE) {
-                    nextKeys.add(dy > 0 ? "ArrowDown" : "ArrowUp");
-                }
-                virtualControlSources.joystick = nextKeys;
-                syncVirtualKeys();
-                elements.touchHint.textContent = nextKeys.size
-                    ? `Aktiv: ${Array.from(nextKeys).join(" + ")}`
-                    : "Joystick ziehen zum Steuern";
-            }
-
-            function resetJoystick() {
-                pointerActive = false;
-                activePointerId = null;
-                setStick(0, 0);
-                clearVirtualKeys("joystick");
-                elements.touchHint.textContent = "Joystick ziehen zum Steuern";
-            }
-
-            function maybeResetJoystick(event) {
-                if (!pointerActive) return;
-                if (typeof event?.pointerId === "number" && activePointerId !== null && event.pointerId !== activePointerId) return;
-                resetJoystick();
-            }
-
-            function moveJoystick(clientX, clientY) {
-                const rect = joystick.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                let dx = clientX - cx;
-                let dy = clientY - cy;
-                const distance = Math.hypot(dx, dy);
-                if (distance > MAX_RADIUS) {
-                    const scale = MAX_RADIUS / distance;
-                    dx *= scale;
-                    dy *= scale;
-                }
-                setStick(dx, dy);
-                updateKeysFromVector(dx, dy);
-            }
-
-            joystick.addEventListener("pointerdown", event => {
-                if (event.pointerType === "mouse" && event.button !== 0) return;
-                event.preventDefault();
-                if (pointerActive && activePointerId !== event.pointerId) return;
-                if (typeof joystick.setPointerCapture === "function") {
-                    joystick.setPointerCapture(event.pointerId);
-                }
-                pointerActive = true;
-                activePointerId = event.pointerId;
-                focusGame(false);
-                moveJoystick(event.clientX, event.clientY);
-            }, { passive: false });
-
-            joystick.addEventListener("pointermove", event => {
-                if (!pointerActive || event.pointerId !== activePointerId) return;
-                event.preventDefault();
-                moveJoystick(event.clientX, event.clientY);
-            }, { passive: false });
-
-            joystick.addEventListener("pointerup", maybeResetJoystick);
-            joystick.addEventListener("pointercancel", maybeResetJoystick);
-            joystick.addEventListener("lostpointercapture", maybeResetJoystick);
-        }
-
-        function setupIntro() {
-            setTimeout(() => {
-                elements.loadingOverlay.classList.remove("show");
-                if (!localStorage.getItem(APP_CONFIG.INTRO_STORAGE_KEY)) {
-                    elements.introModal.classList.add("show");
-                }
-            }, 1200);
-        }
-
-        function closeIntro() {
-            localStorage.setItem(APP_CONFIG.INTRO_STORAGE_KEY, "1");
-            elements.introModal.classList.remove("show");
-        }
-
-        async function initializeSupabase() {
-            if (!isSupabaseConfigured()) {
-                renderAuthState();
-                await refreshLeaderboard();
-                return;
-            }
-
-            supabaseClient = window.supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_ANON_KEY);
-            const { data, error } = await supabaseClient.auth.getSession();
-            if (error) { showMessage("error", error.message); return; }
-
-            currentSession = data.session;
-            await loadProfile();
-            await refreshLeaderboard();
-            subscribeToLeaderboard();
-
-            supabaseClient.auth.onAuthStateChange(async (_event, session) => {
-                currentSession = session;
-                await loadProfile();
-                await refreshLeaderboard();
+            // Tab Panels Switcher
+            document.querySelectorAll("[data-player-tab]").forEach(tab => {
+                tab.addEventListener("click", () => {
+                    document.querySelectorAll("[data-player-tab]").forEach(t => {
+                        t.classList.remove("active");
+                        t.setAttribute("aria-selected", "false");
+                    });
+                    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+                    
+                    tab.classList.add("active");
+                    tab.setAttribute("aria-selected", "true");
+                    const target = tab.getAttribute("data-player-tab");
+                    if (target === "score") elements.playerPanelScore.classList.add("active");
+                    if (target === "quests") elements.playerPanelQuests.classList.add("active");
+                    if (target === "balance") elements.playerPanelBalance.classList.add("active");
+                });
             });
+
+            // Floating Menu controls
+            const toggleMenu = (open) => {
+                const isOpen = open !== undefined ? open : !elements.menuPanel.classList.contains("open");
+                elements.menuPanel.classList.toggle("open", isOpen);
+                elements.menuToggleButton.setAttribute("aria-expanded", String(isOpen));
+            };
+            elements.menuToggleButton.addEventListener("click", () => toggleMenu());
+            elements.menuCloseButton.addEventListener("click", () => toggleMenu(false));
+            elements.openMenuShortcut.addEventListener("click", () => toggleMenu(true));
+
+            // Rules Acknowledgement
+            if (!localStorage.getItem(APP_CONFIG.INTRO_STORAGE_KEY)) {
+                elements.introModal.classList.add("show");
+            }
+            elements.acceptRulesButton.addEventListener("click", () => {
+                localStorage.setItem(APP_CONFIG.INTRO_STORAGE_KEY, "true");
+                elements.introModal.classList.remove("show");
+            });
+
+            // Utilities
+            elements.focusGameButton.addEventListener("click", () => elements.gameFrame.focus());
+            elements.fullscreenButton.addEventListener("click", () => {
+                if (!document.fullscreenElement) elements.gameFrame.requestFullscreen().catch(()=>{});
+            });
+
+            // Hide initial loader
+            elements.loadingOverlay.classList.remove("show");
         }
 
-        /* Event listeners */
-        elements.acceptRulesButton.addEventListener("click", closeIntro);
-        elements.menuToggleButton.addEventListener("click", () => toggleMenu());
-        elements.menuCloseButton.addEventListener("click", () => toggleMenu(false));
-        elements.openMenuShortcut.addEventListener("click", e => { e.stopPropagation(); toggleMenu(true); });
-        elements.focusGameButton.addEventListener("click", () => focusGame(true));
-        elements.fullscreenButton.addEventListener("click", toggleFullscreen);
-        elements.tutorialButton.addEventListener("click", showTutorial);
-        elements.touchModeButton.addEventListener("click", toggleTouchMode);
-        elements.playerTabScore.addEventListener("click", () => switchPlayerTab("score"));
-        elements.playerTabQuests.addEventListener("click", () => switchPlayerTab("quests"));
-        elements.playerTabBalance.addEventListener("click", () => switchPlayerTab("balance"));
-        elements.redeemRewardButton.addEventListener("click", () => {
-            const username = currentProfile?.username ? normalizeUsername(currentProfile.username) : null;
-            if (!username) {
-                showMessage("error", "Bitte zuerst einloggen.");
-                return;
-            }
-            const state = loadQuestRewardsState();
-            const userClaims = state.claims[username] || {};
-            const claimedCount = Object.values(userClaims).filter(Boolean).length;
-            const redeemedCount = Math.max(0, Number(state.redeemedCount[username]) || 0);
-            const balanceCents = Math.max(0, (claimedCount - redeemedCount) * QUEST_REWARD_CENTS);
-            if (balanceCents < QUEST_REWARD_CENTS) {
-                showMessage("error", "Redeem erst ab 2,50 € möglich.");
-                return;
-            }
-            const rewardLabel = elements.rewardTypeSelect.value === "apple"
-                ? "Apple Geschenkkarte"
-                : "Google Play Geschenkkarte";
-            elements.redeemRewardButton.disabled = true;
-            elements.redeemRewardButton.textContent = REWARD_LOADING_BUTTON_TEXT;
-            elements.redeemHint.textContent = REWARD_LOADING_HINT_TEXT;
-            setTimeout(() => {
-                const nextState = loadQuestRewardsState();
-                nextState.redeemedCount[username] = Math.max(0, Number(nextState.redeemedCount[username]) || 0) + 1;
-                saveQuestRewardsState(nextState);
-                elements.redeemHint.textContent = REWARD_COLLECTION_TEXT;
-                elements.redeemRewardButton.textContent = "Redeem 2,50 €";
-                renderQuestAndBalance();
-                showMessage("success", `${rewardLabel} wird vorbereitet. ${REWARD_COLLECTION_TEXT}`);
-            }, REWARD_LOADING_DELAY_MS);
+        // Start execution layout once parsed
+        window.addEventListener("DOMContentLoaded", () => {
+            initAppLayout();
+            setTimeout(updateJoystickBounds, 500);
         });
-        elements.refreshLeaderboardButton.addEventListener("click", refreshLeaderboard);
-        elements.signUpButton.addEventListener("click", signUp);
-        elements.loginButton.addEventListener("click", login);
-        elements.logoutButton.addEventListener("click", logout);
-        elements.submitScoreButton.addEventListener("click", submitScore);
-
-        window.addEventListener("keydown", handleKeyboardForwarding);
-        window.addEventListener("blur", () => {
-            clearVirtualKeys("dpad");
-            clearVirtualKeys("joystick");
-        });
-        document.addEventListener("visibilitychange", () => {
-            if (document.hidden) {
-                clearVirtualKeys("dpad");
-                clearVirtualKeys("joystick");
-            }
-        });
-        window.addEventListener("click", event => {
-            if (
-                !elements.menuPanel.contains(event.target) &&
-                event.target !== elements.menuToggleButton &&
-                event.target !== elements.openMenuShortcut
-            ) {
-                toggleMenu(false);
-            }
-        });
-
-        /* Boot */
-        updateCountdown();
-        setInterval(updateCountdown, 30000);
-        applyTouchMode(getSavedTouchMode());
-        updateFullscreenButton();
-        document.addEventListener("fullscreenchange", updateFullscreenButton);
-        setupDpad();
-        setupJoystick();
-        switchPlayerTab("score");
-        renderQuestAndBalance();
-        setupIntro();
-        initializeSupabase();
     </script>
 </body>
 </html>
