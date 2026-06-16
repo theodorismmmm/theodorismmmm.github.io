@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eingeschränkte Website</title>
     <style>
-        /* Reset und Höhen-Setup */
+        /* Reset und zentriertes Layout */
         html, body {
             height: 100%;
             margin: 0;
@@ -15,7 +15,6 @@
             /* Apple System-Schriftarten für den originalen iOS-Look */
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             
-            /* Flexbox zur perfekten Zentrierung des Inhalts */
             display: flex;
             justify-content: center;
             align-items: center;
@@ -24,30 +23,23 @@
 
         .content-wrapper {
             padding: 20px;
-            max-width: 80%;
-        }
-
-        h1 {
-            font-size: 28px;
-            font-weight: 600;
-            color: #000000;
-            margin: 0 0 16px 0;
-            letter-spacing: 0.3px;
+            max-width: 450px; /* Verhindert, dass der Text auf großen Bildschirmen zu breit zieht */
+            width: 90%;
         }
 
         p {
             font-size: 19px;
             font-weight: 400;
-            color: #8e8e93; /* Typisches iOS-Grau für Sekundärtexte */
+            color: #8e8e93; /* Das typische iOS-Grau aus dem Screenshot */
             margin: 0;
-            line-height: 1.4;
+            line-height: 1.45;
+            letter-spacing: -0.2px;
         }
     </style>
 </head>
 <body>
 
     <div class="content-wrapper">
-        <h1>Eingeschränkte Website</h1>
         <p>Du kannst diese Seite auf „theodorismmmm.github.io“ nicht durchsuchen, da sie eingeschränkt ist.</p>
     </div>
 
