@@ -1,48 +1,595 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restricted Site</title>
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            background-color: #ffffff;
-            
-            /* Apple system font stack for the native iPadOS feel */
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            
-            /* Center horizontally, but clear vertical centering to push it up */
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<title>Two Ball 3D — Liga</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-        .content-wrapper {
-            /* Pushes the text to the upper third of the page like in IMG_1367_4.png */
-            margin-top: 155px; 
-            padding: 0 20px;
-            max-width: 380px; /* Keeps the block narrow and compact */
-            width: 85%;
-        }
+:root{
+  --bg:#08080c; --s1:#101018; --s2:#1a1a26; --b:#23232f; --b2:#34344a;
+  --t:#f5f5fa; --m:#6b6b80; --m2:#a0a0bb;
+  --ok:#00e676; --err:#ff5252; --accent:#7c5cff; --accent2:#00d4ff;
+  --r:14px; --glow:0 0 24px rgba(124,92,255,.35);
+}
 
-        p {
-            font-size: 16px; /* Made smaller to match the screenshot */
-            font-weight: 400;
-            color: #8e8e93; /* iOS native secondary gray */
-            margin: 0;
-            line-height: 1.4;
-            letter-spacing: -0.1px;
-        }
-    </style>
+html{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(0,212,255,.10), transparent 60%),
+    var(--bg);
+  color:var(--t);
+  font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+  font-size:15px;line-height:1.5;min-height:100%;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  -webkit-user-select:none;user-select:none;
+}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;cursor:pointer}
+
+/* Accessibility: visible focus everywhere */
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 120px}
+
+/* TOPBAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 0;border-bottom:1px solid var(--b2)
+}
+.topbar h1{
+  font-size:clamp(1rem,3.5vw,1.55rem);font-weight:800;letter-spacing:-.025em;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
+}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.countdown{font-size:.8rem;color:var(--m2);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;font-size:.88rem;font-weight:600;
+  background:var(--s2);color:var(--t);border:1px solid var(--b2);border-radius:var(--r);
+  min-height:46px;min-width:46px;white-space:nowrap;
+  transition:transform .1s,background .15s,box-shadow .15s,border-color .15s
+}
+.btn:hover{background:var(--b2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn-w{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--glow)}
+.btn-w:hover{filter:brightness(1.08)}
+.btn-full{width:100%}
+
+/* GAME */
+.game-section{margin-top:18px}
+.game-frame-wrap{border:1px solid var(--b2);background:#000;overflow:hidden;border-radius:var(--r) var(--r) 0 0;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+iframe{width:100%;height:66vh;min-height:460px;border:0;display:block}
+.game-bar{
+  border:1px solid var(--b2);border-top:0;padding:10px 14px;background:var(--s1);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:.8rem;color:var(--m2);border-radius:0 0 var(--r) var(--r)
+}
+.game-bar-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* CONTROL STATUS PILL */
+.ctrl-status{
+  display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:700;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--b2)
+}
+.ctrl-status .dot{width:8px;height:8px;border-radius:50%;background:var(--m)}
+.ctrl-status.live{color:var(--ok);border-color:var(--ok)}
+.ctrl-status.live .dot{background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 1.4s infinite}
+.ctrl-status.blocked{color:var(--err);border-color:var(--err)}
+.ctrl-status.blocked .dot{background:var(--err)}
+@keyframes pulse{50%{opacity:.4}}
+
+/* DPAD */
+.dpad{
+  display:none;margin:22px auto 0;width:fit-content;
+  grid-template-areas:". up ." "left mid right" ". down .";
+  grid-template-columns:repeat(3,76px);grid-template-rows:repeat(3,76px);gap:8px
+}
+@media (pointer:coarse){.dpad{display:grid}}
+.dp{
+  background:var(--s2);border:1px solid var(--b2);color:var(--t);font-size:1.7rem;
+  display:flex;align-items:center;justify-content:center;touch-action:none;
+  border-radius:18px;transition:transform .07s,background .1s,box-shadow .1s
+}
+.dp:active,.dp.held{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;transform:scale(.94);box-shadow:var(--glow)}
+.dp-up{grid-area:up}.dp-left{grid-area:left}.dp-right{grid-area:right}.dp-down{grid-area:down}
+.dp-mid{grid-area:mid;font-size:.62rem;font-weight:800;letter-spacing:.05em;color:var(--m);pointer-events:none;border-style:dashed}
+
+/* JOYSTICK */
+.touch-joystick-wrap{display:none;margin:26px auto 0;width:fit-content;text-align:center}
+.touch-joystick{
+  width:170px;height:170px;position:relative;border-radius:50%;touch-action:none;margin:0 auto;
+  border:2px solid rgba(255,255,255,.08);
+  background:radial-gradient(circle at 50% 40%,rgba(124,92,255,.10),rgba(255,255,255,.02));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 24px rgba(124,92,255,.08),0 10px 40px rgba(0,0,0,.4);
+  transition:border-color .2s,box-shadow .2s
+}
+.touch-joystick::before,.touch-joystick::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  border:1px dashed rgba(255,255,255,.07)
+}
+.touch-joystick::after{inset:34px}
+.touch-joystick.dragging{border-color:rgba(0,230,118,.5);box-shadow:inset 0 0 30px rgba(0,230,118,.12),0 0 30px rgba(0,230,118,.25)}
+.touch-joystick-stick{
+  width:64px;height:64px;border-radius:50%;position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);will-change:transform;
+  border:1px solid rgba(255,255,255,.3);
+  background:radial-gradient(circle at 35% 30%,#3a3a55,#15151f);
+  box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 2px 6px rgba(255,255,255,.15)
+}
+.touch-joystick.dragging .touch-joystick-stick{
+  border-color:var(--ok);background:radial-gradient(circle at 35% 30%,#1fd97e,#0a8f4f);
+  box-shadow:0 0 18px rgba(0,230,118,.55)
+}
+.touch-hint{margin-top:12px;font-size:.78rem;color:var(--m2);letter-spacing:.03em}
+
+@media (pointer:coarse){
+  .touch-joystick-wrap{display:block}
+  body.touch-mode-dpad .touch-joystick-wrap{display:none}
+  body.touch-mode-joystick .dpad{display:none}
+}
+
+/* GRID + PANELS */
+.main-grid{margin-top:16px;display:grid;gap:14px;grid-template-columns:1fr 320px}
+@media (max-width:900px){.main-grid{grid-template-columns:1fr}}
+.panel{background:var(--s1);border:1px solid var(--b2);padding:18px;border-radius:var(--r)}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel-hdr h2{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--m2)}
+
+.lb-empty{color:var(--m);font-size:.88rem;padding:8px 0}
+.lb-sign{color:var(--ok);font-size:.8rem;font-weight:700;margin:2px 0 8px}
+
+/* TABS */
+.tab-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tab-btn{
+  min-height:42px;background:var(--bg);border:1px solid var(--b2);color:var(--m2);
+  font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:10px;transition:.15s
+}
+.tab-btn.active{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+.field{margin-top:12px}
+.field-label{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--m2);margin-bottom:5px}
+.field input,.field select{
+  width:100%;background:var(--bg);border:1px solid var(--b2);color:var(--t);
+  padding:11px 12px;border-radius:10px;font-size:.93rem;min-height:46px
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent2)}
+.muted{color:var(--m2);font-size:.83rem}
+.balance-box{border:1px solid var(--b2);background:var(--bg);padding:12px;border-radius:10px;margin-top:10px}
+.balance-amount{font-size:1.3rem;font-weight:800;color:var(--ok);margin-top:4px}
+.quest-list{display:grid;gap:8px;margin-top:10px}
+.quest-item{border:1px solid var(--b2);background:var(--bg);padding:10px;border-radius:10px}
+
+/* BANNER */
+.banner{margin-top:14px;padding:11px 14px;font-size:.87rem;border:1px solid var(--b2);border-radius:10px;display:none}
+.banner.show{display:block}
+.banner.success{border-color:var(--ok);color:var(--ok)}
+.banner.error{border-color:var(--err);color:var(--err)}
+.banner.info{color:var(--m2)}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{width:min(480px,100%);background:var(--s1);border:1px solid var(--b2);padding:24px;border-radius:var(--r)}
+.modal h2{font-size:1.05rem;font-weight:800;margin-bottom:14px}
+.modal ol{padding-left:20px;color:var(--m2);font-size:.9rem;display:grid;gap:8px;line-height:1.55}
+.modal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+
+/* FLOAT MENU */
+.float-menu{position:fixed;right:16px;bottom:16px;z-index:50}
+.menu-drop{position:absolute;right:0;bottom:58px;width:min(340px,calc(100vw - 32px));background:var(--s1);border:1px solid var(--b2);padding:18px;border-radius:var(--r);display:none;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.menu-drop.open{display:block}
+.menu-drop-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.menu-drop-hdr h3{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.sec-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--m);margin:16px 0 10px;padding-top:16px;border-top:1px solid var(--b)}
+.row{display:flex;gap:8px}
+.spinner{width:30px;height:30px;border:3px solid var(--b2);border-top-color:var(--accent2);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+@media (max-width:640px){iframe{height:52vh;min-height:300px}.topbar h1{font-size:.95rem}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-    <div class="content-wrapper">
-        <p>You cannot browse this page at “theodorismmmm.github.io” because it is restricted.</p>
+<div class="overlay show" id="loadingOverlay" aria-live="polite">
+  <div class="modal" style="text-align:center">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2>Two Ball 3D</h2>
+    <p class="muted" style="margin-top:8px">Wird geladen…</p>
+  </div>
+</div>
+
+<div class="overlay" id="introModal" aria-modal="true" role="dialog" aria-labelledby="introTitle">
+  <div class="modal">
+    <h2 id="introTitle">🏆 Leaderboard-Regeln</h2>
+    <ol>
+      <li>Screenshot machen bei jedem neuen Rekord.</li>
+      <li>Screenshot an mich senden (WhatsApp, Webex oder Itslearning).</li>
+      <li>Unrealistische Scores werden ausgeschlossen.</li>
+      <li>Pro Nutzer wird nur der beste Score angezeigt.</li>
+    </ol>
+    <div class="modal-footer">
+      <span class="muted">Liga endet am 20.&nbsp;Mai, 20:00 Uhr. 1. Platz: <span id="firstPlacePrizeText"></span>.</span>
+      <button class="btn btn-w" id="acceptRulesButton">Los geht's!</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="topbar">
+    <h1>Two Ball 3D — Liga</h1>
+    <div class="topbar-right">
+      <span class="countdown" id="countdown"></span>
+      <button class="btn btn-w" id="focusGameButton">Fokus</button>
+      <button class="btn" id="fullscreenButton">Vollbild</button>
+      <button class="btn" id="tutorialButton">Regeln</button>
+    </div>
+  </header>
+
+  <section class="game-section">
+    <div class="game-frame-wrap">
+      <iframe id="gameFrame" title="Two Ball 3D"
+        src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
+        allow="fullscreen" tabindex="0"></iframe>
+    </div>
+    <div class="game-bar">
+      <span class="ctrl-status" id="ctrlStatus" aria-live="polite"><span class="dot"></span><span id="ctrlStatusText">Prüfe Steuerung…</span></span>
+      <div class="game-bar-actions">
+        <button class="btn" id="touchModeButton">Touch: Joystick</button>
+        <button class="btn" id="openMenuShortcut">Menü</button>
+      </div>
     </div>
 
+    <div class="dpad" id="dpad" role="group" aria-label="Steuerkreuz">
+      <button class="dp dp-up"    data-key="ArrowUp"    aria-label="Hoch">↑</button>
+      <button class="dp dp-left"  data-key="ArrowLeft"  aria-label="Links">←</button>
+      <div   class="dp dp-mid" aria-hidden="true">MOVE</div>
+      <button class="dp dp-right" data-key="ArrowRight" aria-label="Rechts">→</button>
+      <button class="dp dp-down"  data-key="ArrowDown"  aria-label="Runter">↓</button>
+    </div>
+
+    <div class="touch-joystick-wrap" id="touchJoystickWrap">
+      <div class="touch-joystick" id="touchJoystick" role="slider"
+           aria-label="Joystick zum Steuern" aria-valuetext="zentriert" tabindex="0">
+        <div class="touch-joystick-stick" id="touchJoystickStick"></div>
+      </div>
+      <p class="touch-hint" id="touchHint">Joystick ziehen zum Steuern</p>
+    </div>
+  </section>
+
+  <div class="banner" id="messageBanner"><span id="messageText"></span></div>
+
+  <div class="main-grid">
+    <section class="panel">
+      <div class="panel-hdr">
+        <h2>Leaderboard</h2>
+        <button class="btn" id="refreshLeaderboardButton">Laden</button>
+      </div>
+      <div class="lb-sign">Mehr Teilnehmer = Mehr Preisgeld</div>
+      <div id="leaderboardState" class="lb-empty">Wird geladen…</div>
+      <div id="leaderboardList"></div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-hdr"><h2>Spieler-Bereich</h2></div>
+      <div class="tab-row" role="tablist" aria-label="Spieler Tabs">
+        <button class="tab-btn active" data-player-tab="score" role="tab" aria-selected="true">Score</button>
+        <button class="tab-btn" data-player-tab="quests" role="tab" aria-selected="false">Quests</button>
+        <button class="tab-btn" data-player-tab="balance" role="tab" aria-selected="false">Balance</button>
+      </div>
+
+      <div class="tab-panel active" id="playerPanelScore" role="tabpanel">
+        <div id="authState" class="muted">Nicht eingeloggt.</div>
+        <div class="field" style="margin-top:16px">
+          <label class="field-label" for="scoreInput">Neuer Rekord</label>
+          <input id="scoreInput" type="number" min="1" max="25000" placeholder="z. B. 420" inputmode="numeric" />
+        </div>
+        <p class="muted" style="margin-top:8px;font-size:.78rem">Max. 25.000 · Ein Eintrag alle 45 Sek.</p>
+        <button class="btn btn-w btn-full" id="submitScoreButton" style="margin-top:12px">Score senden</button>
+      </div>
+
+      <div class="tab-panel" id="playerPanelQuests" role="tabpanel">
+        <p class="muted" style="font-size:.78rem">Jede Quest gibt 2,50&nbsp;€.</p>
+        <div class="quest-list" id="questsList"></div>
+        <p class="muted" id="questsHint" style="margin-top:10px;font-size:.76rem"></p>
+      </div>
+
+      <div class="tab-panel" id="playerPanelBalance" role="tabpanel">
+        <div class="balance-box">
+          <div class="muted" style="font-size:.76rem">Verfügbares Guthaben</div>
+          <div class="balance-amount" id="balanceAmount">0,00&nbsp;€</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="rewardTypeSelect">Reward</label>
+          <select id="rewardTypeSelect">
+            <option value="google_play">Google Play Geschenkkarte</option>
+            <option value="apple">Apple Geschenkkarte</option>
+          </select>
+        </div>
+        <button class="btn btn-w btn-full" id="redeemRewardButton" style="margin-top:12px">Redeem 2,50&nbsp;€</button>
+        <p class="muted" id="redeemHint" style="margin-top:10px;font-size:.78rem"></p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="float-menu">
+  <button class="btn btn-w" id="menuToggleButton" aria-expanded="false" aria-controls="menuPanel">☰ Menü</button>
+  <div class="menu-drop" id="menuPanel">
+    <div class="menu-drop-hdr">
+      <h3>Menü</h3>
+      <button class="btn" id="menuCloseButton" aria-label="Menü schließen">✕</button>
+    </div>
+    <div class="sec-label">Account</div>
+    <div class="field">
+      <label class="field-label" for="usernameInput">Benutzername</label>
+      <input id="usernameInput" type="text" maxlength="20" placeholder="dein_name" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label class="field-label" for="passwordInput">Passwort</label>
+      <input id="passwordInput" type="password" minlength="12" placeholder="mind. 12 Zeichen" autocomplete="new-password" />
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-w" id="signUpButton" style="flex:1">Registrieren</button>
+      <button class="btn" id="loginButton" style="flex:1">Einloggen</button>
+    </div>
+    <button class="btn btn-full" id="logoutButton" style="margin-top:8px">Ausloggen</button>
+  </div>
+</div>
+
+<script>
+const APP_CONFIG = {
+  LEAGUE_END:"2026-05-20T20:00:00",
+  TOUCH_MODE_STORAGE_KEY:"two-ball-3d-touch-mode",
+  INTRO_STORAGE_KEY:"two-ball-3d-intro-seen"
+};
+const FIRST_PLACE_PRIZE_TEXT = "2,50 € Google Play oder Apple Gift Card";
+
+const el = id => document.getElementById(id);
+const gameFrame   = el("gameFrame");
+const joystick    = el("touchJoystick");
+const stick       = el("touchJoystickStick");
+const touchHint   = el("touchHint");
+const ctrlStatus  = el("ctrlStatus");
+const ctrlText    = el("ctrlStatusText");
+el("firstPlacePrizeText").textContent = FIRST_PLACE_PRIZE_TEXT;
+
+/* ============================================================
+   1. CROSS-ORIGIN DETECTION
+   We can only inject keys if the iframe is SAME-ORIGIN.
+   ============================================================ */
+let sameOrigin = false;
+function detectControlAvailability(){
+  try{
+    // Accessing contentDocument throws on cross-origin.
+    sameOrigin = !!(gameFrame.contentDocument && gameFrame.contentWindow.document);
+  }catch(_){ sameOrigin = false; }
+
+  if(sameOrigin){
+    ctrlStatus.className = "ctrl-status live";
+    ctrlText.textContent = "Touch-Steuerung aktiv";
+  }else{
+    ctrlStatus.className = "ctrl-status blocked";
+    ctrlText.textContent = "Steuerung blockiert (fremde Domain)";
+  }
+}
+
+/* ============================================================
+   2. KEY INJECTION (works only same-origin)
+   Targets the iframe's document AND its <canvas> — that is
+   what Unity WebGL actually listens to.
+   ============================================================ */
+const KEY_CODES = {
+  ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40,
+  a:65, w:87, d:68, s:83
+};
+const activeKeys = new Set();
+
+function fireKey(type, key){
+  if(!sameOrigin) return;
+  let doc, win, canvas;
+  try{
+    win = gameFrame.contentWindow;
+    doc = gameFrame.contentDocument;
+    canvas = doc.querySelector("canvas");
+  }catch(_){ return; }
+  const code = KEY_CODES[key] || 0;
+  const init = { key, code:key, keyCode:code, which:code, bubbles:true, cancelable:true, view:win };
+  const targets = [canvas, doc, win].filter(Boolean);
+  for(const tgt of targets){
+    try{ tgt.dispatchEvent(new KeyboardEvent(type, init)); }catch(_){}
+  }
+}
+
+function vibrate(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(_){} }
+
+function syncKeys(wanted){
+  ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].forEach(k=>{
+    if(wanted.has(k) && !activeKeys.has(k)){ activeKeys.add(k); fireKey("keydown",k); }
+    else if(!wanted.has(k) && activeKeys.has(k)){ activeKeys.delete(k); fireKey("keyup",k); }
+  });
+}
+
+const sources = { dpad:new Set(), joystick:new Set() };
+function pushKeys(){ syncKeys(new Set([...sources.dpad, ...sources.joystick])); }
+
+/* ============================================================
+   3. JOYSTICK — Pointer Events (best Safari/iPad support)
+   Analog: closer to edge = stronger; threshold = 28% of radius.
+   ============================================================ */
+const MAX_RADIUS = 52;          // fixed bug: was undefined "maxRadius"
+const DEAD_ZONE  = MAX_RADIUS * 0.28;
+let pointerId = null, cx = 0, cy = 0;
+
+function recalcCenter(){
+  const r = joystick.getBoundingClientRect();
+  cx = r.left + r.width/2;
+  cy = r.top  + r.height/2;
+}
+
+function moveStick(clientX, clientY){
+  let dx = clientX - cx, dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if(dist > MAX_RADIUS){ dx = dx/dist*MAX_RADIUS; dy = dy/dist*MAX_RADIUS; }
+  stick.style.transform = `translate3d(calc(-50% + ${dx}px), calc(-50% + ${dy}px), 0)`;
+
+  const dirs = new Set();
+  if(dist > DEAD_ZONE){
+    const ang = Math.atan2(dy, dx);          // -π..π
+    const oct = Math.round(ang / (Math.PI/4)); // 8-way
+    if([3,4,-4,-3].includes(oct)) dirs.add("ArrowLeft");
+    if([-1,0,1].includes(oct))    dirs.add("ArrowRight");
+    if([-3,-2,-1].includes(oct))  dirs.add("ArrowUp");
+    if([1,2,3].includes(oct))     dirs.add("ArrowDown");
+  }
+  if(JSON.stringify([...dirs]) !== JSON.stringify([...sources.joystick])){
+    if(dirs.size) vibrate(8);
+  }
+  sources.joystick = dirs;
+  joystick.setAttribute("aria-valuetext", dirs.size ? [...dirs].join(" ") : "zentriert");
+  pushKeys();
+}
+
+function endJoystick(){
+  pointerId = null;
+  joystick.classList.remove("dragging");
+  stick.style.transform = "translate(-50%,-50%)";
+  sources.joystick.clear();
+  joystick.setAttribute("aria-valuetext","zentriert");
+  pushKeys();
+}
+
+joystick.addEventListener("pointerdown", e=>{
+  e.preventDefault();
+  recalcCenter();
+  pointerId = e.pointerId;
+  joystick.setPointerCapture(e.pointerId);
+  joystick.classList.add("dragging");
+  vibrate(12);
+  moveStick(e.clientX, e.clientY);
+});
+joystick.addEventListener("pointermove", e=>{
+  if(e.pointerId !== pointerId) return;
+  e.preventDefault();
+  moveStick(e.clientX, e.clientY);
+});
+joystick.addEventListener("pointerup",     e=>{ if(e.pointerId===pointerId) endJoystick(); });
+joystick.addEventListener("pointercancel", e=>{ if(e.pointerId===pointerId) endJoystick(); });
+joystick.addEventListener("lostpointercapture", ()=>{ if(pointerId!==null) endJoystick(); });
+
+// Keyboard accessibility for the joystick
+joystick.addEventListener("keydown", e=>{
+  const map={ArrowUp:"ArrowUp",ArrowDown:"ArrowDown",ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight"};
+  if(map[e.key]){ e.preventDefault(); sources.joystick.add(map[e.key]); pushKeys(); }
+});
+joystick.addEventListener("keyup", e=>{
+  if(sources.joystick.delete(e.key)) pushKeys();
+});
+
+/* ============================================================
+   4. D-PAD — Pointer Events
+   ============================================================ */
+document.querySelectorAll(".dp[data-key]").forEach(btn=>{
+  const key = btn.dataset.key;
+  const down = e=>{ e.preventDefault(); sources.dpad.add(key); btn.classList.add("held"); vibrate(10); pushKeys(); };
+  const up   = ()=>{ sources.dpad.delete(key); btn.classList.remove("held"); pushKeys(); };
+  btn.addEventListener("pointerdown", e=>{ btn.setPointerCapture(e.pointerId); down(e); });
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointercancel", up);
+  btn.addEventListener("lostpointercapture", up);
+});
+
+/* ============================================================
+   5. UI WIRING
+   ============================================================ */
+function initUI(){
+  // touch mode toggle
+  let mode = localStorage.getItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY) || "joystick";
+  const applyMode = ()=>{
+    document.body.classList.remove("touch-mode-joystick","touch-mode-dpad");
+    document.body.classList.add("touch-mode-"+mode);
+    el("touchModeButton").textContent = mode==="joystick" ? "Touch: Joystick" : "Touch: D-Pad";
+  };
+  applyMode();
+  el("touchModeButton").addEventListener("click", ()=>{
+    mode = mode==="joystick" ? "dpad" : "joystick";
+    localStorage.setItem(APP_CONFIG.TOUCH_MODE_STORAGE_KEY, mode);
+    applyMode(); setTimeout(recalcCenter,150);
+  });
+
+  // tabs
+  document.querySelectorAll("[data-player-tab]").forEach(tab=>{
+    tab.addEventListener("click", ()=>{
+      document.querySelectorAll("[data-player-tab]").forEach(t=>{ t.classList.remove("active"); t.setAttribute("aria-selected","false"); });
+      document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+      tab.classList.add("active"); tab.setAttribute("aria-selected","true");
+      el("playerPanel"+tab.dataset.player_tab) ;
+      const map={score:"playerPanelScore",quests:"playerPanelQuests",balance:"playerPanelBalance"};
+      el(map[tab.dataset.playerTab]).classList.add("active");
+    });
+  });
+
+  // floating menu
+  const toggleMenu = open=>{
+    const isOpen = open!==undefined ? open : !el("menuPanel").classList.contains("open");
+    el("menuPanel").classList.toggle("open", isOpen);
+    el("menuToggleButton").setAttribute("aria-expanded", String(isOpen));
+  };
+  el("menuToggleButton").addEventListener("click", ()=>toggleMenu());
+  el("menuCloseButton").addEventListener("click", ()=>toggleMenu(false));
+  el("openMenuShortcut").addEventListener("click", ()=>toggleMenu(true));
+
+  // rules
+  if(!localStorage.getItem(APP_CONFIG.INTRO_STORAGE_KEY)) el("introModal").classList.add("show");
+  el("acceptRulesButton").addEventListener("click", ()=>{
+    localStorage.setItem(APP_CONFIG.INTRO_STORAGE_KEY,"true");
+    el("introModal").classList.remove("show");
+  });
+  el("tutorialButton").addEventListener("click", ()=> el("introModal").classList.add("show"));
+
+  // utilities
+  el("focusGameButton").addEventListener("click", ()=> gameFrame.focus());
+  el("fullscreenButton").addEventListener("click", ()=>{
+    if(!document.fullscreenElement) gameFrame.requestFullscreen?.().catch(()=>{});
+    else document.exitFullscreen?.();
+  });
+
+  // countdown
+  const tick = ()=>{
+    const diff = new Date(APP_CONFIG.LEAGUE_END) - new Date();
+    if(diff<=0){ el("countdown").textContent="Liga beendet"; return; }
+    const d=Math.floor(diff/864e5), h=Math.floor(diff/36e5)%24, m=Math.floor(diff/6e4)%60;
+    el("countdown").textContent = `Endet in ${d}T ${h}h ${m}m`;
+  };
+  tick(); setInterval(tick, 30000);
+
+  // safety release if app loses focus / tab hidden
+  const releaseAll = ()=>{ sources.dpad.clear(); sources.joystick.clear(); endJoystick(); };
+  window.addEventListener("blur", releaseAll);
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) releaseAll(); });
+
+  el("loadingOverlay").classList.remove("show");
+}
+
+window.addEventListener("DOMContentLoaded", ()=>{
+  initUI();
+  setTimeout(recalcCenter, 400);
+});
+gameFrame.addEventListener("load", detectControlAvailability);
+window.addEventListener("resize", recalcCenter);
+window.addEventListener("orientationchange", ()=> setTimeout(recalcCenter,300));
+detectControlAvailability();
+</script>
 </body>
 </html>
