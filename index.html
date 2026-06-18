@@ -102,7 +102,7 @@ width: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column;
 border-radius: 0 var(--r) var(--r) 0; border-left: 1px solid var(--glass-border);
 transition: opacity 0.3s var(--ease);
 }
-.main-content.chat-open .ai-panel { width: 400px; opacity: 1; }
+.main-content.chat-open .ai-panel { width: 450px; opacity: 1; }
 
 @media (max-width: 900px) {
   .main-content.chat-open .ai-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100% !important; z-index: 10; border-radius: var(--r); }
@@ -118,18 +118,21 @@ transition: opacity 0.3s var(--ease);
 .chat-history::-webkit-scrollbar { width: 4px; }
 .chat-history::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
 
-.bubble { padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; max-width: 85%; animation: slideUp 0.2s var(--ease); word-wrap: break-word; line-height: 1.5; }
+.bubble { padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; max-width: 90%; animation: slideUp 0.2s var(--ease); word-wrap: break-word; line-height: 1.5; }
 @keyframes slideUp { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:translateY(0)} }
 
 .bubble.user { align-self: flex-end; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--glass-border); border-bottom-right-radius: 4px; }
 [data-theme="white"] .bubble.user { background: rgba(0, 0, 0, 0.04); }
 
-.bubble.ai { align-self: flex-start; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; }
+.bubble.ai { align-self: flex-start; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; width: 100%; max-width: 95%; }
+.text-block { margin-bottom: 8px; }
+.text-block:last-child { margin-bottom: 0; }
+.text-block strong { font-weight: 600; color: var(--accent); }
 
-/* --- REAL REASONING BLOCK (DENKAUFWAND LOOK MATCHING IMG_1380) --- */
+/* --- REAL REASONING BLOCK --- */
 .intellect-block {
-  margin-bottom: 8px; padding: 12px; border-left: 2px solid var(--m2);
-  background: rgba(0,0,0,0.12); border-radius: 4px 12px 12px 4px; font-size: 0.85rem; width: 85%;
+  margin-bottom: 12px; padding: 12px; border-left: 2px solid var(--m2);
+  background: rgba(0,0,0,0.12); border-radius: 4px 12px 12px 4px; font-size: 0.85rem; width: 100%;
 }
 [data-theme="white"] .intellect-block { background: rgba(0,0,0,0.02); }
 .intellect-hdr { font-weight: 500; color: var(--m); cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
@@ -137,13 +140,32 @@ transition: opacity 0.3s var(--ease);
 .intellect-block[open] .intellect-hdr::before { transform: rotate(90deg); }
 .intellect-content { margin-top: 8px; color: var(--m); font-style: normal; font-family: inherit; white-space: pre-line; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.03); padding-top: 6px; }
 
-/* --- STATUS LAYER --- */
-.loading-shimmer { display: none; align-items: center; gap: 8px; padding: 12px 20px; color: var(--m); font-size: 0.85rem; }
-.loading-shimmer.active { display: flex; }
-.shimmer-line { width: 14px; height: 14px; border: 2px solid var(--glass-border); border-top-color: var(--t); border-radius: 50%; animation: rotation 0.7s linear infinite; }
+/* --- CODE CANVAS (NEW MAC/IDE STYLE) --- */
+.code-canvas {
+  background: rgba(0, 0, 0, 0.3); border-radius: 12px; margin: 12px 0; overflow: hidden;
+  border: 1px solid var(--glass-border); display: flex; flex-direction: column;
+}
+[data-theme="white"] .code-canvas { background: rgba(0, 0, 0, 0.03); }
+
+.code-canvas-hdr {
+  display: flex; justify-content: space-between; align-items: center; padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.04); font-size: 0.8rem; color: var(--m); font-family: monospace;
+  border-bottom: 1px solid var(--glass-border);
+}
+[data-theme="white"] .code-canvas-hdr { background: rgba(0,0,0,0.03); }
+
+.code-canvas pre { padding: 14px; overflow-x: auto; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.85rem; margin: 0; color: #e1e1e6; }
+[data-theme="white"] .code-canvas pre { color: #1d1d1f; }
+.code-canvas pre::-webkit-scrollbar { height: 6px; }
+.code-canvas pre::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+
+/* --- STATUS LAYER (LIVE REASONING UPDATED) --- */
+.loading-indicator { display: none; align-items: center; gap: 10px; padding: 12px 20px; color: var(--m); font-size: 0.85rem; }
+.loading-indicator.active { display: flex; }
+.shimmer-line { width: 14px; height: 14px; border: 2px solid var(--glass-border); border-top-color: var(--accent); border-radius: 50%; animation: rotation 0.7s linear infinite; }
 @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-/* --- INPUT & CUSTOM POPUP MENU (IMG_1380 SPECIFICATION) --- */
+/* --- INPUT & CUSTOM POPUP MENU --- */
 .chat-input-area { padding: 16px; border-top: 1px solid var(--glass-border); display: flex; align-items: center; gap: 10px; position: relative; background: rgba(0,0,0,0.05); }
 
 .custom-select-container { position: relative; }
@@ -177,7 +199,6 @@ transition: opacity 0.3s var(--ease);
 .popup-item .item-title { font-size: 0.9rem; font-weight: 500; color: var(--t); line-height: 1.3; }
 .popup-item .item-sub { font-size: 0.78rem; color: var(--m); margin-top: 1px; }
 
-/* Selected Checkmark matching picture */
 .popup-item.selected::before {
   content: "✓"; position: absolute; left: 14px; top: 11px;
   font-size: 0.95rem; font-weight: 600; color: var(--t);
@@ -194,7 +215,10 @@ transition: opacity 0.3s var(--ease);
 .btn-send:hover { opacity: 0.9; }
 [data-theme="white"] .btn-send { background: #1d1d1f; color: #fff; }
 
-.btn-action { padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 500; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.02); }
+.btn-action { padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); transition: background 0.2s; }
+.btn-action:hover { background: rgba(255,255,255,0.1); }
+[data-theme="white"] .btn-action { background: rgba(0,0,0,0.04); }
+[data-theme="white"] .btn-action:hover { background: rgba(0,0,0,0.08); }
 </style>
 </head>
 <body>
@@ -214,8 +238,8 @@ transition: opacity 0.3s var(--ease);
   <header class="glass topbar hover-fx">
     <h1>Two Ball 3D</h1>
     <div style="display:flex; gap:12px; align-items:center;">
-      <button class="btn-action" id="themeToggle">Black</button>
-      <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25);">
+      <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Black</button>
+      <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25); padding: 8px 14px;">
         Gemini AI
       </button>
     </div>
@@ -232,7 +256,7 @@ transition: opacity 0.3s var(--ease);
           <span style="width:8px; height:8px; background:#32D74B; border-radius:50%;"></span>
           Sandbox Active
         </div>
-        <button class="btn-action" id="reloadGameBtn">Reload Frame</button>
+        <button class="btn-action" id="reloadGameBtn" style="padding: 8px 14px;">Reload Frame</button>
       </div>
     </div>
 
@@ -250,14 +274,14 @@ transition: opacity 0.3s var(--ease);
       </div>
       
       <div class="chat-history" id="chatHistory">
-        <div class="bubble ai">Bereit für Instruktionen. Wählen Sie ein Modell aus dem Menü, um den intelligenten Chat zu starten.</div>
+        <div class="bubble ai">Bereit für Instruktionen. Wählen Sie ein Modell aus dem Menü, um den intelligenten Chat zu starten. Code-Blöcke und Daten werden formatiert gerendert.</div>
       </div>
 
-      <!-- STATUS INDICATION LAYER -->
+      <!-- LIVE REASONING & STATUS INDICATION LAYER -->
       <div style="padding: 0 20px;">
-        <div class="loading-shimmer" id="aiLoading">
+        <div class="loading-indicator" id="aiLoading">
           <div class="shimmer-line"></div>
-          <span>Verarbeite Token...</span>
+          <span id="loadingStatusText">Verarbeite Anfrage...</span>
         </div>
       </div>
 
@@ -266,39 +290,37 @@ transition: opacity 0.3s var(--ease);
         <div class="custom-select-container">
           <button class="select-trigger" id="dropdownTrigger">Auto</button>
           
-          <!-- Dropdown Popup Architecture matching IMG_1380.jpeg completely -->
           <div class="popup-menu" id="dropdownMenu">
-            <button class="popup-item selected" data-value="auto" data-short="Auto">
+            <button class="popup-item selected" data-value="auto" data-short="Auto" data-reason="false">
               <span class="item-title">Auto</span>
               <span class="item-sub">Automatische Modellwahl</span>
             </button>
             <div class="popup-divider"></div>
-            <button class="popup-item" data-value="gpt-oss-120b" data-short="GPT OSS 120B">
+            <button class="popup-item" data-value="gpt-oss-120b" data-short="GPT OSS 120B" data-reason="true">
               <span class="item-title">GPT OSS 120B</span>
               <span class="item-sub">Höchste Reasoning-Leistung</span>
             </button>
-            <button class="popup-item" data-value="gpt-oss-20b" data-short="GPT OSS 20B">
+            <button class="popup-item" data-value="gpt-oss-20b" data-short="GPT OSS 20B" data-reason="true">
               <span class="item-title">GPT OSS 20B</span>
               <span class="item-sub">Kompaktes mathematisches Reasoning</span>
             </button>
-            <button class="popup-item" data-value="llama-4-scout" data-short="Llama 4 Scout">
+            <button class="popup-item" data-value="llama-4-scout" data-short="Llama 4 Scout" data-reason="false">
               <span class="item-title">Llama 4 Scout</span>
               <span class="item-sub">Fortgeschrittene generative Analyse</span>
             </button>
-            <button class="popup-item" data-value="llama-3.3-70b" data-short="Llama 3.3 70B">
+            <button class="popup-item" data-value="llama-3.3-70b" data-short="Llama 3.3 70B" data-reason="false">
               <span class="item-title">Llama 3.3 70B</span>
               <span class="item-sub">Vielseitige Standard-Unterstützung</span>
             </button>
-            <button class="popup-item" data-value="qwen-3.6-27b" data-short="Qwen 3.6 27B">
+            <button class="popup-item" data-value="qwen-3.6-27b" data-short="Qwen 3.6 27B" data-reason="true">
               <span class="item-title">Qwen 3.6 27B</span>
               <span class="item-sub">Spezialisiertes multilinguales Modell</span>
             </button>
-            <button class="popup-item" data-value="qwen-3-32b" data-short="Qwen 3 32B">
+            <button class="popup-item" data-value="qwen-3-32b" data-short="Qwen 3 32B" data-reason="true">
               <span class="item-title">Qwen 3 32B</span>
               <span class="item-sub">Ausgewogene Textverarbeitung</span>
             </button>
             <div class="popup-divider"></div>
-            <!-- Interactive Info Row matching bottom option from image -->
             <div class="popup-item" style="pointer-events:none; opacity:0.6;">
               <span class="item-title">Denkaufwand</span>
               <span class="item-sub">Standard (Aktiv für Reasoning-Modelle)</span>
@@ -331,12 +353,12 @@ el("aiToggleBtn").addEventListener("click", () => mainContent.classList.toggle("
 el("closeChatBtn").addEventListener("click", () => mainContent.classList.remove("chat-open"));
 el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
 
-/* --- DYNAMIC RESIZING SYSTEM (MOUSE & TOUCH DRAG) --- */
+/* --- DYNAMIC RESIZING SYSTEM --- */
 const resizeHandle = el("resizeHandle");
 const aiPanel = el("aiPanel");
 let isDragging = false;
 
-resizeHandle.addEventListener("mousedown", (e) => {
+resizeHandle.addEventListener("mousedown", () => {
   isDragging = true;
   resizeHandle.classList.add("dragging");
   document.body.style.cursor = "col-resize";
@@ -347,9 +369,7 @@ document.addEventListener("mousemove", (e) => {
   if (!isDragging) return;
   const containerRect = mainContent.getBoundingClientRect();
   const currentWidth = containerRect.right - e.clientX;
-  
-  // Begrenzungen festlegen (Minimale Breite 290px, Maximale Breite 650px)
-  if (currentWidth >= 290 && currentWidth <= 650) {
+  if (currentWidth >= 320 && currentWidth <= 800) {
     aiPanel.style.width = `${currentWidth}px`;
   }
 });
@@ -363,10 +383,11 @@ document.addEventListener("mouseup", () => {
   }
 });
 
-/* --- CUSTOM HTML POPUP DROPDOWN (IMG_1380 ARCHITECTURE) --- */
+/* --- CUSTOM HTML POPUP DROPDOWN --- */
 const dropdownTrigger = el("dropdownTrigger");
 const dropdownMenu = el("dropdownMenu");
 let selectedModelKey = "auto";
+let isReasoningModel = false;
 
 dropdownTrigger.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -379,6 +400,7 @@ document.querySelectorAll(".popup-item").forEach(item => {
     document.querySelectorAll(".popup-item").forEach(i => i.classList.remove("selected"));
     item.classList.add("selected");
     selectedModelKey = item.getAttribute("data-value");
+    isReasoningModel = item.getAttribute("data-reason") === "true";
     dropdownTrigger.textContent = item.getAttribute("data-short");
     dropdownMenu.classList.remove("show");
   });
@@ -386,12 +408,64 @@ document.querySelectorAll(".popup-item").forEach(item => {
 
 document.addEventListener("click", () => dropdownMenu.classList.remove("show"));
 
-/* --- PROFESSIONAL REASONING & ENDPOINT FAILSAFE PARSING --- */
+/* --- PROFESSIONAL REASONING & PARSING SYSTEM --- */
 const GROQ_API_KEY = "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";
+
+// Funktion zum sicheren Escapen von HTML innerhalb von Code-Blöcken
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Markdown & Code Canvas Parser
+function buildAIResponseDOM(text) {
+  const container = document.createElement("div");
+  const parts = text.split(/(```[\s\S]*?
+```)/g);
+  
+  parts.forEach(part => {
+    if (part.startsWith('```') && part.endsWith('```')) {
+      // Code Canvas Rendering
+      const match = part.match(/```(\w*)\n([\s\S]*?)
+```/);
+      const lang = match && match[1] ? match[1] : 'Code';
+      const code = match ? match[2] : part.slice(3, -3);
+      
+      const canvas = document.createElement('div');
+      canvas.className = 'code-canvas';
+      canvas.innerHTML = `
+        <div class="code-canvas-hdr">
+          <span>${lang.toUpperCase()}</span>
+          <button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button>
+        </div>
+        <pre><code>${escapeHtml(code.trim())}</code></pre>
+      `;
+      
+      // Copy functionality
+      const copyBtn = canvas.querySelector('.copy-btn');
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(code.trim());
+        copyBtn.textContent = 'Kopiert!';
+        setTimeout(() => copyBtn.textContent = 'Kopieren', 2000);
+      };
+      container.appendChild(canvas);
+    } else if (part.trim() !== '') {
+      // Normal Text Rendering with Bold formatting
+      const p = document.createElement('div');
+      p.className = 'text-block';
+      let formattedText = escapeHtml(part.trim())
+                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/\n/g, '<br>');
+      p.innerHTML = formattedText;
+      container.appendChild(p);
+    }
+  });
+  return container;
+}
 
 async function sendToAI(userText) {
   const history = el("chatHistory");
   const loading = el("aiLoading");
+  const statusText = el("loadingStatusText");
 
   // User chat node creation
   const userBubble = document.createElement("div");
@@ -400,19 +474,18 @@ async function sendToAI(userText) {
   history.appendChild(userBubble);
   history.scrollTop = history.scrollHeight;
 
+  // Live Status Indicator Logic
+  statusText.textContent = isReasoningModel || selectedModelKey === "auto" ? "Denkprozess aktiv..." : "Analysiere Daten...";
   loading.classList.add("active");
 
   // Kaskadierendes Routing-System zur Vermeidung von Endpunkt-Fehlern
-  // Es ordnet den ausgewählten Bezeichnungen im Hintergrund echte, stabile Groq-IDs zu.
-  let primaryModelId = "deepseek-r1-distill-llama-70b"; // Standard-Leistungsmodell
-  
-  if (selectedModelKey === "llama-3.3-70b") {
+  let primaryModelId = "deepseek-r1-distill-llama-70b"; 
+  if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") {
     primaryModelId = "llama-3.3-70b-versatile";
   } else if (selectedModelKey === "gpt-oss-20b" || selectedModelKey === "qwen-3.6-27b" || selectedModelKey === "qwen-3-32b") {
     primaryModelId = "deepseek-r1-distill-qwen-32b";
   }
 
-  // Fallback-Array: Falls das Primärmodell fehlschlägt, springt sofort die nächste stabile ID ein
   const modelExecutionQueue = [primaryModelId, "deepseek-r1-distill-llama-70b", "llama-3.3-70b-versatile"];
   let apiResponseData = null;
 
@@ -427,7 +500,7 @@ async function sendToAI(userText) {
         body: JSON.stringify({
           model: modelId,
           messages: [
-            { role: "system", content: "Du bist Gemini AI, ein hochgradig professioneller, neutraler und präziser KI-Assistent. Formuliere saubere, strukturierte und logisch fundierte Antworten auf Deutsch." },
+            { role: "system", content: "Du bist Gemini AI, ein hochgradig professioneller, neutraler KI-Assistent. Schreibe strukturiert auf Deutsch. Verpacke Code oder Daten immer in ``` markdown blöcke." },
             { role: "user", content: userText }
           ],
           temperature: 0.4
@@ -436,10 +509,10 @@ async function sendToAI(userText) {
 
       if (response.ok) {
         apiResponseData = await response.json();
-        break; // Erfolgreich ausgeführt, Kaskadenschleife abbrechen!
+        break; 
       }
     } catch (e) {
-      console.warn(`Routing-Kaskade ausgewichen. Endpunkt-Versuch fehlgeschlagen für: ${modelId}`);
+      console.warn(`Routing-Kaskade: Endpunkt-Versuch fehlgeschlagen für: ${modelId}`);
     }
   }
 
@@ -449,7 +522,7 @@ async function sendToAI(userText) {
     const errBubble = document.createElement("div");
     errBubble.className = "bubble ai";
     errBubble.style.borderColor = "rgba(255,69,58,0.25)";
-    errBubble.textContent = "⚠️ Die API-Übertragung konnte über keinen Server-Knotenpunkt autorisiert werden. Bitte API-Key oder Netzwerk prüfen.";
+    errBubble.textContent = "⚠️ Server-Knotenpunkte verweigern die Verbindung. Bitte API-Key oder Netzwerk prüfen.";
     history.appendChild(errBubble);
     history.scrollTop = history.scrollHeight;
     return;
@@ -458,19 +531,18 @@ async function sendToAI(userText) {
   let aiText = apiResponseData.choices[0].message.content || "";
   let extractedReasoning = "";
 
-  /* --- ECHTES REASONING PARSING SYSTEM --- */
-  // Erkennt echte Denkschritte innerhalb der standardisierten XML-Tags der API
+  // Reasoning Tags extrahieren
   if (aiText.includes("<think>") && aiText.includes("</think>")) {
     const segments = aiText.split("</think>");
     extractedReasoning = segments[0].replace("<think>", "").trim();
     aiText = segments[1].trim();
   }
 
-  // Falls echtes Reasoning geliefert wurde, wird der Denkaufwand-Block gerendert
+  // Denkaufwand-Block generieren, falls Reasoning stattfand
   if (extractedReasoning) {
     const intellectBlock = document.createElement("details");
     intellectBlock.className = "intellect-block";
-    intellectBlock.open = false; // Exakt wie im Profi-Framework standardmäßig zugeklappt
+    intellectBlock.open = false; 
     
     const intellectHdr = document.createElement("summary");
     intellectHdr.className = "intellect-hdr";
@@ -485,19 +557,15 @@ async function sendToAI(userText) {
     history.appendChild(intellectBlock);
   }
 
-  // Textausgabe-Knoten einfügen
+  // Finale Ausgabe rendern (inkl. Code-Canvas)
   const aiBubble = document.createElement("div");
   aiBubble.className = "bubble ai";
+  
+  // DOM Nodes anhängen
+  const contentDOM = buildAIResponseDOM(aiText);
+  aiBubble.appendChild(contentDOM);
   history.appendChild(aiBubble);
-
-  // Hochperformanter Schreibeffekt für die finale Textausgabe
-  let charIndex = 0;
-  const typingTimer = setInterval(() => {
-    aiBubble.textContent += aiText.charAt(charIndex);
-    charIndex++;
-    history.scrollTop = history.scrollHeight;
-    if (charIndex >= aiText.length) clearInterval(typingTimer);
-  }, 7);
+  history.scrollTop = history.scrollHeight;
 }
 
 /* --- EVENT REGISTRATION --- */
