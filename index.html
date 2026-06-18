@@ -1,477 +1,3 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-<!-- FIX: Added X-Frame-Options + CSP-friendly meta for Vercel -->
-<meta http-equiv="X-Content-Type-Options" content="nosniff" />
-<title>Two Ball 3D — Premium Edition</title>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root {
---bg: #000000;
---bg-gradient: radial-gradient(circle at 15% 50%, rgba(10, 132, 255, 0.15), transparent 45%),
-radial-gradient(circle at 85% 30%, rgba(94, 92, 230, 0.15), transparent 45%);
---glass-bg: rgba(25, 25, 30, 0.45);
---glass-border: rgba(255, 255, 255, 0.12);
---glass-shadow: 0 24px 48px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
---glass-hover-bg: rgba(35, 35, 45, 0.55);
---glass-highlight: rgba(255, 255, 255, 0.18);
---glass-blur: 25px;
---t: #f5f5fa; --m: #8e8ea8; --m2: #a0a0bb;
---ok: #32D74B; --err: #FF453A; --accent: #0A84FF; --accent2: #5E5CE6;
---r: 22px;
---ease: cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-[data-theme="light"] {
---bg: #f2f2f7;
---bg-gradient: radial-gradient(circle at top right, rgba(0, 122, 255, 0.1), transparent 40%),
-radial-gradient(circle at bottom left, rgba(88, 86, 214, 0.1), transparent 40%);
---glass-bg: rgba(255, 255, 255, 0.65);
---glass-border: rgba(0, 0, 0, 0.05);
---glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
---glass-hover-bg: rgba(255, 255, 255, 0.8);
---glass-highlight: rgba(255, 255, 255, 0.9);
---t: #1c1c1e; --m: #636366; --m2: #48484a;
-}
-html{height:100%}
-body{
-background-color: var(--bg); background-image: var(--bg-gradient); background-attachment: fixed;
-color: var(--t); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Helvetica, sans-serif;
-font-size: 15px; line-height: 1.5; min-height: 100%; -webkit-font-smoothing: antialiased;
--webkit-user-select: none; user-select: none; transition: background-color 0.4s ease, color 0.4s ease;
-}
-h1,h2,h3,p{margin:0}
-button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
-@media (prefers-reduced-motion: reduce){
-*{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}
-}
-body.reduce-motion *{animation:none !important;transition:none !important}
-body.reduce-motion .hover-lupe:hover{transform:none}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px 120px}
-.glass {
-position: relative;
-background: var(--glass-bg);
-backdrop-filter: blur(var(--glass-blur)) saturate(180%) brightness(1.05);
--webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%) brightness(1.05);
-border: 1px solid var(--glass-border);
-box-shadow: var(--glass-shadow);
-transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, backdrop-filter 0.4s ease;
-}
-.glass::after{
-content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 0 0 0.5px rgba(255,255,255,0.06);
-}
-.hover-lupe { transition: transform 0.3s var(--ease), background 0.3s var(--ease), box-shadow 0.3s var(--ease); }
-.hover-lupe:hover {
-transform: scale(1.025); background: var(--glass-hover-bg);
-backdrop-filter: blur(calc(var(--glass-blur) + 5px)) saturate(200%) brightness(1.08);
--webkit-backdrop-filter: blur(calc(var(--glass-blur) + 5px)) saturate(200%) brightness(1.08);
-box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2); z-index: 10;
-}
-.hover-lupe:active{ transform: scale(0.99); transition-duration: 0.1s; }
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0; border-bottom: 1px solid var(--glass-border); margin-bottom: 20px;}
-.topbar h1{
-font-size:clamp(1.2rem,3.5vw,1.8rem);font-weight:800;letter-spacing:-.03em;
-background:linear-gradient(135deg,var(--accent),var(--accent2));
--webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
-}
-.countdown{font-size:.85rem;color:var(--m2);font-variant-numeric:tabular-nums;font-weight:600;}
-.btn{
-display:inline-flex;align-items:center;justify-content:center;gap:6px;
-padding:12px 20px;font-size:.9rem;font-weight:600; border-radius: 14px; color: var(--t);
--webkit-tap-highlight-color: transparent;
-}
-.btn-icon { padding: 12px; border-radius: 50%; width: 44px; height: 44px; }
-.btn-w{
-background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; box-shadow: 0 8px 20px rgba(10, 132, 255, 0.3);
-}
-.btn-w:hover { transform: scale(1.04); filter: brightness(1.15); box-shadow: 0 12px 25px rgba(10, 132, 255, 0.5); }
-.btn-full{width:100%}
-.btn[disabled]{opacity:.5;cursor:not-allowed;filter:saturate(0.4)}
-.game-frame-wrap{background:#000;overflow:hidden;border-radius:var(--r) var(--r) 0 0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
-.game-bar{padding:12px 18px; display:flex;align-items:center;justify-content:space-between;border-radius:0 0 var(--r) var(--r); border-top: none;}
-.main-grid{margin-top:20px;display:grid;gap:20px;grid-template-columns:1fr 340px}
-@media (max-width:900px){.main-grid{grid-template-columns:1fr}}
-.panel{padding:24px;border-radius:var(--r)}
-.panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.panel-hdr h2{font-size:.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--t)}
-.tab-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;background:rgba(0,0,0,0.2);padding:6px;border-radius:16px;}
-.tab-btn{min-height:38px; font-size:.7rem;font-weight:700;text-transform:uppercase;border-radius:12px;transition:all .2s; color: var(--m2); background: transparent; border: none;}
-.tab-btn.active{color:#fff;background:var(--glass-bg);box-shadow:0 4px 12px rgba(0,0,0,0.2); border: 1px solid var(--glass-border);}
-.tab-panel{display:none; animation: fadeIn 0.3s ease;}.tab-panel.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.field{margin-top:14px}
-.field-label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;color:var(--m2);margin-bottom:6px; margin-left: 4px;}
-.field input,.field select{
-width:100%; padding:14px 16px;border-radius:14px;font-size:1rem;font-weight:500;
-background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); color: var(--t);
-transition: all 0.2s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-}
-.field input:focus,.field select:focus{outline:none;border-color:var(--accent); background: rgba(0,0,0,0.3); box-shadow: 0 0 0 3px rgba(10,132,255,0.2);}
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--glass-border)}
-.setting-row:last-child{border-bottom:none}
-.setting-row label{font-size:.85rem;font-weight:600;color:var(--t)}
-.setting-row .hint{font-size:.7rem;color:var(--m);margin-top:2px}
-.switch{position:relative;width:50px;height:30px;flex-shrink:0}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;border-radius:30px;background:rgba(120,120,128,0.32);transition:background .3s var(--ease);cursor:pointer}
-.slider::before{content:"";position:absolute;height:26px;width:26px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);transition:transform .3s var(--ease)}
-.switch input:checked + .slider{background:var(--ok)}
-.switch input:checked + .slider::before{transform:translateX(20px)}
-.range-input{width:120px;accent-color:var(--accent)}
-.mini-select{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);color:var(--t);font-size:.8rem;font-weight:600}
-/* AI Chat */
-.ai-toggle-btn {position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 64px; height: 64px; border-radius: 50%; padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;}
-.ai-toggle-btn svg { color: var(--accent); transition: transform 0.3s ease; }
-.ai-toggle-btn:hover svg { transform: rotate(15deg) scale(1.1); }
-.ai-chat-window {position: fixed; bottom: 95px; left: 20px; width: min(350px, calc(100vw - 40px)); height: 480px; z-index: 60; border-radius: 24px; display: none; flex-direction: column; padding: 20px; transform-origin: bottom left;}
-.ai-chat-window.open { display: flex; animation: popUpLeft 0.3s cubic-bezier(0.2,0.8,0.2,1); }
-@keyframes popUpLeft { from{opacity:0; transform:scale(0.9) translateY(20px)} to{opacity:1; transform:scale(1) translateY(0)} }
-.chat-container {display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding: 10px 5px; margin-bottom: 12px;}
-.chat-container::-webkit-scrollbar { width: 6px; }
-.chat-container::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
-.chat-bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; animation: slideIn 0.3s cubic-bezier(0.2,0.8,0.2,1); white-space: pre-wrap; }
-@keyframes slideIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
-.chat-user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; box-shadow: 0 4px 12px rgba(10,132,255,0.3); }
-.chat-ai { align-self: flex-start; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; }
-.typing-dots { display: none; align-self: flex-start; padding: 12px 16px; background: rgba(255,255,255,0.05); border-radius: 18px; border: 1px solid var(--glass-border);}
-.dot { display: inline-block; width: 6px; height: 6px; background: var(--m2); border-radius: 50%; margin: 0 2px; animation: bounce 1.4s infinite ease-in-out both; }
-.dot:nth-child(1) { animation-delay: -0.32s; }
-.dot:nth-child(2) { animation-delay: -0.16s; }
-@keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
-/* Float menu */
-.float-menu{position:fixed;right:20px;bottom:20px;z-index:50}
-.menu-drop{position:absolute;right:0;bottom:70px;width:320px; max-height:70vh; overflow-y:auto; padding:24px; border-radius:24px; display:none; transform-origin: bottom right;}
-.menu-drop.open{display:block; animation: popUpRight 0.3s cubic-bezier(0.2,0.8,0.2,1);}
-.menu-drop::-webkit-scrollbar{width:6px}
-.menu-drop::-webkit-scrollbar-thumb{background:var(--glass-border);border-radius:10px}
-@keyframes popUpRight { from{opacity:0; transform:scale(0.9) translateY(20px)} to{opacity:1; transform:scale(1) translateY(0)} }
-.menu-drop-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.sec-label{font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--m);margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--glass-border)}
-/* Overlays */
-.overlay{
-position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
-display:none;align-items:center;justify-content:center;padding:20px; animation: fadeInOverlay 0.4s ease;
-}
-@keyframes fadeInOverlay { from{opacity:0} to{opacity:1} }
-.overlay.show{display:flex}
-.modal{width:min(480px,100%); padding:30px;border-radius:24px}
-.modal h2{font-size:1.3rem;font-weight:800;margin-bottom:16px}
-.auth-page {
-width: min(900px, 100%); min-height: 550px; border-radius: 28px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
-animation: authPop 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative;
-}
-@keyframes authPop { from{opacity:0; transform:scale(0.95) translateY(30px)} to{opacity:1; transform:scale(1) translateY(0)} }
-@media (max-width: 768px) { .auth-page { grid-template-columns: 1fr; } .auth-left-info { display: none !important; } }
-.auth-left-info { background: linear-gradient(145deg, rgba(10,132,255,0.1), rgba(94,92,230,0.05)); padding: 40px; border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; justify-content: center; }
-.auth-right-form { padding: 40px; display: flex; flex-direction: column; justify-content: center; position: relative; background: rgba(0,0,0,0.2); }
-.auth-features { display: flex; flex-direction: column; gap: 24px; margin-top: 30px; }
-.feature-item { display: flex; gap: 16px; align-items: center; }
-.feature-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(10,132,255,0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
-.auth-title-large { font-size: 2rem; font-weight: 800; background: linear-gradient(90deg, #fff, var(--m2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.auth-close-trigger { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; padding:0; }
-.auth-toggle-link { color: var(--accent); font-weight: 700; text-decoration: none; cursor: pointer; }
-.auth-toggle-link:hover { text-decoration: underline; }
-/* FIX: Toast notification */
-.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);z-index:200;padding:12px 24px;border-radius:16px;font-weight:700;font-size:.9rem;transition:transform .4s cubic-bezier(0.2,0.8,0.2,1);pointer-events:none;white-space:nowrap;}
-.toast.show{transform:translateX(-50%) translateY(0)}
-.toast-ok{background:var(--ok);color:#fff;}
-.toast-err{background:var(--err);color:#fff;}
-/* FIX: Leaderboard rows */
-.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;margin-bottom:6px;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);transition:background .2s}
-.lb-row:hover{background:rgba(255,255,255,0.08)}
-.lb-rank{font-size:.75rem;font-weight:800;width:24px;text-align:center;color:var(--m)}
-.lb-rank.gold{color:#FFD60A}
-.lb-rank.silver{color:#B0B8C8}
-.lb-rank.bronze{color:#CD7F32}
-.lb-name{flex:1;font-weight:700;font-size:.9rem}
-.lb-score{font-variant-numeric:tabular-nums;font-weight:800;color:var(--accent);font-size:.9rem}
-/* FIX: Quest items */
-.quest-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin-bottom:8px;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border)}
-.quest-icon{font-size:1.3rem;width:32px;text-align:center}
-.quest-info{flex:1}
-.quest-title{font-weight:700;font-size:.85rem}
-.quest-desc{font-size:.75rem;color:var(--m2);margin-top:2px}
-.quest-reward{font-weight:800;font-size:.85rem;color:var(--ok)}
-/* FIX: game not loading fallback */
-.game-fallback{display:none;width:100%;height:60vh;min-height:460px;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:#111;border-radius:var(--r) var(--r) 0 0;}
-.game-fallback.show{display:flex}
-</style>
-</head>
-<body>
-
-<!-- FIX: Toast element -->
-<div class="toast glass" id="toast"></div>
-
-<div class="overlay show" id="loadingOverlay">
-<div class="modal glass hover-lupe" style="text-align:center">
-<h2 style="margin:0">Lade Premium UI...</h2>
-</div>
-</div>
-
-<div class="overlay" id="introModal" aria-modal="true" role="dialog">
-<div class="modal glass hover-lupe">
-<h2>🏆 Leaderboard-Regeln</h2>
-<ol style="padding-left:20px;color:var(--m2);font-size:.95rem;display:grid;gap:10px;line-height:1.5">
-<li>Screenshot machen bei jedem Rekord.</li>
-<li>Screenshot via WhatsApp/Webex senden.</li>
-<li>Unrealistische Scores werden gebannt.</li>
-</ol>
-<div style="display:flex;align-items:center;justify-content:space-between;margin-top:24px">
-<!-- FIX: countdown end date is now set in JS and shown here -->
-<span style="color:var(--m2);font-size:0.8rem" id="introEndDate">Endet bald</span>
-<button class="btn btn-w hover-lupe" id="acceptRulesButton">Verstanden</button>
-</div>
-</div>
-</div>
-
-<div class="overlay" id="authOverlay">
-<div class="glass auth-page">
-<div class="auth-left-info">
-<h2 class="auth-title-large">Tritt der Liga bei.</h2>
-<p style="color:var(--m2); margin-top:10px; font-size:1rem; line-height:1.6;">Erstelle ein kostenloses Konto, um deine Rekorde zu speichern und exklusive Features freizuschalten.</p>
-<div class="auth-features">
-<div class="feature-item hover-lupe">
-<div class="feature-icon">🏆</div>
-<div>
-<h4 style="font-weight:700; font-size:1rem; color:var(--t);">Globale Highscores</h4>
-<p style="color:var(--m); font-size:0.85rem;">Sichere dir deinen Platz auf dem offiziellen Leaderboard.</p>
-</div>
-</div>
-<div class="feature-item hover-lupe">
-<div class="feature-icon">💎</div>
-<div>
-<h4 style="font-weight:700; font-size:1rem; color:var(--t);">Wallet & Quests</h4>
-<p style="color:var(--m); font-size:0.85rem;">Verdiene Guthaben durch tägliche Quests.</p>
-</div>
-</div>
-<div class="feature-item hover-lupe">
-<div class="feature-icon">🤖</div>
-<div>
-<h4 style="font-weight:700; font-size:1rem; color:var(--t);">KI-Spielhilfe</h4>
-<p style="color:var(--m); font-size:0.85rem;">Zugriff auf die Quick-KI direkt im Spiel.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="auth-right-form">
-<button class="btn glass hover-lupe auth-close-trigger" id="closeAuthPage">✕</button>
-<div id="loginFormSub">
-<h3 style="font-size:1.6rem; font-weight:800; margin-bottom:8px;">Willkommen zurück</h3>
-<p style="color:var(--m2); font-size:0.9rem; margin-bottom:24px;">Melde dich mit deinen Accountdaten an.</p>
-<div class="field">
-<label class="field-label">Benutzername</label>
-<input type="text" id="loginUser" placeholder="dein_name" autocomplete="username">
-</div>
-<div class="field">
-<label class="field-label">Passwort</label>
-<input type="password" id="loginPass" placeholder="••••••••••••" autocomplete="current-password">
-</div>
-<!-- FIX: login button now has id and handler -->
-<button class="btn btn-w btn-full hover-lupe" id="loginSubmit" style="margin-top:28px; padding:16px; font-size:1rem;">Anmelden</button>
-<p style="color:var(--m2); font-size:0.9rem; text-align:center; margin-top:20px;">
-Noch kein Konto? <a class="auth-toggle-link" id="switchToSignUp">Jetzt Registrieren</a>
-</p>
-</div>
-<div id="signUpFormSub" style="display:none;">
-<h3 style="font-size:1.6rem; font-weight:800; margin-bottom:8px;">Konto erstellen</h3>
-<p style="color:var(--m2); font-size:0.9rem; margin-bottom:24px;">Starte deine Karriere in der Liga.</p>
-<div class="field">
-<label class="field-label">Benutzername wählen</label>
-<input type="text" id="signupUser" placeholder="Gamer Tag" autocomplete="username">
-</div>
-<div class="field">
-<label class="field-label">Sicheres Passwort</label>
-<input type="password" id="signupPass" placeholder="Mind. 8 Zeichen" autocomplete="new-password">
-</div>
-<!-- FIX: signup button now has id and handler -->
-<button class="btn btn-w btn-full hover-lupe" id="signupSubmit" style="margin-top:28px; padding:16px; font-size:1rem;">Konto registrieren</button>
-<p style="color:var(--m2); font-size:0.9rem; text-align:center; margin-top:20px;">
-Bereits registriert? <a class="auth-toggle-link" id="switchToLogin">Einloggen</a>
-</p>
-</div>
-</div>
-</div>
-</div>
-
-<div class="wrap">
-<header class="topbar">
-<h1>Two Ball 3D</h1>
-<div style="display:flex;gap:10px;align-items:center;">
-<span class="countdown" id="countdown"></span>
-<button class="btn glass btn-icon hover-lupe" id="themeToggleBtn" title="Design wechseln"></button>
-<button class="btn glass hover-lupe" id="focusGameButton">Fokus</button>
-<button class="btn glass hover-lupe" id="fullscreenButton">Vollbild</button>
-</div>
-</header>
-
-<section class="game-section hover-lupe">
-<div class="game-frame-wrap" id="gameFrameWrap">
-<!-- FIX: fallback shown if iframe blocked -->
-<div class="game-fallback" id="gameFallback">
-<div style="font-size:2.5rem">🎮</div>
-<div style="font-weight:700;font-size:1.1rem">Spiel wird geladen…</div>
-<p style="color:var(--m2);font-size:.85rem;text-align:center;max-width:280px">Falls das Spiel nicht erscheint, könnte es vom Browser blockiert werden. Versuche es direkt unter <a href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" target="_blank" style="color:var(--accent)">twoplayergames.org</a> zu öffnen.</p>
-</div>
-<iframe id="gameFrame" title="Two Ball 3D"
-  src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
-  allow="fullscreen"
-  sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"
-  tabindex="0"
-  onload="document.getElementById('gameFallback').classList.remove('show')"
-  onerror="document.getElementById('gameFallback').classList.add('show')"></iframe>
-</div>
-<div class="game-bar glass">
-<div style="display:flex;align-items:center;gap:8px">
-<span id="engineStatus" style="display:inline-block;width:10px;height:10px;background:var(--ok);border-radius:50%;box-shadow:0 0 10px var(--ok);"></span>
-<span style="font-weight:700;font-size:0.85rem" id="engineLabel">Game Engine Ready</span>
-</div>
-<button class="btn glass hover-lupe" id="refreshGameButton" style="padding:8px 14px;font-size:0.8rem; gap:6px;">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-Neu laden
-</button>
-</div>
-</section>
-
-<div class="main-grid">
-<section class="panel glass hover-lupe">
-<div class="panel-hdr">
-<h2>Leaderboard</h2>
-<!-- FIX: refresh button now has real handler -->
-<button class="btn glass hover-lupe" id="refreshLeaderboardButton" style="padding:6px 12px;font-size:0.75rem">↻ Aktualisieren</button>
-</div>
-<div style="color:var(--ok);font-size:.85rem;font-weight:700;margin-bottom:10px">Mehr Teilnehmer = Mehr Preisgeld</div>
-<div id="leaderboardState" style="color:var(--m);font-size:.9rem"></div>
-<div id="leaderboardList"></div>
-</section>
-
-<aside class="panel glass hover-lupe" style="display:flex;flex-direction:column">
-<div class="tab-row" role="tablist">
-<button class="tab-btn active" data-tab="score">Score</button>
-<button class="tab-btn" data-tab="quests">Quests</button>
-<button class="tab-btn" data-tab="balance">Wallet</button>
-</div>
-
-<div class="tab-panel active" id="tab-score">
-<!-- FIX: shows logged in user or prompt to login -->
-<div id="scoreUserStatus" style="color:var(--m2);font-size:0.85rem;margin-bottom:8px">Nicht eingeloggt. <a class="auth-toggle-link" id="scoreLoginLink">Anmelden →</a></div>
-<div class="field">
-<label class="field-label">Neuer Rekord</label>
-<input type="number" id="newScoreInput" placeholder="z.B. 420" min="0" max="999999"/>
-</div>
-<!-- FIX: score submit now has id and handler -->
-<button class="btn btn-w btn-full hover-lupe" id="scoreSubmitBtn" style="margin-top:16px">Score eintragen</button>
-</div>
-
-<div class="tab-panel" id="tab-quests">
-<!-- FIX: quests tab now has real content -->
-<p style="color:var(--m2);font-size:0.85rem;margin-bottom:12px">Täglich neue Quests — verdiene Guthaben.</p>
-<div id="questList"></div>
-</div>
-
-<div class="tab-panel" id="tab-balance">
-<div class="glass hover-lupe" style="padding:16px;border-radius:16px;text-align:center">
-<div style="color:var(--m2);font-size:0.8rem;text-transform:uppercase;font-weight:700">Verfügbar</div>
-<div style="font-size:1.8rem;font-weight:800;color:var(--ok);margin-top:5px" id="balanceDisplay">0,00 €</div>
-</div>
-<div class="field">
-<label class="field-label">Auszahlungsmethode</label>
-<select id="redeemMethod"><option>Google Play</option><option>Apple Card</option><option>PayPal</option></select>
-</div>
-<!-- FIX: redeem button has id and handler -->
-<button class="btn btn-w btn-full hover-lupe" id="redeemBtn" style="margin-top:16px">Auszahlen</button>
-</div>
-</aside>
-</div>
-</div>
-
-<button class="btn glass hover-lupe ai-toggle-btn" id="aiChatToggle">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-</button>
-
-<div class="glass ai-chat-window" id="aiChatWindow">
-<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:12px; margin-bottom:12px;">
-<h3 style="margin:0; font-size:1.1rem; display:flex; align-items:center; gap:8px;">✨ Quick AI</h3>
-<button class="btn glass hover-lupe" id="aiChatClose" style="padding:4px 10px; border-radius:10px; min-width:auto; min-height:auto;">✕</button>
-</div>
-<div class="chat-container" id="chatContainer">
-<div class="chat-bubble chat-ai">Hey! Ich bin deine KI für Two Ball 3D. Stell mir Fragen zum Spiel!</div>
-</div>
-<div class="typing-dots" id="aiTyping"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-<div style="display:flex;gap:8px;margin-top:auto">
-<input type="text" id="aiInput" class="glass" placeholder="Nachricht…" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--glass-border);color:var(--t);outline:none;">
-<button id="aiSend" class="btn btn-w hover-lupe" style="border-radius:12px;padding:0 16px">➤</button>
-</div>
-</div>
-
-<div class="float-menu">
-<button class="btn glass hover-lupe" id="menuToggle" style="padding:14px 24px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,0.5)">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-Account
-</button>
-<div class="menu-drop glass" id="menuPanel">
-<div class="menu-drop-hdr">
-<h3>System-Menü</h3>
-<button class="btn glass hover-lupe" id="menuClose" style="padding:6px 12px;border-radius:10px">✕</button>
-</div>
-<div class="sec-label" style="padding-top:0;border-top:none;margin-top:0">Accountverwaltung</div>
-<div id="menuAccountInfo" style="margin-bottom:12px;font-size:.85rem;color:var(--m2)">Nicht eingeloggt</div>
-<button class="btn btn-w btn-full hover-lupe" id="openAuthPageBtn">Anmelden / Registrieren</button>
-<button class="btn glass btn-full hover-lupe" id="logoutBtn" style="margin-top:8px;display:none">Abmelden</button>
-<div class="sec-label">Einstellungen</div>
-<div class="setting-row">
-<div>
-<label for="setModel">KI-Modell</label>
-<div class="hint">Groq Modell wählen</div>
-</div>
-<!-- FIX: removed invalid 'openai/gpt-oss-20b' model, only valid Groq models -->
-<select id="setModel" class="mini-select">
-<option value="llama-3.1-8b-instant">Llama 3.1 8B (schnell)</option>
-<option value="llama-3.3-70b-versatile">Llama 3.3 70B (smart)</option>
-<option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
-</select>
-</div>
-<div class="setting-row">
-<div>
-<label for="setTemp">Kreativität</label>
-<div class="hint">Temperatur <span id="tempVal">0.7</span></div>
-</div>
-<input type="range" id="setTemp" class="range-input" min="0" max="1.5" step="0.1" value="0.7">
-</div>
-<div class="setting-row">
-<div>
-<label for="setBlur">Glas-Intensität</label>
-<div class="hint">Blur <span id="blurVal">25</span>px</div>
-</div>
-<input type="range" id="setBlur" class="range-input" min="5" max="45" step="1" value="25">
-</div>
-<div class="setting-row">
-<div>
-<label for="setMotion">Bewegung reduzieren</label>
-<div class="hint">Animationen aus</div>
-</div>
-<div class="switch"><input type="checkbox" id="setMotion"><span class="slider"></span></div>
-</div>
-<div class="setting-row">
-<div>
-<label for="setSound">Soundeffekte</label>
-<div class="hint">UI-Klicks</div>
-</div>
-<div class="switch"><input type="checkbox" id="setSound" checked><span class="slider"></span></div>
-</div>
-<div class="setting-row">
-<div>
-<label for="setRules">Regeln beim Start</label>
-<div class="hint">Intro-Popup zeigen</div>
-</div>
-<div class="switch"><input type="checkbox" id="setRules" checked><span class="slider"></span></div>
-</div>
-</div>
-</div>
-
 <script>
 /* ============================================
   HELPERS
@@ -479,7 +5,7 @@ Account
 const el = id => document.getElementById(id);
 
 /* ============================================
-  TOAST NOTIFICATION (FIX: added utility)
+  TOAST NOTIFICATION
 ============================================ */
 let toastTimer;
 function showToast(msg, type = "ok") {
@@ -523,6 +49,7 @@ function blip() {
   } catch(e) {}
 }
 
+// Settings Listeners
 el("setModel").addEventListener("change", e => { settings.model = e.target.value; saveSettings(); });
 el("setTemp").addEventListener("input", e => { settings.temp = parseFloat(e.target.value); el("tempVal").textContent = settings.temp.toFixed(1); saveSettings(); });
 el("setBlur").addEventListener("input", e => { settings.blur = parseInt(e.target.value); el("blurVal").textContent = settings.blur; document.documentElement.style.setProperty("--glass-blur", settings.blur + "px"); saveSettings(); });
@@ -530,367 +57,159 @@ el("setMotion").addEventListener("change", e => { settings.reduceMotion = e.targ
 el("setSound").addEventListener("change", e => { settings.sound = e.target.checked; saveSettings(); if(e.target.checked) blip(); });
 el("setRules").addEventListener("change", e => { settings.showRules = e.target.checked; saveSettings(); });
 
+// Initialize settings on load
 applySettings();
 
 /* ============================================
-  THEME TOGGLE
+  UI INTERACTIVITY
 ============================================ */
-const themeBtn = el("themeToggleBtn");
-const updateThemeIcon = (theme) => {
-  themeBtn.innerHTML = theme === "dark"
-    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
-    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-};
-let currentTheme = localStorage.getItem("twoball-theme") || "dark";
-document.documentElement.setAttribute("data-theme", currentTheme);
-updateThemeIcon(currentTheme);
-themeBtn.addEventListener("click", () => {
-  currentTheme = currentTheme === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", currentTheme);
-  localStorage.setItem("twoball-theme", currentTheme);
-  updateThemeIcon(currentTheme); blip();
-});
 
-/* ============================================
-  FIX: COUNTDOWN — end date properly defined
-============================================ */
-const CONTEST_END = new Date("2025-07-20T23:59:59");
-function updateCountdown() {
-  const now = new Date();
-  const diff = CONTEST_END - now;
-  const cdEl = el("countdown");
-  const introEnd = el("introEndDate");
-  const endStr = CONTEST_END.toLocaleDateString("de-DE", { day:"numeric", month:"long" });
-  if (introEnd) introEnd.textContent = `Endet am ${endStr}`;
-  if (diff <= 0) {
-    if (cdEl) cdEl.textContent = "Wettbewerb beendet";
-    return;
-  }
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  const s = Math.floor((diff % 60000) / 1000);
-  if (cdEl) cdEl.textContent = `${d}T ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-}
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-/* ============================================
-  MENU TOGGLE
-============================================ */
-const toggleMenu = (force) => {
-  const isOpen = force !== undefined ? force : !el("menuPanel").classList.contains("open");
-  el("menuPanel").classList.toggle("open", isOpen);
-};
-el("menuToggle").addEventListener("click", () => { toggleMenu(); blip(); });
-el("menuClose").addEventListener("click", () => toggleMenu(false));
-
-/* ============================================
-  TABS
-============================================ */
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active"); el("tab-" + btn.dataset.tab).classList.add("active"); blip();
-  });
-});
-
-/* ============================================
-  INIT LOADING + INTRO MODAL
-============================================ */
+// Initial Loading & Modals
 setTimeout(() => {
-  el("loadingOverlay").classList.remove("show");
-  if (settings.showRules) el("introModal").classList.add("show");
-}, 600);
-el("acceptRulesButton").addEventListener("click", () => { el("introModal").classList.remove("show"); blip(); });
-el("fullscreenButton").addEventListener("click", () => {
-  if (!document.fullscreenElement) el("gameFrame").requestFullscreen?.().catch(()=>{});
-  else document.exitFullscreen?.();
-});
-el("focusGameButton").addEventListener("click", () => {
-  el("gameFrame").scrollIntoView({ behavior: settings.reduceMotion ? "auto" : "smooth", block:"center" });
-  el("gameFrame").focus();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    el("authOverlay").classList.remove("show");
+    el("loadingOverlay").classList.remove("show");
+    if (settings.showRules) el("introModal").classList.add("show");
+}, 800);
+
+el("acceptRulesButton").addEventListener("click", () => {
     el("introModal").classList.remove("show");
-    toggleMenu(false);
-    el("aiChatWindow").classList.remove("open");
-  }
+    blip();
 });
 
-/* ============================================
-  FIX: GAME REFRESH — properly reloads iframe
-============================================ */
-el("refreshGameButton").addEventListener("click", () => {
-  const iframe = el("gameFrame");
-  el("gameFallback").classList.remove("show");
-  el("engineLabel").textContent = "Wird geladen…";
-  el("engineStatus").style.background = "var(--m2)";
-  el("engineStatus").style.boxShadow = "none";
-  iframe.src = "about:blank";
-  setTimeout(() => {
-    iframe.src = "https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html";
-    iframe.onload = () => {
-      el("engineLabel").textContent = "Game Engine Ready";
-      el("engineStatus").style.background = "var(--ok)";
-      el("engineStatus").style.boxShadow = "0 0 10px var(--ok)";
-    };
-  }, 100);
-  blip();
-});
-
-/* ============================================
-  AUTH STATE (localStorage-based mock)
-============================================ */
-let currentUser = null;
-try { currentUser = JSON.parse(localStorage.getItem("twoball-user") || "null"); } catch(e) {}
-
-function updateAuthUI() {
-  const loggedIn = !!currentUser;
-  el("logoutBtn").style.display = loggedIn ? "inline-flex" : "none";
-  el("openAuthPageBtn").style.display = loggedIn ? "none" : "inline-flex";
-  el("menuAccountInfo").textContent = loggedIn ? `👤 ${currentUser.username}` : "Nicht eingeloggt";
-  el("scoreUserStatus").innerHTML = loggedIn
-    ? `<span style="color:var(--ok)">✓ Eingeloggt als <strong>${currentUser.username}</strong></span>`
-    : `Nicht eingeloggt. <a class="auth-toggle-link" id="scoreLoginLink">Anmelden →</a>`;
-  // re-bind link if not logged in
-  const scoreLink = el("scoreLoginLink");
-  if (scoreLink) scoreLink.addEventListener("click", () => { el("authOverlay").classList.add("show"); });
-}
-
-updateAuthUI();
-
-/* ============================================
-  FIX: AUTH FORMS — login & signup now work
-============================================ */
-const authOverlay = el("authOverlay");
-el("openAuthPageBtn").addEventListener("click", () => { toggleMenu(false); authOverlay.classList.add("show"); blip(); });
-el("closeAuthPage").addEventListener("click", () => authOverlay.classList.remove("show"));
-authOverlay.addEventListener("click", (e) => { if (e.target === authOverlay) authOverlay.classList.remove("show"); });
-el("switchToSignUp").addEventListener("click", (e) => { e.preventDefault(); el("loginFormSub").style.display="none"; el("signUpFormSub").style.display="block"; });
-el("switchToLogin").addEventListener("click", (e) => { e.preventDefault(); el("signUpFormSub").style.display="none"; el("loginFormSub").style.display="block"; });
-
-// FIX: Login handler — validates fields, stores user in localStorage
-el("loginSubmit").addEventListener("click", () => {
-  const user = el("loginUser").value.trim();
-  const pass = el("loginPass").value;
-  if (!user || !pass) { showToast("Bitte alle Felder ausfüllen.", "err"); return; }
-  const stored = JSON.parse(localStorage.getItem("twoball-accounts") || "{}");
-  if (!stored[user]) { showToast("Kein Konto gefunden.", "err"); return; }
-  if (stored[user] !== btoa(pass)) { showToast("Falsches Passwort.", "err"); return; }
-  currentUser = { username: user };
-  localStorage.setItem("twoball-user", JSON.stringify(currentUser));
-  authOverlay.classList.remove("show");
-  updateAuthUI();
-  renderLeaderboard();
-  showToast(`Willkommen zurück, ${user}! 👋`, "ok");
-  blip();
-});
-
-// FIX: Signup handler — validates & stores new account
-el("signupSubmit").addEventListener("click", () => {
-  const user = el("signupUser").value.trim();
-  const pass = el("signupPass").value;
-  if (!user || !pass) { showToast("Bitte alle Felder ausfüllen.", "err"); return; }
-  if (pass.length < 8) { showToast("Passwort muss mind. 8 Zeichen lang sein.", "err"); return; }
-  if (!/^[a-zA-Z0-9_]{3,20}$/.test(user)) { showToast("Benutzername: 3–20 Zeichen, nur Buchstaben/Zahlen/_", "err"); return; }
-  const stored = JSON.parse(localStorage.getItem("twoball-accounts") || "{}");
-  if (stored[user]) { showToast("Benutzername bereits vergeben.", "err"); return; }
-  stored[user] = btoa(pass);
-  localStorage.setItem("twoball-accounts", JSON.stringify(stored));
-  currentUser = { username: user };
-  localStorage.setItem("twoball-user", JSON.stringify(currentUser));
-  authOverlay.classList.remove("show");
-  updateAuthUI();
-  renderLeaderboard();
-  showToast(`Konto erstellt! Willkommen, ${user}! 🎮`, "ok");
-  blip();
-});
-
-// FIX: Logout
-el("logoutBtn").addEventListener("click", () => {
-  currentUser = null;
-  localStorage.removeItem("twoball-user");
-  toggleMenu(false);
-  updateAuthUI();
-  showToast("Abgemeldet.", "ok");
-});
-
-/* ============================================
-  FIX: LEADERBOARD — localStorage-based, real data
-============================================ */
-function getScores() {
-  try { return JSON.parse(localStorage.getItem("twoball-scores") || "[]"); } catch(e) { return []; }
-}
-function saveScore(username, score) {
-  const scores = getScores();
-  const idx = scores.findIndex(s => s.name === username);
-  if (idx >= 0) { if (score > scores[idx].score) scores[idx].score = score; }
-  else { scores.push({ name: username, score }); }
-  scores.sort((a, b) => b.score - a.score);
-  localStorage.setItem("twoball-scores", JSON.stringify(scores.slice(0, 50)));
-}
-
-function renderLeaderboard() {
-  const scores = getScores();
-  const state = el("leaderboardState");
-  const list = el("leaderboardList");
-  if (scores.length === 0) {
-    state.textContent = "Noch keine Einträge. Sei der Erste!";
-    list.innerHTML = "";
-    return;
-  }
-  state.textContent = `${scores.length} Spieler in der Wertung`;
-  const medals = ["gold","silver","bronze"];
-  list.innerHTML = scores.slice(0, 20).map((s, i) => `
-    <div class="lb-row">
-      <span class="lb-rank ${medals[i] || ''}">${i < 3 ? ["🥇","🥈","🥉"][i] : "#" + (i + 1)}</span>
-      <span class="lb-name">${s.name.replace(/</g,"&lt;")}</span>
-      <span class="lb-score">${s.score.toLocaleString("de-DE")}</span>
-      ${currentUser && s.name === currentUser.username ? '<span style="font-size:.7rem;color:var(--accent);font-weight:700">Du</span>' : ''}
-    </div>`).join("");
-}
-renderLeaderboard();
-
-// FIX: refresh leaderboard button now works
-el("refreshLeaderboardButton").addEventListener("click", () => {
-  renderLeaderboard();
-  showToast("Leaderboard aktualisiert.", "ok");
-  blip();
-});
-
-/* ============================================
-  FIX: SCORE SUBMIT — fully functional
-============================================ */
-el("scoreSubmitBtn").addEventListener("click", () => {
-  if (!currentUser) {
-    showToast("Bitte erst einloggen.", "err");
+// Authentication Modal
+el("openAuthPageBtn").addEventListener("click", () => {
     el("authOverlay").classList.add("show");
-    return;
-  }
-  const val = parseInt(el("newScoreInput").value);
-  if (!val || val <= 0 || val > 999999) { showToast("Bitte einen gültigen Score eingeben.", "err"); return; }
-  const prev = getScores().find(s => s.name === currentUser.username);
-  if (prev && val <= prev.score) {
-    showToast(`Dein Rekord ist ${prev.score.toLocaleString("de-DE")} — kein neuer Rekord.`, "err");
-    return;
-  }
-  saveScore(currentUser.username, val);
-  el("newScoreInput").value = "";
-  renderLeaderboard();
-  showToast(`Neuer Rekord: ${val.toLocaleString("de-DE")} 🎉`, "ok");
-  blip();
+    el("menuPanel").classList.remove("open");
+    blip();
+});
+el("closeAuthPage").addEventListener("click", () => {
+    el("authOverlay").classList.remove("show");
+    blip();
+});
+el("switchToSignUp").addEventListener("click", () => {
+    el("loginFormSub").style.display = "none";
+    el("signUpFormSub").style.display = "block";
+});
+el("switchToLogin").addEventListener("click", () => {
+    el("signUpFormSub").style.display = "none";
+    el("loginFormSub").style.display = "block";
 });
 
-/* ============================================
-  FIX: QUESTS — populated with real content
-============================================ */
-const QUESTS = [
-  { icon:"🎯", title:"Erstes Spiel", desc:"Spiel einmal Two Ball 3D", reward:"0,10 €", done: true },
-  { icon:"🔥", title:"Score 100+", desc:"Erreiche einen Score von mindestens 100", reward:"0,25 €", done: false },
-  { icon:"⚡", title:"3 Tage in Folge", desc:"Melde dich 3 Tage hintereinander an", reward:"0,50 €", done: false },
-  { icon:"🏆", title:"Top 10", desc:"Erreiche Platz 1–10 im Leaderboard", reward:"1,00 €", done: false },
-  { icon:"👥", title:"Freund einladen", desc:"Teile deinen Einladungslink", reward:"0,30 €", done: false },
-];
-function renderQuests() {
-  el("questList").innerHTML = QUESTS.map(q => `
-    <div class="quest-item" style="${q.done ? 'opacity:.5' : ''}">
-      <span class="quest-icon">${q.icon}</span>
-      <div class="quest-info">
-        <div class="quest-title">${q.title} ${q.done ? "✓" : ""}</div>
-        <div class="quest-desc">${q.desc}</div>
-      </div>
-      <span class="quest-reward">${q.reward}</span>
-    </div>`).join("");
-}
-renderQuests();
-
-/* ============================================
-  FIX: WALLET REDEEM — handler added
-============================================ */
-el("redeemBtn").addEventListener("click", () => {
-  const method = el("redeemMethod").value;
-  showToast(`Auszahlung via ${method} noch nicht verfügbar.`, "err");
+// Topbar Actions
+el("themeToggleBtn").addEventListener("click", () => {
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", currentTheme === "light" ? "dark" : "light");
+    blip();
+});
+el("refreshGameButton").addEventListener("click", () => {
+    el("gameFrame").src = el("gameFrame").src;
+    blip();
 });
 
-/* ============================================
-  AI CHAT — Groq API (key is client-side, replace with proxy for production)
-============================================ */
-const toggleAiChat = (force) => {
-  const isOpen = force !== undefined ? force : !el("aiChatWindow").classList.contains("open");
-  if(isOpen) { el("aiChatWindow").classList.add("open"); el("aiInput").focus(); }
-  else el("aiChatWindow").classList.remove("open");
-};
-el("aiChatToggle").addEventListener("click", () => { toggleAiChat(); blip(); });
-el("aiChatClose").addEventListener("click", () => toggleAiChat(false));
+// Floating Menu
+el("menuToggle").addEventListener("click", () => {
+    el("menuPanel").classList.toggle("open");
+    blip();
+});
+el("menuClose").addEventListener("click", () => {
+    el("menuPanel").classList.remove("open");
+    blip();
+});
 
-const aiInput = el("aiInput");
-const chatContainer = el("chatContainer");
-const aiTyping = el("aiTyping");
-
-// NOTE: Replace with a Vercel serverless API route /api/chat to keep key secret in production
-const KI_API_KEY = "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";
-const KI_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-
-const chatHistory = [
-  { role:"system", content:"Du bist ein cooler KI-Assistent für das Spiel Two Ball 3D. Antworte in 1-2 kurzen, freundlichen Sätzen auf Deutsch." }
-];
-
-async function typeWriter(element, text, speed = 12) {
-  element.textContent = "";
-  if (settings.reduceMotion) { element.textContent = text; chatContainer.scrollTop = chatContainer.scrollHeight; return; }
-  for (let i = 0; i < text.length; i++) {
-    element.textContent += text.charAt(i);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-    await new Promise(r => setTimeout(r, speed));
-  }
-}
-function addBubble(text, sender) {
-  const div = document.createElement("div");
-  div.className = `chat-bubble chat-${sender}`;
-  if(sender === "user") div.textContent = text;
-  chatContainer.appendChild(div);
-  chatContainer.scrollTop = chatContainer.scrollHeight;
-  return div;
-}
-let aiBusy = false;
-async function handleAIChat() {
-  const text = aiInput.value.trim();
-  if(!text || aiBusy) return;
-  aiBusy = true; el("aiSend").disabled = true;
-  addBubble(text, "user");
-  chatHistory.push({ role:"user", content:text });
-  aiInput.value = "";
-  aiTyping.style.display = "block";
-  chatContainer.scrollTop = chatContainer.scrollHeight;
-  try {
-    const response = await fetch(KI_API_URL, {
-      method:"POST",
-      headers:{ "Content-Type":"application/json", "Authorization":`Bearer ${KI_API_KEY}` },
-      body: JSON.stringify({ model:settings.model, messages:chatHistory.slice(-12), temperature:settings.temp, max_tokens:200 })
+// Tab Switching
+document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        e.target.classList.add("active");
+        el("tab-" + e.target.dataset.tab).classList.add("active");
+        blip();
     });
-    const data = await response.json();
-    aiTyping.style.display = "none";
-    if (!response.ok || data.error) {
-      const msg = (data.error?.message) || ("HTTP " + response.status);
-      await typeWriter(addBubble("","ai"), "Groq Fehler: " + msg);
-      return;
+});
+
+/* ============================================
+  GROQ AI INTEGRATION
+============================================ */
+// Your provided API Key (Keep this secret in production!)
+const GROQ_API_KEY = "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";
+
+el("aiChatToggle").addEventListener("click", () => {
+    el("aiChatWindow").classList.toggle("open");
+    blip();
+});
+el("aiChatClose").addEventListener("click", () => {
+    el("aiChatWindow").classList.remove("open");
+    blip();
+});
+
+async function sendToAI(userText) {
+    const container = el("chatContainer");
+    const typing = el("aiTyping");
+
+    // Add user message to UI
+    const userBubble = document.createElement("div");
+    userBubble.className = "chat-bubble chat-user";
+    userBubble.textContent = userText;
+    container.appendChild(userBubble);
+    
+    // Show typing animation
+    typing.style.display = "block";
+    container.scrollTop = container.scrollHeight;
+
+    try {
+        // Groq API uses OpenAI-compatible endpoints
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${GROQ_API_KEY}`
+            },
+            body: JSON.stringify({
+                model: settings.model || "llama-3.1-8b-instant",
+                messages: [
+                    { role: "system", content: "Du bist eine hilfreiche KI für die Web-App 'Two Ball 3D - Premium Edition'. Antworte kurz, prägnant und auf Deutsch." },
+                    { role: "user", content: userText }
+                ],
+                temperature: settings.temp || 0.7
+            })
+        });
+
+        const data = await response.json();
+        typing.style.display = "none";
+
+        if (data.choices && data.choices.length > 0) {
+            const aiBubble = document.createElement("div");
+            aiBubble.className = "chat-bubble chat-ai";
+            aiBubble.textContent = data.choices[0].message.content;
+            container.appendChild(aiBubble);
+        } else {
+            throw new Error("Leere Antwort erhalten");
+        }
+    } catch (error) {
+        console.error("Groq API Error:", error);
+        typing.style.display = "none";
+        const errBubble = document.createElement("div");
+        errBubble.className = "chat-bubble chat-ai";
+        errBubble.style.color = "var(--err)";
+        errBubble.textContent = "Fehler bei der Verbindung zur KI. Bitte prüfe deinen API Key.";
+        container.appendChild(errBubble);
     }
-    const antwort = data.choices?.[0]?.message?.content || "Keine Antwort erhalten.";
-    chatHistory.push({ role:"assistant", content:antwort });
-    await typeWriter(addBubble("","ai"), antwort);
-  } catch(err) {
-    aiTyping.style.display = "none";
-    await typeWriter(addBubble("","ai"), "Netzwerkfehler. Überprüfe deine Verbindung.");
-  } finally {
-    aiBusy = false; el("aiSend").disabled = false; aiInput.focus();
-  }
+    
+    container.scrollTop = container.scrollHeight;
 }
-el("aiSend").addEventListener("click", handleAIChat);
-aiInput.addEventListener("keypress", (e) => { if(e.key === "Enter") handleAIChat(); });
+
+el("aiSend").addEventListener("click", () => {
+    const input = el("aiInput");
+    const text = input.value.trim();
+    if (text) {
+        input.value = "";
+        sendToAI(text);
+        blip();
+    }
+});
+
+el("aiInput").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") el("aiSend").click();
+});
 </script>
 </body>
 </html>
