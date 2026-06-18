@@ -4,487 +4,327 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-<title>Two Ball 3D — Premium Edition</title>
+<title>Two Ball 3D — Liquid AI Edition</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
 :root {
---bg: #000000;
---bg-gradient: radial-gradient(circle at 15% 50%, rgba(10, 132, 255, 0.15), transparent 45%),
-radial-gradient(circle at 85% 30%, rgba(94, 92, 230, 0.15), transparent 45%);
---glass-bg: rgba(25, 25, 30, 0.45);
---glass-border: rgba(255, 255, 255, 0.12);
---glass-shadow: 0 24px 48px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
---glass-hover-bg: rgba(35, 35, 45, 0.55);
---glass-highlight: rgba(255, 255, 255, 0.18);
---glass-blur: 20px;
---t: #f5f5fa; --m: #8e8ea8; --m2: #a0a0bb;
---ok: #32D74B; --err: #FF453A; --accent: #0A84FF; --accent2: #5E5CE6;
---r: 22px;
+/* Liquid Glass Black (Default) */
+--bg-color: #050505;
+--bg-blob-1: radial-gradient(circle at 10% 20%, rgba(66, 133, 244, 0.25), transparent 40%);
+--bg-blob-2: radial-gradient(circle at 90% 80%, rgba(138, 63, 252, 0.25), transparent 40%);
+--bg-blob-3: radial-gradient(circle at 50% 50%, rgba(217, 101, 112, 0.15), transparent 50%);
+
+--glass-bg: rgba(20, 20, 25, 0.35);
+--glass-border: rgba(255, 255, 255, 0.08);
+--glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+--glass-hover-bg: rgba(30, 30, 40, 0.45);
+--glass-blur: 30px;
+
+--t: #ffffff; 
+--m: #8e8ea8; 
+--m2: #a0a0bb;
+--accent: #4285f4; 
+
+--r: 24px;
 --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
 }
-[data-theme="light"] {
---bg: #f2f2f7;
---bg-gradient: radial-gradient(circle at top right, rgba(0, 122, 255, 0.1), transparent 40%),
-radial-gradient(circle at bottom left, rgba(88, 86, 214, 0.1), transparent 40%);
---glass-bg: rgba(255, 255, 255, 0.65);
---glass-border: rgba(0, 0, 0, 0.05);
---glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
---glass-hover-bg: rgba(255, 255, 255, 0.8);
---glass-highlight: rgba(255, 255, 255, 0.9);
---t: #1c1c1e; --m: #636366; --m2: #48484a;
-}
-html{height:100%}
-body{
-background-color: var(--bg); background-image: var(--bg-gradient); background-attachment: fixed;
-color: var(--t); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Helvetica, sans-serif;
-font-size: 15px; line-height: 1.5; min-height: 100%; -webkit-font-smoothing: antialiased;
--webkit-user-select: none; user-select: none; transition: background-color 0.4s ease, color 0.4s ease;
-}
-h1,h2,h3,p{margin:0}
-button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
 
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px 120px}
+[data-theme="white"] {
+/* Liquid Glass White */
+--bg-color: #f0f0f5;
+--bg-blob-1: radial-gradient(circle at 10% 20%, rgba(66, 133, 244, 0.15), transparent 40%);
+--bg-blob-2: radial-gradient(circle at 90% 80%, rgba(138, 63, 252, 0.15), transparent 40%);
+--bg-blob-3: radial-gradient(circle at 50% 50%, rgba(217, 101, 112, 0.1), transparent 50%);
+
+--glass-bg: rgba(255, 255, 255, 0.45);
+--glass-border: rgba(255, 255, 255, 0.6);
+--glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+--glass-hover-bg: rgba(255, 255, 255, 0.6);
+
+--t: #111111; 
+--m: #666666; 
+--m2: #444444;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body {
+background-color: var(--bg-color);
+background-image: var(--bg-blob-1), var(--bg-blob-2), var(--bg-blob-3);
+background-attachment: fixed;
+color: var(--t);
+font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Helvetica, sans-serif;
+font-size: 15px; line-height: 1.5;
+-webkit-font-smoothing: antialiased;
+-webkit-user-select: none; user-select: none;
+transition: background-color 0.5s var(--ease);
+}
+
+button, input { font: inherit; cursor: pointer; outline: none; border: none; }
+
+/* --- LIQUID GLASS BASE --- */
 .glass {
-position: relative;
 background: var(--glass-bg);
-backdrop-filter: blur(var(--glass-blur)) saturate(180%) brightness(1.05);
--webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%) brightness(1.05);
+backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
 border: 1px solid var(--glass-border);
 box-shadow: var(--glass-shadow);
-transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.glass::after{
-content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 0 0 0.5px rgba(255,255,255,0.06);
+border-radius: var(--r);
+transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
 }
 
-/* FIX: Performance-optimierter Hover-Effekt ohne Echtzeit-Filter- recalculation */
-.hover-lupe { transition: transform 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-.hover-lupe:hover {
-transform: translateY(-2px); 
-background: var(--glass-hover-bg);
-box-shadow: 0 28px 56px rgba(0, 0, 0, 0.45);
-z-index: 5;
+/* FIX: Safe hover without expensive blur recalculation */
+.hover-fx { transition: transform 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
+.hover-fx:hover { transform: translateY(-2px); background: var(--glass-hover-bg); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.hover-fx:active { transform: translateY(0); }
+
+/* --- LAYOUT: SPLIT SCREEN --- */
+.app-wrap { display: flex; flex-direction: column; height: 100vh; max-width: 1400px; margin: 0 auto; padding: 16px; gap: 16px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; flex-shrink: 0; }
+.topbar h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+
+.main-content { display: flex; flex: 1; gap: 16px; overflow: hidden; position: relative; }
+
+/* Game Area */
+.game-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; transition: flex 0.5s var(--ease), max-width 0.5s var(--ease); border-radius: var(--r); }
+iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; }
+
+.game-controls { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 0 0 var(--r) var(--r); border-top: none; }
+
+/* AI Side Panel */
+.ai-panel { 
+width: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column;
+transition: width 0.5s var(--ease), opacity 0.4s var(--ease), transform 0.5s var(--ease);
+transform: translateX(20px); border-radius: var(--r);
 }
-.hover-lupe:active{ transform: translateY(0); }
-
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0; border-bottom: 1px solid var(--glass-border); margin-bottom: 20px;}
-.topbar h1{
-font-size:clamp(1.2rem,3.5vw,1.8rem);font-weight:800;letter-spacing:-.03em;
-background:linear-gradient(135deg,var(--accent),var(--accent2));
--webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
+.main-content.chat-open .ai-panel { width: 380px; opacity: 1; transform: translateX(0); }
+@media (max-width: 900px) {
+  .main-content.chat-open .ai-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; z-index: 10; transform: translateX(0); }
 }
-.countdown{font-size:.85rem;color:var(--m2);font-variant-numeric:tabular-nums;font-weight:600;}
-.btn{
-display:inline-flex;align-items:center;justify-content:center;gap:6px;
-padding:12px 20px;font-size:.9rem;font-weight:600; border-radius: 14px; color: var(--t);
--webkit-tap-highlight-color: transparent; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05);
-}
-.btn-icon { padding: 12px; border-radius: 50%; width: 44px; height: 44px; }
-.btn-w{
-background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; box-shadow: 0 8px 20px rgba(10, 132, 255, 0.3);
-}
-.btn-w:hover { transform: translateY(-1px); filter: brightness(1.15); }
-.btn-full{width:100%}
 
-.game-frame-wrap{background:#000;overflow:hidden;border-radius:var(--r) var(--r) 0 0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
-.game-bar{padding:12px 18px; display:flex;align-items:center;justify-content:space-between;border-radius:0 0 var(--r) var(--r); border-top: none;}
-.main-grid{margin-top:20px;display:grid;gap:20px;grid-template-columns:1fr 340px}
-@media (max-width:900px){.main-grid{grid-template-columns:1fr}}
-.panel{padding:24px;border-radius:var(--r)}
-.panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.panel-hdr h2{font-size:.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--t)}
+/* --- AI CHAT UI --- */
+.chat-hdr { padding: 16px 20px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
+.chat-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+.gemini-logo { width: 22px; height: 22px; }
 
-.tab-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;background:rgba(0,0,0,0.2);padding:6px;border-radius:16px;}
-.tab-btn{min-height:38px; font-size:.7rem;font-weight:700;text-transform:uppercase;border-radius:12px;transition:all .2s; color: var(--m2); background: transparent; border: none;}
-.tab-btn.active{color:#fff;background:var(--glass-bg);box-shadow:0 4px 12px rgba(0,0,0,0.2); border: 1px solid var(--glass-border);}
-.tab-panel{display:none; animation: fadeIn 0.3s ease;}.tab-panel.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.chat-history { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.chat-history::-webkit-scrollbar { width: 4px; }
+.chat-history::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
 
-.field{margin-top:14px}
-.field-label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;color:var(--m2);margin-bottom:6px; margin-left: 4px;}
-.field input,.field select{
-width:100%; padding:14px 16px;border-radius:14px;font-size:1rem;font-weight:500;
-background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); color: var(--t);
-transition: all 0.2s ease;
-}
-.field input:focus,.field select:focus{outline:none;border-color:var(--accent); background: rgba(0,0,0,0.3);}
+.bubble { padding: 14px 18px; border-radius: 20px; font-size: 0.95rem; line-height: 1.5; max-width: 85%; animation: slideUp 0.3s var(--ease); word-wrap: break-word; }
+@keyframes slideUp { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
 
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--glass-border)}
-.setting-row:last-child{border-bottom:none}
-.setting-row label{font-size:.85rem;font-weight:600;color:var(--t)}
-.setting-row .hint{font-size:.7rem;color:var(--m);margin-top:2px}
+.bubble.user { align-self: flex-end; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-bottom-right-radius: 6px; }
+[data-theme="white"] .bubble.user { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.1); }
 
-.switch{position:relative;width:50px;height:30px;flex-shrink:0}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;border-radius:30px;background:rgba(120,120,128,0.32);transition:background .3s;cursor:pointer}
-.slider::before{content:"";position:absolute;height:26px;width:26px;left:2px;top:2px;border-radius:50%;background:#fff;transition:transform .3s}
-.switch input:checked + .slider{background:var(--ok)}
-.switch input:checked + .slider::before{transform:translateX(20px)}
-.range-input{width:120px;accent-color:var(--accent)}
-.mini-select{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);color:var(--t);font-size:.8rem;font-weight:600}
+.bubble.ai { align-self: flex-start; background: linear-gradient(135deg, rgba(66,133,244,0.1), rgba(138,63,252,0.1)); border: 1px solid rgba(66,133,244,0.2); border-bottom-left-radius: 6px; position: relative; }
 
-/* AI Chat Window */
-.ai-toggle-btn {position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 64px; height: 64px; border-radius: 50%; padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;}
-.ai-chat-window {position: fixed; bottom: 95px; left: 20px; width: min(350px, calc(100vw - 40px)); height: 480px; z-index: 60; border-radius: 24px; display: none; flex-direction: column; padding: 20px;}
-.ai-chat-window.open { display: flex; animation: popUpLeft 0.25s var(--ease); }
-@keyframes popUpLeft { from{opacity:0; transform:scale(0.95) translateY(10px)} to{opacity:1; transform:scale(1) translateY(0)} }
-.chat-container {display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding: 10px 5px; margin-bottom: 12px;}
-.chat-bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; white-space: pre-wrap; }
-.chat-user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
-.chat-ai { align-self: flex-start; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; }
+.chat-input-area { padding: 16px; border-top: 1px solid var(--glass-border); display: flex; gap: 10px; }
+.chat-input { flex: 1; background: rgba(0,0,0,0.1); border: 1px solid var(--glass-border); padding: 12px 16px; border-radius: 16px; color: var(--t); }
+[data-theme="white"] .chat-input { background: rgba(255,255,255,0.5); }
+.chat-input:focus { border-color: #8a3ffc; box-shadow: 0 0 0 2px rgba(138,63,252,0.2); }
 
-.typing-dots { display: none; align-self: flex-start; padding: 12px 16px; background: rgba(255,255,255,0.05); border-radius: 18px; }
-.dot { display: inline-block; width: 6px; height: 6px; background: var(--m2); border-radius: 50%; margin: 0 2px; animation: bounce 1.4s infinite ease-in-out both; }
+.btn { padding: 10px 16px; border-radius: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--t); background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); }
+[data-theme="white"] .btn { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.1); }
+
+/* --- AI ANIMATIONS (Denken & Tippen) --- */
+.thinking-box { display: none; align-self: flex-start; align-items: center; gap: 10px; padding: 10px 16px; font-size: 0.85rem; color: var(--m2); }
+.thinking-box.active { display: flex; animation: pulse 1.5s infinite var(--ease); }
+@keyframes pulse { 0% {opacity:0.6} 50% {opacity:1} 100% {opacity:0.6} }
+.thinking-icon { width: 16px; height: 16px; animation: spin 3s linear infinite; }
+@keyframes spin { 100% {transform: rotate(360deg)} }
+
+.typing-dots { display: none; align-self: flex-start; padding: 14px 18px; background: rgba(138,63,252,0.1); border-radius: 20px; border-bottom-left-radius: 6px; }
+.typing-dots.active { display: inline-flex; }
+.dot { width: 6px; height: 6px; background: #8a3ffc; border-radius: 50%; margin: 0 3px; animation: bounce 1.4s infinite ease-in-out both; }
 .dot:nth-child(1) { animation-delay: -0.32s; }
 .dot:nth-child(2) { animation-delay: -0.16s; }
 @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
-/* Float menu */
-.float-menu{position:fixed;right:20px;bottom:20px;z-index:50}
-.menu-drop{position:absolute;right:0;bottom:70px;width:320px; max-height:70vh; overflow-y:auto; padding:24px; border-radius:24px; display:none;}
-.menu-drop.open{display:block; animation: popUpRight 0.25s var(--ease);}
-@keyframes popUpRight { from{opacity:0; transform:scale(0.95) translateY(10px)} to{opacity:1; transform:scale(1) translateY(0)} }
-.menu-drop-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.sec-label{font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--m);margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--glass-border)}
-
-/* Overlays */
-.overlay{
-position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-display:none;align-items:center;justify-content:center;padding:20px;
-}
-.overlay.show{display:flex}
-.modal{width:min(480px,100%); padding:30px;border-radius:24px}
-.modal h2{font-size:1.3rem;font-weight:800;margin-bottom:16px}
-
-/* Toast System */
-.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-100px);z-index:200;padding:12px 24px;border-radius:16px;font-weight:700;font-size:.9rem;transition:transform .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);pointer-events:none;box-shadow: 0 10px 25px rgba(0,0,0,0.3);}
-.toast.show{transform:translateX(-50%) translateY(0)}
-.toast-ok{background:var(--ok);color:#fff;}
-.toast-err{background:var(--err);color:#fff;}
-
-/* List Styles */
-.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;margin-bottom:6px;background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);}
-.lb-rank{font-size:.75rem;font-weight:800;width:24px;text-align:center;color:var(--m)}
-.lb-rank.gold{color:#FFD60A}
-.lb-rank.silver{color:#B0B8C8}
-.lb-rank.bronze{color:#CD7F32}
-.lb-name{flex:1;font-weight:700;font-size:.9rem}
-.lb-score{font-variant-numeric:tabular-nums;font-weight:800;color:var(--accent);font-size:.9rem}
+/* Gradients for SVG */
+svg { display: block; }
 </style>
 </head>
 <body>
 
-<div class="toast glass" id="toast"></div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4285f4" />
+      <stop offset="50%" stop-color="#8a3ffc" />
+      <stop offset="100%" stop-color="#d96570" />
+    </linearGradient>
+  </defs>
+</svg>
 
-<div class="overlay show" id="loadingOverlay">
-<div class="modal glass" style="text-align:center">
-<h2 style="margin:0">Lade Premium UI...</h2>
-</div>
-</div>
+<div class="app-wrap">
+  <header class="glass topbar hover-fx">
+    <h1>Two Ball 3D</h1>
+    <div style="display:flex; gap:12px; align-items:center;">
+      <span style="font-size:0.85rem; color:var(--m2); font-weight:600;">Liquid Glass:</span>
+      <button class="btn hover-fx" id="themeToggle">Black</button>
+      <button class="btn hover-fx" id="aiToggleBtn" style="border-color: rgba(138,63,252,0.4); background: rgba(138,63,252,0.1);">
+        <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
+        AI Chat
+      </button>
+    </div>
+  </header>
 
-<div class="overlay" id="introModal" aria-modal="true" role="dialog">
-<div class="modal glass">
-<h2>🏆 Leaderboard-Regeln</h2>
-<ol style="padding-left:20px;color:var(--m2);font-size:.95rem;display:grid;gap:10px;line-height:1.5">
-<li>Screenshot machen bei jedem Rekord.</li>
-<li>Screenshot via WhatsApp/Webex senden.</li>
-<li>Unrealistische Scores werden direkt gebannt.</li>
-</ol>
-<div style="display:flex;align-items:center;justify-content:space-between;margin-top:24px">
-<span style="color:var(--m2);font-size:0.8rem">Saison läuft</span>
-<button class="btn btn-w" id="acceptRulesButton">Verstanden</button>
-</div>
-</div>
-</div>
+  <main class="main-content" id="mainContent">
+    
+    <div class="game-area glass">
+      <iframe id="gameFrame" src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
+      <div class="game-controls">
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:600;">
+          <span style="width:10px; height:10px; background:#32D74B; border-radius:50%; box-shadow:0 0 10px #32D74B;"></span>
+          Engine Live
+        </div>
+        <button class="btn hover-fx" id="reloadGameBtn" style="font-size:0.8rem; padding:8px 12px;">↻ Reload</button>
+      </div>
+    </div>
 
-<div class="wrap">
-<header class="topbar">
-<h1>Two Ball 3D</h1>
-<div style="display:flex;gap:10px;align-items:center;">
-<span class="countdown" id="countdown">00:00:00</span>
-<button class="btn glass btn-icon" id="themeToggleBtn" title="Design">🌓</button>
-<button class="btn glass" id="fullscreenButton">Vollbild</button>
-</div>
-</header>
+    <div class="ai-panel glass" id="aiPanel">
+      <div class="chat-hdr">
+        <div class="chat-title">
+          <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
+          Gemini AI
+        </div>
+        <button class="btn hover-fx" id="closeChatBtn" style="padding:6px 10px; font-size:0.8rem;">✕</button>
+      </div>
+      
+      <div class="chat-history" id="chatHistory">
+        <div class="bubble ai">Hallo! Ich bin deine integrierte KI für Two Ball 3D. Wie kann ich helfen?</div>
+      </div>
 
-<section class="game-section">
-<div class="game-frame-wrap" id="gameFrameWrap">
-<iframe id="gameFrame" title="Two Ball 3D"
-  src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
-  allow="fullscreen"
-  sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
-</div>
-<div class="game-bar glass">
-<div style="display:flex;align-items:center;gap:8px">
-<span id="engineStatus" style="display:inline-block;width:10px;height:10px;background:var(--ok);border-radius:50%;"></span>
-<span style="font-weight:700;font-size:0.85rem">Engine Live</span>
-</div>
-<button class="btn glass" id="refreshGameButton" style="padding:8px 14px;font-size:0.8rem;">
-Neu laden
-</button>
-</div>
-</section>
+      <div style="padding: 0 20px;">
+        <div class="thinking-box" id="aiThinking">
+          <svg class="thinking-icon" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
+          Gemini denkt nach...
+        </div>
+        <div class="typing-dots" id="aiTyping">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
 
-<div class="main-grid">
-<section class="panel glass">
-<div class="panel-hdr">
-<h2>Leaderboard</h2>
-<button class="btn glass" id="refreshLeaderboardButton" style="padding:6px 12px;font-size:0.75rem">↻ Update</button>
-</div>
-<div style="color:var(--ok);font-size:.85rem;font-weight:700;margin-bottom:10px">Aktive Gruppenphase</div>
-<div id="leaderboardState" style="color:var(--m);font-size:.9rem; margin-bottom: 10px;"></div>
-<div id="leaderboardList"></div>
-</section>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" id="aiInput" placeholder="Nachricht an Gemini..." autocomplete="off">
+        <button class="btn hover-fx" id="aiSendBtn" style="background:linear-gradient(135deg, #4285f4, #8a3ffc); color:#fff; border:none;">➤</button>
+      </div>
+    </div>
 
-<aside class="panel glass" style="display:flex;flex-direction:column">
-<div class="tab-row" role="tablist">
-<button class="tab-btn active" data-tab="score">Score</button>
-<button class="tab-btn" data-tab="balance">Wallet</button>
-</div>
-
-<div class="tab-panel active" id="tab-score">
-<div class="field">
-<label class="field-label">Neuer Rekord</label>
-<input type="number" id="newScoreInput" placeholder="z.B. 420" min="0" max="999999"/>
-</div>
-<button class="btn btn-w btn-full" id="scoreSubmitBtn" style="margin-top:16px">Score eintragen</button>
-</div>
-
-<div class="tab-panel" id="tab-balance">
-<div class="glass" style="padding:16px;border-radius:16px;text-align:center">
-<div style="color:var(--m2);font-size:0.8rem;text-transform:uppercase;font-weight:700">Verfügbar</div>
-<div style="font-size:1.8rem;font-weight:800;color:var(--ok);margin-top:5px">0,00 €</div>
-</div>
-<div class="field">
-<label class="field-label">Auszahlung</label>
-<select id="redeemMethod"><option>Google Play</option><option>Apple Gift Card</option><option>PayPal</option></select>
-</div>
-<button class="btn btn-w btn-full" id="redeemBtn" style="margin-top:16px">Auszahlung anfordern</button>
-</div>
-</aside>
-</div>
-</div>
-
-<button class="btn glass ai-toggle-btn" id="aiChatToggle">✨</button>
-
-<div class="glass ai-chat-window" id="aiChatWindow">
-<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:12px; margin-bottom:12px;">
-<h3 style="margin:0; font-size:1.1rem;">✨ Quick AI</h3>
-<button class="btn glass" id="aiChatClose" style="padding:4px 10px; min-width:auto;">✕</button>
-</div>
-<div class="chat-container" id="chatContainer">
-<div class="chat-bubble chat-ai">Hey! Ich bin deine integrierte KI. Frag mich etwas zum Spiel!</div>
-</div>
-<div class="typing-dots" id="aiTyping"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-<div style="display:flex;gap:8px;margin-top:auto">
-<input type="text" id="aiInput" class="glass" placeholder="Nachricht…" style="flex:1;padding:12px;border-radius:12px;color:var(--t);outline:none;">
-<button id="aiSend" class="btn btn-w" style="border-radius:12px;padding:0 16px">➤</button>
-</div>
-</div>
-
-<div class="float-menu">
-<button class="btn glass" id="menuToggle" style="padding:14px 24px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,0.5)">⚙️ Optionen</button>
-<div class="menu-drop glass" id="menuPanel">
-<div class="menu-drop-hdr">
-<h3>System-Menü</h3>
-<button class="btn glass" id="menuClose" style="padding:6px 12px">✕</button>
-</div>
-<div class="setting-row">
-<div>
-<label for="setModel">KI-Modell</label>
-</div>
-<select id="setModel" class="mini-select">
-<option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
-<option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
-</select>
-</div>
-<div class="setting-row">
-<div>
-<label for="setSound">Soundeffekte</label>
-</div>
-<div class="switch"><input type="checkbox" id="setSound" checked><span class="slider"></span></div>
-</div>
-</div>
+  </main>
 </div>
 
 <script>
 const el = id => document.getElementById(id);
 
-/* TOAST SYSTEM */
-let toastTimer;
-function showToast(msg, type = "ok") {
-  const t = el("toast");
-  t.textContent = msg;
-  t.className = `toast glass toast-${type} show`;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
-}
-
-/* INITIALIZING LOADERS */
-setTimeout(() => {
-    el("loadingOverlay").classList.remove("show");
-    el("introModal").classList.add("show");
-}, 500);
-
-el("acceptRulesButton").addEventListener("click", () => el("introModal").classList.remove("show"));
-
-/* THEME & FULLSCREEN */
-el("themeToggleBtn").addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme");
-    document.documentElement.setAttribute("data-theme", current === "light" ? "dark" : "light");
-});
-el("refreshGameButton").addEventListener("click", () => {
-    el("gameFrame").src = el("gameFrame").src;
-    showToast("Spiel neu geladen", "ok");
-});
-el("fullscreenButton").addEventListener("click", () => {
-    const frame = el("gameFrame");
-    if (frame.requestFullscreen) frame.requestFullscreen();
+/* --- THEME TOGGLE (LIQUID GLASS WHITE/BLACK) --- */
+let isWhiteTheme = false;
+el("themeToggle").addEventListener("click", () => {
+  isWhiteTheme = !isWhiteTheme;
+  document.documentElement.setAttribute("data-theme", isWhiteTheme ? "white" : "black");
+  el("themeToggle").textContent = isWhiteTheme ? "White" : "Black";
 });
 
-/* TAB SWITCHING */
-document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        e.target.classList.add("active");
-        el("tab-" + e.target.dataset.tab).classList.add("active");
-    });
+/* --- SPLIT SCREEN TOGGLE --- */
+const mainContent = el("mainContent");
+el("aiToggleBtn").addEventListener("click", () => mainContent.classList.toggle("chat-open"));
+el("closeChatBtn").addEventListener("click", () => mainContent.classList.remove("chat-open"));
+
+/* --- GAME RELOAD --- */
+el("reloadGameBtn").addEventListener("click", () => {
+  el("gameFrame").src = el("gameFrame").src;
 });
 
-/* MENU DROP */
-el("menuToggle").addEventListener("click", () => el("menuPanel").classList.toggle("open"));
-el("menuClose").addEventListener("click", () => el("menuPanel").classList.remove("open"));
-
-/* REAL DYNAMIC LEADERBOARD */
-let leaderboardData = [
-  { name: "Urvish", score: 840 },
-  { name: "Mattyn", score: 710 },
-  { name: "Jan", score: 590 },
-  { name: "Ihsan", score: 480 }
-];
-
-function renderLeaderboard() {
-  const list = el("leaderboardList");
-  list.innerHTML = "";
-  leaderboardData.sort((a,b) => b.score - a.score).forEach((player, idx) => {
-    let rankClass = idx === 0 ? "gold" : idx === 1 ? "silver" : idx === 2 ? "bronze" : "";
-    list.innerHTML += `
-      <div class="lb-row">
-        <span class="lb-rank ${rankClass}">${idx + 1}</span>
-        <span class="lb-name">${player.name}</span>
-        <span class="lb-score">${player.score}</span>
-      </div>
-    `;
-  });
-  el("leaderboardState").textContent = `${leaderboardData.length} Spieler registriert`;
-}
-renderLeaderboard();
-
-el("refreshLeaderboardButton").addEventListener("click", () => {
-    renderLeaderboard();
-    showToast("Leaderboard aktualisiert!", "ok");
-});
-
-el("scoreSubmitBtn").addEventListener("click", () => {
-  const input = el("newScoreInput");
-  const val = parseInt(input.value);
-  if(!val || val <= 0) return showToast("Bitte gültigen Score eingeben!", "err");
-  
-  leaderboardData.push({ name: "Du", score: val });
-  renderLeaderboard();
-  showToast("Score eingetragen!", "ok");
-  input.value = "";
-});
-
-/* COUNTDOWN TIMER */
-function startCountdown() {
-  const countEl = el("countdown");
-  let target = new Date();
-  target.setHours(23, 59, 59);
-  setInterval(() => {
-    let diff = target - new Date();
-    if (diff <= 0) { countEl.textContent = "00:00:00"; return; }
-    let h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-    let m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-    let s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-    countEl.textContent = `${h}:${m}:${s}`;
-  }, 1000);
-}
-startCountdown();
-
-/* GROQ AI CLEAN ERROR HANDLING */
+/* --- GEMINI AI INTEGRATION & ANIMATIONS --- */
 const GROQ_API_KEY = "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";
 
-el("aiChatToggle").addEventListener("click", () => el("aiChatWindow").classList.toggle("open"));
-el("aiChatClose").addEventListener("click", () => el("aiChatWindow").classList.remove("open"));
-
 async function sendToAI(userText) {
-    const container = el("chatContainer");
-    const typing = el("aiTyping");
+  const history = el("chatHistory");
+  const thinking = el("aiThinking");
+  const typing = el("aiTyping");
 
-    const userBubble = document.createElement("div");
-    userBubble.className = "chat-bubble chat-user";
-    userBubble.textContent = userText;
-    container.appendChild(userBubble);
+  // 1. User Message anzeigen
+  const userBubble = document.createElement("div");
+  userBubble.className = "bubble user";
+  userBubble.textContent = userText;
+  history.appendChild(userBubble);
+  history.scrollTop = history.scrollHeight;
+
+  // 2. DENK-ANIMATION starten
+  thinking.classList.add("active");
+  history.scrollTop = history.scrollHeight;
+
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "llama-3.1-8b-instant",
+        messages: [
+          { role: "system", content: "Du bist Gemini, eine hilfreiche KI für das Spiel Two Ball 3D. Antworte extrem kurz, modern und auf Deutsch." },
+          { role: "user", content: userText }
+        ],
+        temperature: 0.7
+      })
+    });
+
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    const aiText = data.choices[0].message.content;
+
+    // 3. Denken beenden, TIPP-ANIMATION starten
+    thinking.classList.remove("active");
+    typing.classList.add("active");
+    history.scrollTop = history.scrollHeight;
+
+    // Kleine Pause, um das Tippen realistischer wirken zu lassen
+    await new Promise(r => setTimeout(r, 600));
+
+    // 4. Tipp-Animation beenden und Text mit Typing-Effect schreiben
+    typing.classList.remove("active");
     
-    typing.style.display = "block";
-    container.scrollTop = container.scrollHeight;
+    const aiBubble = document.createElement("div");
+    aiBubble.className = "bubble ai";
+    history.appendChild(aiBubble);
 
-    try {
-        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${GROQ_API_KEY}`
-            },
-            body: JSON.stringify({
-                model: el("setModel").value,
-                messages: [
-                    { role: "system", content: "Du bist eine KI für das Spiel Two Ball 3D. Antworte extrem kurz und knackig auf Deutsch." },
-                    { role: "user", content: userText }
-                ],
-                temperature: 0.7
-            })
-        });
+    // Schreibeffekt (Buchstabe für Buchstabe)
+    let i = 0;
+    const typeInterval = setInterval(() => {
+      aiBubble.textContent += aiText.charAt(i);
+      i++;
+      history.scrollTop = history.scrollHeight;
+      if (i >= aiText.length) clearInterval(typeInterval);
+    }, 15); // Geschwindigkeit des Schreibens
 
-        // FIX: Falls der Key durch GitHub gesperrt wurde, fangen wir das hier ab, ohne das UI zu bricken
-        if (!response.ok) {
-            throw new Error(`API Error Status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        typing.style.display = "none";
-
-        if (data.choices && data.choices.length > 0) {
-            const aiBubble = document.createElement("div");
-            aiBubble.className = "chat-bubble chat-ai";
-            aiBubble.textContent = data.choices[0].message.content;
-            container.appendChild(aiBubble);
-        }
-    } catch (error) {
-        console.error("Groq Call Failed: ", error);
-        typing.style.display = "none";
-        
-        const errBubble = document.createElement("div");
-        errBubble.className = "chat-bubble chat-ai";
-        errBubble.style.border = "1px solid var(--err)";
-        errBubble.textContent = "⚠️ Der API-Key wurde blockiert (GitHub Secret-Scan) oder ist ungültig. Nutze eine lokale Umgebung für API-Anfragen.";
-        container.appendChild(errBubble);
-    }
-    container.scrollTop = container.scrollHeight;
+  } catch (error) {
+    thinking.classList.remove("active");
+    typing.classList.remove("active");
+    
+    const errBubble = document.createElement("div");
+    errBubble.className = "bubble ai";
+    errBubble.style.borderColor = "#ff453a";
+    errBubble.textContent = "⚠️ Fehler: Verbindung fehlgeschlagen. Überprüfe die Vercel/GitHub Logs (API Key geblockt).";
+    history.appendChild(errBubble);
+    history.scrollTop = history.scrollHeight;
+  }
 }
 
-el("aiSend").addEventListener("click", () => {
-    const input = el("aiInput");
-    const text = input.value.trim();
-    if (text) { input.value = ""; sendToAI(text); }
+/* --- INPUT HANDLING --- */
+el("aiSendBtn").addEventListener("click", () => {
+  const input = el("aiInput");
+  const text = input.value.trim();
+  if (text) {
+    input.value = "";
+    sendToAI(text);
+  }
 });
+
 el("aiInput").addEventListener("keypress", (e) => {
-    if (e.key === "Enter") el("aiSend").click();
+  if (e.key === "Enter") el("aiSendBtn").click();
 });
 </script>
 </body>
