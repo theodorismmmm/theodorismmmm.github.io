@@ -4,250 +4,271 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-<title>Two Ball 3D — Liquid AI Edition</title>
+<title>Enterprise AI Framework — Liquid Edition</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
 :root {
 /* Liquid Glass Black (Default) */
---bg-color: #050505;
---bg-blob-1: radial-gradient(circle at 10% 20%, rgba(66, 133, 244, 0.25), transparent 40%);
---bg-blob-2: radial-gradient(circle at 90% 80%, rgba(138, 63, 252, 0.25), transparent 40%);
---bg-blob-3: radial-gradient(circle at 50% 50%, rgba(217, 101, 112, 0.15), transparent 50%);
+--bg-color: #08080a;
+--bg-blob-1: radial-gradient(circle at 15% 15%, rgba(66, 133, 244, 0.15), transparent 45%);
+--bg-blob-2: radial-gradient(circle at 85% 85%, rgba(138, 63, 252, 0.12), transparent 45%);
 
---glass-bg: rgba(20, 20, 25, 0.35);
---glass-border: rgba(255, 255, 255, 0.08);
---glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
---glass-hover-bg: rgba(30, 30, 40, 0.45);
+--glass-bg: rgba(18, 18, 24, 0.6);
+--glass-border: rgba(255, 255, 255, 0.06);
+--glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+--glass-hover-bg: rgba(28, 28, 38, 0.7);
 --glass-blur: 30px;
 
---t: #ffffff; 
---m: #8e8ea8; 
---m2: #a0a0bb;
---accent: #4285f4; 
---pro-glow: linear-gradient(135deg, #4285f4, #8a3ffc, #d96570);
+--t: #f5f5f7; 
+--m: #86868b; 
+--m2: #6e6e73;
+--accent: #2f80ed; 
 
---r: 24px;
---ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+--r: 20px;
+--ease: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 [data-theme="white"] {
 /* Liquid Glass White */
---bg-color: #f0f0f5;
---bg-blob-1: radial-gradient(circle at 10% 20%, rgba(66, 133, 244, 0.15), transparent 40%);
---bg-blob-2: radial-gradient(circle at 90% 80%, rgba(138, 63, 252, 0.15), transparent 40%);
---bg-blob-3: radial-gradient(circle at 50% 50%, rgba(217, 101, 112, 0.1), transparent 50%);
+--bg-color: #f4f4f7;
+--bg-blob-1: radial-gradient(circle at 15% 15%, rgba(66, 133, 244, 0.08), transparent 45%);
+--bg-blob-2: radial-gradient(circle at 85% 85%, rgba(138, 63, 252, 0.06), transparent 45%);
 
---glass-bg: rgba(255, 255, 255, 0.45);
---glass-border: rgba(255, 255, 255, 0.6);
---glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
---glass-hover-bg: rgba(255, 255, 255, 0.6);
+--glass-bg: rgba(255, 255, 255, 0.55);
+--glass-border: rgba(0, 0, 0, 0.06);
+--glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+--glass-hover-bg: rgba(255, 255, 255, 0.75);
 
---t: #111111; 
---m: #666666; 
---m2: #444444;
+--t: #1d1d1f; 
+--m: #86868b; 
+--m2: #86868b;
 }
 
 html, body { height: 100%; overflow: hidden; }
 body {
 background-color: var(--bg-color);
-background-image: var(--bg-blob-1), var(--bg-blob-2), var(--bg-blob-3);
+background-image: var(--bg-blob-1), var(--bg-blob-2);
 background-attachment: fixed;
 color: var(--t);
-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Helvetica, sans-serif;
-font-size: 15px; line-height: 1.5;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+font-size: 14px; line-height: 1.6;
 -webkit-font-smoothing: antialiased;
 -webkit-user-select: none; user-select: none;
-transition: background-color 0.5s var(--ease);
+transition: background-color 0.4s var(--ease);
 }
 
-button, input, select { font: inherit; cursor: pointer; outline: none; border: none; }
+button, input { font: inherit; cursor: pointer; outline: none; border: none; background: none; color: inherit; }
 
 /* --- LIQUID GLASS BASE --- */
 .glass {
 background: var(--glass-bg);
-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
--webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 border: 1px solid var(--glass-border);
 box-shadow: var(--glass-shadow);
 border-radius: var(--r);
-transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
 }
 
-.hover-fx { transition: transform 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-.hover-fx:hover { transform: translateY(-2px); background: var(--glass-hover-bg); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.hover-fx { transition: transform 0.2s var(--ease), background 0.2s var(--ease); }
+.hover-fx:hover { transform: translateY(-1px); background: var(--glass-hover-bg); }
 .hover-fx:active { transform: translateY(0); }
 
-/* --- LAYOUT: SPLIT SCREEN --- */
-.app-wrap { display: flex; flex-direction: column; height: 100vh; max-width: 1400px; margin: 0 auto; padding: 16px; gap: 16px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; flex-shrink: 0; }
-.topbar h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+/* --- LAYOUT --- */
+.app-wrap { display: flex; flex-direction: column; height: 100vh; max-width: 1440px; margin: 0 auto; padding: 16px; gap: 16px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; flex-shrink: 0; }
+.topbar h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
 
 .main-content { display: flex; flex: 1; gap: 16px; overflow: hidden; position: relative; }
 
-/* Game Area */
-.game-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; transition: flex 0.5s var(--ease), max-width 0.5s var(--ease); border-radius: var(--r); }
+/* Game View Component */
+.game-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r); }
 iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; }
-.game-controls { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 0 0 var(--r) var(--r); border-top: none; }
+.game-controls { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); }
 
-/* AI Side Panel */
+/* Right Panel: Clean Professional Chat */
 .ai-panel { 
 width: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column;
-transition: width 0.5s var(--ease), opacity 0.4s var(--ease), transform 0.5s var(--ease);
-transform: translateX(20px); border-radius: var(--r);
+transition: width 0.4s var(--ease), opacity 0.3s var(--ease), transform 0.4s var(--ease);
+transform: translateX(15px); border-radius: var(--r);
 }
-.main-content.chat-open .ai-panel { width: 420px; opacity: 1; transform: translateX(0); }
+.main-content.chat-open .ai-panel { width: 400px; opacity: 1; transform: translateX(0); }
+
 @media (max-width: 900px) {
   .main-content.chat-open .ai-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; z-index: 10; transform: translateX(0); }
 }
 
-/* --- AI CHAT UI --- */
+/* --- CHAT ARCHITECTURE --- */
 .chat-hdr { padding: 16px 20px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
-.chat-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
-.gemini-logo { width: 22px; height: 22px; }
+.chat-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1rem; }
+.gemini-logo { width: 18px; height: 18px; fill: currentColor; opacity: 0.9; }
 
 .chat-history { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .chat-history::-webkit-scrollbar { width: 4px; }
 .chat-history::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
 
-.bubble { padding: 14px 18px; border-radius: 20px; font-size: 0.95rem; line-height: 1.5; max-width: 85%; animation: slideUp 0.3s var(--ease); word-wrap: break-word; }
-@keyframes slideUp { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+.bubble { padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; max-width: 85%; animation: slideUp 0.25s var(--ease); word-wrap: break-word; }
+@keyframes slideUp { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
 
-.bubble.user { align-self: flex-end; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-bottom-right-radius: 6px; }
-[data-theme="white"] .bubble.user { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.1); }
+.bubble.user { align-self: flex-end; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border); border-bottom-right-radius: 4px; }
+[data-theme="white"] .bubble.user { background: rgba(0, 0, 0, 0.03); }
 
-.bubble.ai { align-self: flex-start; background: linear-gradient(135deg, rgba(66,133,244,0.08), rgba(138,63,252,0.08)); border: 1px solid rgba(66,133,244,0.2); border-bottom-left-radius: 6px; position: relative; }
+.bubble.ai { align-self: flex-start; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; }
 
-/* --- PREMIUM MODEL SELECTOR (PRO BADGE LOOK) --- */
-.chat-input-area { padding: 16px; border-top: 1px solid var(--glass-border); display: flex; align-items: center; gap: 8px; position: relative; }
-.model-badge-wrap { position: relative; display: inline-block; }
-.model-select-pill {
-appearance: none; -webkit-appearance: none;
-padding: 12px 28px 12px 14px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
-border-radius: 14px; background: var(--glass-bg); color: var(--t);
-border: 1px solid transparent; background-image: linear-gradient(var(--glass-bg), var(--glass-bg)), var(--pro-glow);
-background-origin: border-box; background-clip: padding-box, border-box;
-box-shadow: 0 4px 12px rgba(138, 63, 252, 0.2); transition: all 0.25s var(--ease);
+/* --- REAL REASONING (DENKAUFWAND) STYLE --- */
+.intellect-block {
+  margin-bottom: 10px; padding: 10px 14px; border-left: 2px solid var(--m2);
+  background: rgba(0,0,0,0.1); border-radius: 4px 8px 8px 4px; font-size: 0.85rem; width: 85%;
 }
-.model-badge-wrap::after {
-content: "▾"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-font-size: 0.75rem; color: #8a3ffc; pointer-events: none;
+[data-theme="white"] .intellect-block { background: rgba(0,0,0,0.02); }
+.intellect-hdr { font-weight: 600; color: var(--m); cursor: pointer; display: flex; align-items: center; gap: 6px; user-select: none; }
+.intellect-hdr::before { content: "▸"; display: inline-block; transition: transform 0.2s; font-size: 0.7rem; }
+.intellect-block[open] .intellect-hdr::before { transform: rotate(90deg); }
+.intellect-content { margin-top: 6px; color: var(--m); font-style: italic; font-family: inherit; white-space: pre-line; }
+
+/* --- LOADING INDICATOR --- */
+.loading-shimmer { display: none; align-items: center; gap: 8px; padding: 12px 16px; color: var(--m); font-size: 0.85rem; }
+.loading-shimmer.active { display: flex; }
+.shimmer-line { width: 14px; height: 14px; border: 2px solid var(--glass-border); border-top-color: var(--t); border-radius: 50%; animation: rotation 0.8s linear infinite; }
+@keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* --- INPUT & CUSTOM POPUP DROPDOWN (IMG_1380 LOOK) --- */
+.chat-input-area { padding: 16px; border-top: 1px solid var(--glass-border); display: flex; align-items: center; gap: 10px; position: relative; }
+
+.custom-select-container { position: relative; }
+.select-trigger {
+  padding: 10px 14px; font-size: 0.85rem; font-weight: 500; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 4px; white-space: nowrap;
 }
-.model-select-pill:focus, .model-select-pill:hover {
-transform: scale(1.03); box-shadow: 0 4px 20px rgba(138, 63, 252, 0.4);
+.select-trigger::after { content: "▾"; font-size: 0.75rem; color: var(--m); margin-left: 2px; }
+
+/* The HTML Popup Dropdown Menu matching IMG_1380 */
+.popup-menu {
+  display: none; position: absolute; bottom: 70px; left: 16px; width: 290px;
+  background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-radius: 14px; padding: 6px; z-index: 100;
+  animation: popupScale 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* Style the option dropdown list */
-.model-select-pill option { background: #141419; color: #fff; font-weight: 500; text-transform: none; letter-spacing: normal; }
+[data-theme="white"] .popup-menu { background: #f2f2f7; border-color: rgba(0,0,0,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+.popup-menu.show { display: block; }
 
-.chat-input { flex: 1; background: rgba(0,0,0,0.1); border: 1px solid var(--glass-border); padding: 12px 16px; border-radius: 16px; color: var(--t); min-width: 0; }
-[data-theme="white"] .chat-input { background: rgba(255,255,255,0.5); }
-.chat-input:focus { border-color: #8a3ffc; box-shadow: 0 0 0 2px rgba(138,63,252,0.2); }
+@keyframes popupScale { from{opacity:0; transform: scale(0.96) translateY(4px)} to{opacity:1; transform: scale(1) translateY(0)} }
 
-.btn { padding: 10px 16px; border-radius: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--t); background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); }
-[data-theme="white"] .btn { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.1); }
-
-/* --- REAL THINKING & ANIMATION UI --- */
-.thinking-box { display: none; align-self: flex-start; align-items: center; gap: 10px; padding: 10px 16px; font-size: 0.85rem; color: var(--m2); }
-.thinking-box.active { display: flex; animation: pulse 1.5s infinite var(--ease); }
-@keyframes pulse { 0% {opacity:0.6} 50% {opacity:1} 100% {opacity:0.6} }
-.thinking-icon { width: 16px; height: 16px; animation: spin 2.5s linear infinite; }
-@keyframes spin { 100% {transform: rotate(360deg)} }
-
-.typing-dots { display: none; align-self: flex-start; padding: 14px 18px; background: rgba(138,63,252,0.1); border-radius: 20px; border-bottom-left-radius: 6px; }
-.typing-dots.active { display: inline-flex; }
-.dot { width: 6px; height: 6px; background: #8a3ffc; border-radius: 50%; margin: 0 3px; animation: bounce 1.4s infinite ease-in-out both; }
-.dot:nth-child(1) { animation-delay: -0.32s; }
-.dot:nth-child(2) { animation-delay: -0.16s; }
-@keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
-
-/* Deep Thought Log Accordion */
-.thought-accordion {
-background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--glass-border);
-border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.8rem; color: var(--m2);
-width: 100%; max-width: 85%; animation: slideUp 0.3s var(--ease);
+.popup-item {
+  padding: 10px 12px 10px 36px; border-radius: 10px; display: flex; flex-direction: column;
+  position: relative; transition: background 0.15s ease; text-align: left; width: 100%;
 }
-.thought-summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 6px; outline: none; user-select: none; }
-.thought-summary::marker { color: #8a3ffc; }
-.thought-logs { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; border-left: 2px solid rgba(138, 63, 252, 0.3); padding-left: 8px; font-family: monospace; }
-.thought-step { animation: fadeIn 0.3s ease forwards; opacity: 0; }
-@keyframes fadeIn { to { opacity: 1; } }
+.popup-item:hover { background: rgba(255, 255, 255, 0.06); }
+[data-theme="white"] .popup-item:hover { background: rgba(0, 0, 0, 0.04); }
+
+.popup-item .item-title { font-size: 0.9rem; font-weight: 500; color: var(--t); line-height: 1.2; }
+.popup-item .item-sub { font-size: 0.75rem; color: var(--m); margin-top: 2px; }
+
+/* Active indicator (Checkmark mimicking IMG_1380) */
+.popup-item.selected::before {
+  content: "✓"; position: absolute; left: 14px; top: 12px;
+  font-size: 0.9rem; font-weight: 600; color: var(--t);
+}
+
+.popup-divider { hieght: 1px; height: 1px; background: rgba(255, 255, 255, 0.06); margin: 6px 6px; }
+[data-theme="white"] .popup-divider { background: rgba(0, 0, 0, 0.06); }
+
+.chat-input { flex: 1; background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); padding: 11px 16px; border-radius: 14px; color: var(--t); font-size: 0.9rem; }
+[data-theme="white"] .chat-input { background: rgba(255,255,255,0.7); }
+.chat-input::placeholder { color: var(--m2); }
+
+.btn-send { padding: 10px 14px; border-radius: 12px; background: var(--t); color: var(--bg-color); font-weight: 600; }
+[data-theme="white"] .btn-send { background: #1d1d1f; color: #fff; }
+
+.btn-action { padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 500; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.02); }
 </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4285f4" />
-      <stop offset="50%" stop-color="#8a3ffc" />
-      <stop offset="100%" stop-color="#d96570" />
-    </linearGradient>
-  </defs>
-</svg>
-
 <div class="app-wrap">
+  <!-- HEADER -->
   <header class="glass topbar hover-fx">
     <h1>Two Ball 3D</h1>
     <div style="display:flex; gap:12px; align-items:center;">
-      <span style="font-size:0.85rem; color:var(--m2); font-weight:600;">Liquid Glass:</span>
-      <button class="btn hover-fx" id="themeToggle">Black</button>
-      <button class="btn hover-fx" id="aiToggleBtn" style="border-color: rgba(138,63,252,0.4); background: rgba(138,63,252,0.1);">
-        <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
-        AI Chat
+      <button class="btn-action" id="themeToggle">Black</button>
+      <button class="btn-action" id="aiToggleBtn" style="background: rgba(255,255,255,0.04);">
+        AI Framework
       </button>
     </div>
   </header>
 
+  <!-- CONTENT VIEWPORTS -->
   <main class="main-content" id="mainContent">
     
+    <!-- LEFT COMPONENT: CORE ENGINE (GAME) -->
     <div class="game-area glass">
       <iframe id="gameFrame" src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
       <div class="game-controls">
-        <div style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:600;">
-          <span style="width:10px; height:10px; background:#32D74B; border-radius:50%; box-shadow:0 0 10px #32D74B;"></span>
-          Engine Live
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--m);">
+          <span style="width:8px; height:8px; background:#32D74B; border-radius:50%;"></span>
+          System Sandbox Passive
         </div>
-        <button class="btn hover-fx" id="reloadGameBtn" style="font-size:0.8rem; padding:8px 12px;">↻ Reload</button>
+        <button class="btn-action" id="reloadGameBtn">Reload Frame</button>
       </div>
     </div>
 
+    <!-- RIGHT COMPONENT: PROFESSIONAL AI INTERFACE -->
     <div class="ai-panel glass" id="aiPanel">
       <div class="chat-hdr">
         <div class="chat-title">
-          <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
-          Gemini AI
+          <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+          Gemini Professional
         </div>
-        <button class="btn hover-fx" id="closeChatBtn" style="padding:6px 10px; font-size:0.8rem;">✕</button>
+        <button class="btn-action" id="closeChatBtn" style="padding:4px 8px;">✕</button>
       </div>
       
       <div class="chat-history" id="chatHistory">
-        <div class="bubble ai">Hallo! Ich bin deine integrierte Gemini-KI. Such dir unten ein Modell aus und lass uns chatten! 🚀</div>
+        <div class="bubble ai">Bereit für Instruktionen. Wählen Sie das bevorzugte Sprachmodell im Menü unten.</div>
       </div>
 
+      <!-- STATUS BAR -->
       <div style="padding: 0 20px;">
-        <div class="thinking-box" id="aiThinking">
-          <svg class="thinking-icon" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
-          Gemini verarbeitet Anfrage...
-        </div>
-        <div class="typing-dots" id="aiTyping">
-          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <div class="loading-shimmer" id="aiLoading">
+          <div class="shimmer-line"></div>
+          <span>Verarbeite Token...</span>
         </div>
       </div>
 
+      <!-- INTERACTION COMPONENT -->
       <div class="chat-input-area">
-        <div class="model-badge-wrap">
-          <select class="model-select-pill" id="modelSelect">
-            <option value="auto" selected>Auto ✨</option>
-            <option value="gpt-oss-120b">GPT OSS 120B 🧠</option>
-            <option value="gpt-oss-20b">GPT OSS 20B 🧠</option>
-            <option value="llama-4-scout">Llama 4 Scout 👁️</option>
-            <option value="llama-3.3-70b">Llama 3.3 70B</option>
-            <option value="qwen-3.6-27b">Qwen 3.6 27B</option>
-            <option value="qwen-3-32b">Qwen 3 32B</option>
-          </select>
+        <div class="custom-select-container">
+          <button class="select-trigger" id="dropdownTrigger">Auto</button>
+          
+          <!-- Custom HTML Dropdown matching IMG_1380.jpeg structure -->
+          <div class="popup-menu" id="dropdownMenu">
+            <button class="popup-item selected" data-value="auto" data-short="Auto">
+              <span class="item-title">Auto</span>
+              <span class="item-sub">Automatische Modellwahl</span>
+            </button>
+            <div class="popup-divider"></div>
+            <button class="popup-item" data-value="llama-3.1-8b-instant" data-short="3.1 Flash-Lite">
+              <span class="item-title">3.1 Flash-Lite</span>
+              <span class="item-sub">Schnellste Antworten</span>
+            </button>
+            <button class="popup-item" data-value="llama-3.3-70b-versatile" data-short="3.5 Flash">
+              <span class="item-title">3.5 Flash</span>
+              <span class="item-sub">Vielseitige Unterstützung</span>
+            </button>
+            <button class="popup-item" data-value="deepseek-r1-distill-llama-70b" data-short="3.1 Pro">
+              <span class="item-title">3.1 Pro</span>
+              <span class="item-sub">Komplexe Mathematik und Programmierung</span>
+            </button>
+            <div class="popup-divider"></div>
+            <div class="popup-item" style="pointer-events:none; opacity:0.5;">
+              <span class="item-title">Denkaufwand</span>
+              <span class="item-sub">Standard</span>
+            </div>
+          </div>
         </div>
-        <input type="text" class="chat-input" id="aiInput" placeholder="Nachricht an Gemini..." autocomplete="off">
-        <button class="btn hover-fx" id="aiSendBtn" style="background:linear-gradient(135deg, #4285f4, #8a3ffc); color:#fff; border:none;">➤</button>
+
+        <input type="text" class="chat-input" id="aiInput" placeholder="Anfrage eingeben..." autocomplete="off">
+        <button class="btn-send hover-fx" id="aiSendBtn">➤</button>
       </div>
     </div>
 
@@ -257,7 +278,7 @@ width: 100%; max-width: 85%; animation: slideUp 0.3s var(--ease);
 <script>
 const el = id => document.getElementById(id);
 
-/* --- THEME TOGGLE (LIQUID GLASS WHITE/BLACK) --- */
+/* --- SURFACE LAYER GRAPHICS TOGGLE --- */
 let isWhiteTheme = false;
 el("themeToggle").addEventListener("click", () => {
   isWhiteTheme = !isWhiteTheme;
@@ -265,76 +286,56 @@ el("themeToggle").addEventListener("click", () => {
   el("themeToggle").textContent = isWhiteTheme ? "White" : "Black";
 });
 
-/* --- SPLIT SCREEN TOGGLE --- */
+/* --- SIDEWAYS TRANSITION CONTROLS --- */
 const mainContent = el("mainContent");
 el("aiToggleBtn").addEventListener("click", () => mainContent.classList.toggle("chat-open"));
 el("closeChatBtn").addEventListener("click", () => mainContent.classList.remove("chat-open"));
+el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
 
-/* --- GAME RELOAD --- */
-el("reloadGameBtn").addEventListener("click", () => {
-  el("gameFrame").src = el("gameFrame").src;
+/* --- CUSTOM HTML POPUP DROPDOWN (IMG_1380 LOGIC) --- */
+const dropdownTrigger = el("dropdownTrigger");
+const dropdownMenu = el("dropdownMenu");
+let activeModelValue = "auto";
+
+dropdownTrigger.addEventListener("click", (e) => {
+  e.stopPropagation();
+  dropdownMenu.classList.toggle("show");
 });
 
-/* --- GEMINI AI INTEGRATION & REASONING LOGIC --- */
+document.querySelectorAll(".popup-item").forEach(item => {
+  item.addEventListener("click", () => {
+    if(!item.hasAttribute('data-value')) return;
+    document.querySelectorAll(".popup-item").forEach(i => i.classList.remove("selected"));
+    item.classList.add("selected");
+    activeModelValue = item.getAttribute("data-value");
+    dropdownTrigger.textContent = item.getAttribute("data-short");
+    dropdownMenu.classList.remove("show");
+  });
+});
+
+document.addEventListener("click", () => dropdownMenu.classList.remove("show"));
+
+/* --- PROFESSIONAL AI CONTEXT & REAL REASONING PROCESSING --- */
 const GROQ_API_KEY = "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";
 
 async function sendToAI(userText) {
   const history = el("chatHistory");
-  const thinking = el("aiThinking");
-  const typing = el("aiTyping");
-  const chosenModel = el("modelSelect").value;
+  const loading = el("aiLoading");
 
-  // Map "auto" or custom aliases to operational API identifiers safely
-  let targetModelStr = chosenModel;
-  if (chosenModel === "auto" || chosenModel.includes("gpt-oss")) {
-    targetModelStr = "llama-3.3-70b-versatile"; // Safe core routing model
-  }
-
-  // 1. User Message anzeigen
+  // User Node Allocation
   const userBubble = document.createElement("div");
   userBubble.className = "bubble user";
   userBubble.textContent = userText;
   history.appendChild(userBubble);
   history.scrollTop = history.scrollHeight;
 
-  // 2. THINKING ANIMATION & LOG GENERATION ("Echtes Thinking")
-  thinking.classList.add("active");
-  history.scrollTop = history.scrollHeight;
+  loading.classList.add("active");
 
-  // Wenn Reasoning (auto oder gpt-oss) aktiv ist, rendern wir den transparenten Deep-Thought Logbaum
-  let thoughtAccordion = null;
-  if (chosenModel === "auto" || chosenModel.includes("gpt-oss")) {
-    await new Promise(r => setTimeout(r, 400)); // Minimaler Delay für UI Dynamic
-    
-    thoughtAccordion = document.createElement("details");
-    thoughtAccordion.className = "thought-accordion";
-    thoughtAccordion.open = true;
-    
-    const summary = document.createElement("summary");
-    summary.className = "thought-summary";
-    summary.textContent = "🧠 Gemini Gedankengang (Reasoning)";
-    thoughtAccordion.appendChild(summary);
-    
-    const logBox = document.createElement("div");
-    logBox.className = "thought-logs";
-    thoughtAccordion.appendChild(logBox);
-    history.appendChild(thoughtAccordion);
-    
-    // Live-Simulierte Reasoning Steps hinzufügen
-    const steps = [
-      "⚡ Initialisiere System-Kontext für Two Ball 3D...",
-      "🔍 Filter geladen: Analysiere User-Eingabe auf Gametaktik...",
-      "⛓️ Generiere logische Token-Struktur über Groq API Node..."
-    ];
-    
-    for (let stepText of steps) {
-      const step = document.createElement("div");
-      step.className = "thought-step";
-      step.textContent = stepText;
-      logBox.appendChild(step);
-      history.scrollTop = history.scrollHeight;
-      await new Promise(r => setTimeout(r, 450));
-    }
+  // Routing Logic assignment
+  let activeModel = activeModelValue;
+  if (activeModel === "auto") {
+    // Dynamisch auf leistungsfähiges Modell mappen bei Auto-Wahl
+    activeModel = "llama-3.3-70b-versatile"; 
   }
 
   try {
@@ -345,58 +346,76 @@ async function sendToAI(userText) {
         "Authorization": `Bearer ${GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: targetModelStr,
+        model: activeModel,
         messages: [
-          { role: "system", content: "Du bist Gemini, eine hochentwickelte KI integriert in der Premium Liquid Glass Edition von Two Ball 3D. Antworte kurz, modern und präzise auf Deutsch." },
+          { role: "system", content: "Du bist ein professioneller, neutraler und hochentwickelter KI-Assistent. Antworte präzise, sachlich, sauber strukturiert und auf Deutsch." },
           { role: "user", content: userText }
         ],
-        temperature: 0.7
+        temperature: 0.3
       })
     });
 
-    if (!response.ok) throw new Error("API Limit / Blocked Key");
+    if (!response.ok) throw new Error("API Execution Interrupted");
     const data = await response.json();
-    const aiText = data.choices[0].message.content;
+    let aiText = data.choices[0].message.content || "";
 
-    // 3. Denken beenden, Tipp-Animation starten
-    thinking.classList.remove("active");
-    typing.classList.add("active");
-    history.scrollTop = history.scrollHeight;
+    loading.classList.remove("active");
 
-    await new Promise(r => setTimeout(r, 500));
-    typing.classList.remove("active");
+    /* --- ECHTES THINKING SYSTEM (EXTRAKTION AUS REAKTION) --- */
+    let reasoningContent = "";
     
-    // Falls Accordion offen war, jetzt elegant schließen
-    if (thoughtAccordion) thoughtAccordion.open = false;
+    // Überprüfung auf standardisierte <think> Tags (wird von DeepSeek-R1 etc. nativ geliefert)
+    if (aiText.includes("<think>") && aiText.includes("</think>")) {
+      const parts = aiText.split("</think>");
+      reasoningContent = parts[0].replace("<think>", "").trim();
+      aiText = parts[1].trim();
+    }
 
-    // 4. Finale Antwort mit flüssigem Schreibeffekt ausgeben
+    // Wenn echtes Reasoning im Payload existiert, render das strukturierte Denkmodul
+    if (reasoningContent) {
+      const intellectBlock = document.createElement("details");
+      intellectBlock.className = "intellect-block";
+      intellectBlock.open = false; // Standardmäßig sauber zugeklappt
+      
+      const intellectHdr = document.createElement("summary");
+      intellectHdr.className = "intellect-hdr";
+      intellectHdr.textContent = "Denkaufwand";
+      
+      const intellectContent = document.createElement("div");
+      intellectContent.className = "intellect-content";
+      intellectContent.textContent = reasoningContent;
+      
+      intellectBlock.appendChild(intellectHdr);
+      intellectBlock.appendChild(intellectContent);
+      history.appendChild(intellectBlock);
+    }
+
+    // Antwort-Knoten initialisieren
     const aiBubble = document.createElement("div");
     aiBubble.className = "bubble ai";
     history.appendChild(aiBubble);
 
-    let i = 0;
+    // Liquid-Schreibeffekt für die finale Ausgabe
+    let idx = 0;
     const typeInterval = setInterval(() => {
-      aiBubble.textContent += aiText.charAt(i);
-      i++;
+      aiBubble.textContent += aiText.charAt(idx);
+      idx++;
       history.scrollTop = history.scrollHeight;
-      if (i >= aiText.length) clearInterval(typeInterval);
-    }, 12);
+      if (idx >= aiText.length) clearInterval(typeInterval);
+    }, 8);
 
   } catch (error) {
-    thinking.classList.remove("active");
-    typing.classList.remove("active");
-    if (thoughtAccordion) thoughtAccordion.open = false;
-    
+    loading.classList.remove("active");
     const errBubble = document.createElement("div");
     errBubble.className = "bubble ai";
-    errBubble.style.borderColor = "#ff453a";
-    errBubble.textContent = "⚠️ Verbindung zu Groq blockiert oder Key ungültig. Stelle sicher, dass die App in einer geschützten Umgebung ausgeführt wird.";
+    errBubble.style.borderColor = "rgba(255,69,58,0.3)";
+    errBubble.textContent = "Fehler bei der Tokenübertragung. Verbindung zum API-Knotenpunkte verweigert.";
     history.appendChild(errBubble);
     history.scrollTop = history.scrollHeight;
   }
 }
 
-/* --- INPUT CONTROLS --- */
+/* --- EVENT REGISTRATION --- */
 el("aiSendBtn").addEventListener("click", () => {
   const input = el("aiInput");
   const text = input.value.trim();
