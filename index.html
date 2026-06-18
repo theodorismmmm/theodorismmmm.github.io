@@ -100,7 +100,7 @@ iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; }
 .ai-panel { 
 width: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column;
 border-radius: 0 var(--r) var(--r) 0; border-left: 1px solid var(--glass-border);
-transition: opacity 0.3s var(--ease);
+transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 }
 .main-content.chat-open .ai-panel { width: 450px; opacity: 1; }
 
@@ -177,7 +177,6 @@ transition: opacity 0.3s var(--ease);
 .select-trigger:hover { background: rgba(255,255,255,0.08); }
 .select-trigger::after { content: "▾"; font-size: 0.75rem; color: var(--m); margin-left: 2px; }
 
-/* Pure Custom Dropdown mimicking IMG_1380.jpeg completely */
 .popup-menu {
   display: none; position: absolute; bottom: 68px; left: 0; width: 310px;
   background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.08);
@@ -234,7 +233,6 @@ transition: opacity 0.3s var(--ease);
 </svg>
 
 <div class="app-wrap">
-  <!-- TOP HEADER -->
   <header class="glass topbar hover-fx">
     <h1>Two Ball 3D</h1>
     <div style="display:flex; gap:12px; align-items:center;">
@@ -245,10 +243,8 @@ transition: opacity 0.3s var(--ease);
     </div>
   </header>
 
-  <!-- WORKSPACE VIEWPORTS -->
   <main class="main-content" id="mainContent">
     
-    <!-- LEFT COMPONENT: GAME ENVIRONMENT -->
     <div class="game-area glass">
       <iframe id="gameFrame" src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
       <div class="game-controls">
@@ -260,10 +256,8 @@ transition: opacity 0.3s var(--ease);
       </div>
     </div>
 
-    <!-- CENTER DIVIDER: RESIZE HANDLE -->
     <div class="resize-handle" id="resizeHandle"></div>
 
-    <!-- RIGHT COMPONENT: PROFESSIONALLY ISOLATED GEMINI INTERFACE -->
     <div class="ai-panel glass" id="aiPanel">
       <div class="chat-hdr">
         <div class="chat-title">
@@ -277,7 +271,6 @@ transition: opacity 0.3s var(--ease);
         <div class="bubble ai">Bereit für Instruktionen. Wählen Sie ein Modell aus dem Menü, um den intelligenten Chat zu starten. Code-Blöcke und Daten werden formatiert gerendert.</div>
       </div>
 
-      <!-- LIVE REASONING & STATUS INDICATION LAYER -->
       <div style="padding: 0 20px;">
         <div class="loading-indicator" id="aiLoading">
           <div class="shimmer-line"></div>
@@ -285,7 +278,6 @@ transition: opacity 0.3s var(--ease);
         </div>
       </div>
 
-      <!-- INTERACTIVE CONTROL BASE (IMG_1380 POPUP ATTACHED) -->
       <div class="chat-input-area">
         <div class="custom-select-container">
           <button class="select-trigger" id="dropdownTrigger">Auto</button>
@@ -337,249 +329,250 @@ transition: opacity 0.3s var(--ease);
 </div>
 
 <script>
-const el = id => document.getElementById(id);
+// Um sicherzustellen, dass das JavaScript immer erst lädt, wenn das HTML bereit ist:
+document.addEventListener("DOMContentLoaded", () => {
 
-/* --- LIQUID THEME GRAPHICS SYSTEM --- */
-let isWhiteTheme = false;
-el("themeToggle").addEventListener("click", () => {
-  isWhiteTheme = !isWhiteTheme;
-  document.documentElement.setAttribute("data-theme", isWhiteTheme ? "white" : "black");
-  el("themeToggle").textContent = isWhiteTheme ? "White" : "Black";
-});
+  const el = id => document.getElementById(id);
 
-/* --- SPLIT VIEW INTERACTION CONTROLS --- */
-const mainContent = el("mainContent");
-el("aiToggleBtn").addEventListener("click", () => mainContent.classList.toggle("chat-open"));
-el("closeChatBtn").addEventListener("click", () => mainContent.classList.remove("chat-open"));
-el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
-
-/* --- DYNAMIC RESIZING SYSTEM --- */
-const resizeHandle = el("resizeHandle");
-const aiPanel = el("aiPanel");
-let isDragging = false;
-
-resizeHandle.addEventListener("mousedown", () => {
-  isDragging = true;
-  resizeHandle.classList.add("dragging");
-  document.body.style.cursor = "col-resize";
-  document.body.style.userSelect = "none";
-});
-
-document.addEventListener("mousemove", (e) => {
-  if (!isDragging) return;
-  const containerRect = mainContent.getBoundingClientRect();
-  const currentWidth = containerRect.right - e.clientX;
-  if (currentWidth >= 320 && currentWidth <= 800) {
-    aiPanel.style.width = `${currentWidth}px`;
-  }
-});
-
-document.addEventListener("mouseup", () => {
-  if (isDragging) {
-    isDragging = false;
-    resizeHandle.classList.remove("dragging");
-    document.body.style.cursor = "";
-    document.body.style.userSelect = "";
-  }
-});
-
-/* --- CUSTOM HTML POPUP DROPDOWN --- */
-const dropdownTrigger = el("dropdownTrigger");
-const dropdownMenu = el("dropdownMenu");
-let selectedModelKey = "auto";
-let isReasoningModel = false;
-
-dropdownTrigger.addEventListener("click", (e) => {
-  e.stopPropagation();
-  dropdownMenu.classList.toggle("show");
-});
-
-document.querySelectorAll(".popup-item").forEach(item => {
-  item.addEventListener("click", () => {
-    if(!item.hasAttribute('data-value')) return;
-    document.querySelectorAll(".popup-item").forEach(i => i.classList.remove("selected"));
-    item.classList.add("selected");
-    selectedModelKey = item.getAttribute("data-value");
-    isReasoningModel = item.getAttribute("data-reason") === "true";
-    dropdownTrigger.textContent = item.getAttribute("data-short");
-    dropdownMenu.classList.remove("show");
+  /* --- LIQUID THEME GRAPHICS SYSTEM --- */
+  let isWhiteTheme = false;
+  el("themeToggle").addEventListener("click", () => {
+    isWhiteTheme = !isWhiteTheme;
+    document.documentElement.setAttribute("data-theme", isWhiteTheme ? "white" : "black");
+    el("themeToggle").textContent = isWhiteTheme ? "White" : "Black";
   });
-});
 
-document.addEventListener("click", () => dropdownMenu.classList.remove("show"));
+  /* --- SPLIT VIEW INTERACTION CONTROLS --- */
+  const mainContent = el("mainContent");
+  const aiPanel = el("aiPanel");
 
-/* --- PROFESSIONAL REASONING & PARSING SYSTEM --- */
-const GROQ_API_KEY = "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";
-
-// Funktion zum sicheren Escapen von HTML innerhalb von Code-Blöcken
-function escapeHtml(text) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-// Markdown & Code Canvas Parser
-function buildAIResponseDOM(text) {
-  const container = document.createElement("div");
-  const parts = text.split(/(```[\s\S]*?
-```)/g);
-  
-  parts.forEach(part => {
-    if (part.startsWith('```') && part.endsWith('```')) {
-      // Code Canvas Rendering
-      const match = part.match(/```(\w*)\n([\s\S]*?)
-```/);
-      const lang = match && match[1] ? match[1] : 'Code';
-      const code = match ? match[2] : part.slice(3, -3);
-      
-      const canvas = document.createElement('div');
-      canvas.className = 'code-canvas';
-      canvas.innerHTML = `
-        <div class="code-canvas-hdr">
-          <span>${lang.toUpperCase()}</span>
-          <button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button>
-        </div>
-        <pre><code>${escapeHtml(code.trim())}</code></pre>
-      `;
-      
-      // Copy functionality
-      const copyBtn = canvas.querySelector('.copy-btn');
-      copyBtn.onclick = () => {
-        navigator.clipboard.writeText(code.trim());
-        copyBtn.textContent = 'Kopiert!';
-        setTimeout(() => copyBtn.textContent = 'Kopieren', 2000);
-      };
-      container.appendChild(canvas);
-    } else if (part.trim() !== '') {
-      // Normal Text Rendering with Bold formatting
-      const p = document.createElement('div');
-      p.className = 'text-block';
-      let formattedText = escapeHtml(part.trim())
-                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                          .replace(/\n/g, '<br>');
-      p.innerHTML = formattedText;
-      container.appendChild(p);
+  el("aiToggleBtn").addEventListener("click", () => {
+    mainContent.classList.toggle("chat-open");
+    // BUGFIX: Setzt die manuell veränderte Breite zurück, damit der CSS-Klassen-Wechsel wieder greift.
+    if (!mainContent.classList.contains("chat-open")) {
+        aiPanel.style.width = ""; 
     }
   });
-  return container;
-}
 
-async function sendToAI(userText) {
-  const history = el("chatHistory");
-  const loading = el("aiLoading");
-  const statusText = el("loadingStatusText");
+  el("closeChatBtn").addEventListener("click", () => {
+    mainContent.classList.remove("chat-open");
+    aiPanel.style.width = "";
+  });
+  
+  el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
 
-  // User chat node creation
-  const userBubble = document.createElement("div");
-  userBubble.className = "bubble user";
-  userBubble.textContent = userText;
-  history.appendChild(userBubble);
-  history.scrollTop = history.scrollHeight;
+  /* --- DYNAMIC RESIZING SYSTEM --- */
+  const resizeHandle = el("resizeHandle");
+  let isDragging = false;
 
-  // Live Status Indicator Logic
-  statusText.textContent = isReasoningModel || selectedModelKey === "auto" ? "Denkprozess aktiv..." : "Analysiere Daten...";
-  loading.classList.add("active");
+  resizeHandle.addEventListener("mousedown", () => {
+    isDragging = true;
+    resizeHandle.classList.add("dragging");
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  });
 
-  // Kaskadierendes Routing-System zur Vermeidung von Endpunkt-Fehlern
-  let primaryModelId = "deepseek-r1-distill-llama-70b"; 
-  if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") {
-    primaryModelId = "llama-3.3-70b-versatile";
-  } else if (selectedModelKey === "gpt-oss-20b" || selectedModelKey === "qwen-3.6-27b" || selectedModelKey === "qwen-3-32b") {
-    primaryModelId = "deepseek-r1-distill-qwen-32b";
+  document.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    const containerRect = mainContent.getBoundingClientRect();
+    const currentWidth = containerRect.right - e.clientX;
+    if (currentWidth >= 320 && currentWidth <= 800) {
+      aiPanel.style.width = `${currentWidth}px`;
+    }
+  });
+
+  document.addEventListener("mouseup", () => {
+    if (isDragging) {
+      isDragging = false;
+      resizeHandle.classList.remove("dragging");
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    }
+  });
+
+  /* --- CUSTOM HTML POPUP DROPDOWN --- */
+  const dropdownTrigger = el("dropdownTrigger");
+  const dropdownMenu = el("dropdownMenu");
+  let selectedModelKey = "auto";
+  let isReasoningModel = false;
+
+  dropdownTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dropdownMenu.classList.toggle("show");
+  });
+
+  document.querySelectorAll(".popup-item").forEach(item => {
+    item.addEventListener("click", () => {
+      if(!item.hasAttribute('data-value')) return;
+      document.querySelectorAll(".popup-item").forEach(i => i.classList.remove("selected"));
+      item.classList.add("selected");
+      selectedModelKey = item.getAttribute("data-value");
+      isReasoningModel = item.getAttribute("data-reason") === "true";
+      dropdownTrigger.textContent = item.getAttribute("data-short");
+      dropdownMenu.classList.remove("show");
+    });
+  });
+
+  document.addEventListener("click", () => dropdownMenu.classList.remove("show"));
+
+  /* --- PROFESSIONAL REASONING & PARSING SYSTEM --- */
+  const GROQ_API_KEY = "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";
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  const modelExecutionQueue = [primaryModelId, "deepseek-r1-distill-llama-70b", "llama-3.3-70b-versatile"];
-  let apiResponseData = null;
-
-  for (let modelId of modelExecutionQueue) {
-    try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${GROQ_API_KEY}`
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [
-            { role: "system", content: "Du bist Gemini AI, ein hochgradig professioneller, neutraler KI-Assistent. Schreibe strukturiert auf Deutsch. Verpacke Code oder Daten immer in ``` markdown blöcke." },
-            { role: "user", content: userText }
-          ],
-          temperature: 0.4
-        })
-      });
-
-      if (response.ok) {
-        apiResponseData = await response.json();
-        break; 
+  function buildAIResponseDOM(text) {
+    const container = document.createElement("div");
+    const parts = text.split(/(```[\s\S]*?```)/g);
+    
+    parts.forEach(part => {
+      if (part.startsWith('```') && part.endsWith('```')) {
+        const match = part.match(/```(\w*)\n([\s\S]*?)```/);
+        const lang = match && match[1] ? match[1] : 'Code';
+        const code = match ? match[2] : part.slice(3, -3);
+        
+        const canvas = document.createElement('div');
+        canvas.className = 'code-canvas';
+        canvas.innerHTML = `
+          <div class="code-canvas-hdr">
+            <span>${lang.toUpperCase()}</span>
+            <button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button>
+          </div>
+          <pre><code>${escapeHtml(code.trim())}</code></pre>
+        `;
+        
+        const copyBtn = canvas.querySelector('.copy-btn');
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(code.trim());
+          copyBtn.textContent = 'Kopiert!';
+          setTimeout(() => copyBtn.textContent = 'Kopieren', 2000);
+        };
+        container.appendChild(canvas);
+      } else if (part.trim() !== '') {
+        const p = document.createElement('div');
+        p.className = 'text-block';
+        let formattedText = escapeHtml(part.trim())
+                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/\n/g, '<br>');
+        p.innerHTML = formattedText;
+        container.appendChild(p);
       }
-    } catch (e) {
-      console.warn(`Routing-Kaskade: Endpunkt-Versuch fehlgeschlagen für: ${modelId}`);
-    }
+    });
+    return container;
   }
 
-  loading.classList.remove("active");
+  async function sendToAI(userText) {
+    const history = el("chatHistory");
+    const loading = el("aiLoading");
+    const statusText = el("loadingStatusText");
 
-  if (!apiResponseData) {
-    const errBubble = document.createElement("div");
-    errBubble.className = "bubble ai";
-    errBubble.style.borderColor = "rgba(255,69,58,0.25)";
-    errBubble.textContent = "⚠️ Server-Knotenpunkte verweigern die Verbindung. Bitte API-Key oder Netzwerk prüfen.";
-    history.appendChild(errBubble);
+    const userBubble = document.createElement("div");
+    userBubble.className = "bubble user";
+    userBubble.textContent = userText;
+    history.appendChild(userBubble);
     history.scrollTop = history.scrollHeight;
-    return;
+
+    statusText.textContent = isReasoningModel || selectedModelKey === "auto" ? "Denkprozess aktiv..." : "Analysiere Daten...";
+    loading.classList.add("active");
+
+    let primaryModelId = "deepseek-r1-distill-llama-70b"; 
+    if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") {
+      primaryModelId = "llama-3.3-70b-versatile";
+    } else if (selectedModelKey === "gpt-oss-20b" || selectedModelKey === "qwen-3.6-27b" || selectedModelKey === "qwen-3-32b") {
+      primaryModelId = "deepseek-r1-distill-qwen-32b";
+    }
+
+    const modelExecutionQueue = [primaryModelId, "deepseek-r1-distill-llama-70b", "llama-3.3-70b-versatile"];
+    let apiResponseData = null;
+
+    for (let modelId of modelExecutionQueue) {
+      try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: modelId,
+            messages: [
+              { role: "system", content: "Du bist Gemini AI, ein hochgradig professioneller KI-Assistent. Schreibe strukturiert auf Deutsch. Verpacke Code immer in ``` markdown blöcke." },
+              { role: "user", content: userText }
+            ],
+            temperature: 0.4
+          })
+        });
+
+        if (response.ok) {
+          apiResponseData = await response.json();
+          break; 
+        }
+      } catch (e) {
+        console.warn(`Routing-Kaskade: Versuch fehlgeschlagen für: ${modelId}`);
+      }
+    }
+
+    loading.classList.remove("active");
+
+    if (!apiResponseData) {
+      const errBubble = document.createElement("div");
+      errBubble.className = "bubble ai";
+      errBubble.style.borderColor = "rgba(255,69,58,0.25)";
+      errBubble.textContent = "⚠️ Server-Verbindung fehlgeschlagen. Bitte API-Key oder Netzwerk prüfen.";
+      history.appendChild(errBubble);
+      history.scrollTop = history.scrollHeight;
+      return;
+    }
+
+    let aiText = apiResponseData.choices[0].message.content || "";
+    let extractedReasoning = "";
+
+    if (aiText.includes("<think>") && aiText.includes("</think>")) {
+      const segments = aiText.split("</think>");
+      extractedReasoning = segments[0].replace("<think>", "").trim();
+      aiText = segments[1].trim();
+    }
+
+    if (extractedReasoning) {
+      const intellectBlock = document.createElement("details");
+      intellectBlock.className = "intellect-block";
+      intellectBlock.open = false; 
+      
+      const intellectHdr = document.createElement("summary");
+      intellectHdr.className = "intellect-hdr";
+      intellectHdr.textContent = "Denkaufwand";
+      
+      const intellectContent = document.createElement("div");
+      intellectContent.className = "intellect-content";
+      intellectContent.textContent = extractedReasoning;
+      
+      intellectBlock.appendChild(intellectHdr);
+      intellectBlock.appendChild(intellectContent);
+      history.appendChild(intellectBlock);
+    }
+
+    const aiBubble = document.createElement("div");
+    aiBubble.className = "bubble ai";
+    const contentDOM = buildAIResponseDOM(aiText);
+    aiBubble.appendChild(contentDOM);
+    history.appendChild(aiBubble);
+    history.scrollTop = history.scrollHeight;
   }
 
-  let aiText = apiResponseData.choices[0].message.content || "";
-  let extractedReasoning = "";
+  el("aiSendBtn").addEventListener("click", () => {
+    const input = el("aiInput");
+    const text = input.value.trim();
+    if (text) {
+      input.value = "";
+      sendToAI(text);
+    }
+  });
 
-  // Reasoning Tags extrahieren
-  if (aiText.includes("<think>") && aiText.includes("</think>")) {
-    const segments = aiText.split("</think>");
-    extractedReasoning = segments[0].replace("<think>", "").trim();
-    aiText = segments[1].trim();
-  }
+  el("aiInput").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") el("aiSendBtn").click();
+  });
 
-  // Denkaufwand-Block generieren, falls Reasoning stattfand
-  if (extractedReasoning) {
-    const intellectBlock = document.createElement("details");
-    intellectBlock.className = "intellect-block";
-    intellectBlock.open = false; 
-    
-    const intellectHdr = document.createElement("summary");
-    intellectHdr.className = "intellect-hdr";
-    intellectHdr.textContent = "Denkaufwand";
-    
-    const intellectContent = document.createElement("div");
-    intellectContent.className = "intellect-content";
-    intellectContent.textContent = extractedReasoning;
-    
-    intellectBlock.appendChild(intellectHdr);
-    intellectBlock.appendChild(intellectContent);
-    history.appendChild(intellectBlock);
-  }
-
-  // Finale Ausgabe rendern (inkl. Code-Canvas)
-  const aiBubble = document.createElement("div");
-  aiBubble.className = "bubble ai";
-  
-  // DOM Nodes anhängen
-  const contentDOM = buildAIResponseDOM(aiText);
-  aiBubble.appendChild(contentDOM);
-  history.appendChild(aiBubble);
-  history.scrollTop = history.scrollHeight;
-}
-
-/* --- EVENT REGISTRATION --- */
-el("aiSendBtn").addEventListener("click", () => {
-  const input = el("aiInput");
-  const text = input.value.trim();
-  if (text) {
-    input.value = "";
-    sendToAI(text);
-  }
-});
-
-el("aiInput").addEventListener("keypress", (e) => {
-  if (e.key === "Enter") el("aiSendBtn").click();
 });
 </script>
 </body>
