@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-<title>Two Ball 3D — V2</title>
+<title>Two Ball 3D — Version 2</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -47,9 +47,7 @@ button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
 
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px 120px}
 
-/* =========================================
-   LIQUID GLASS & LUPEN HOVER CLASSES
-   ========================================= */
+/* LIQUID GLASS & LUPEN HOVER CLASSES */
 .glass {
   background: var(--glass-bg); backdrop-filter: blur(25px) saturate(180%); -webkit-backdrop-filter: blur(25px) saturate(180%);
   border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
@@ -85,24 +83,19 @@ button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
 iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 .game-bar{padding:12px 18px; display:flex;align-items:center;justify-content:space-between;border-radius:0 0 var(--r) var(--r); border-top: none;}
 
-/* MAIN GRID */
+/* MAIN GRID & TABS */
 .main-grid{margin-top:20px;display:grid;gap:20px;grid-template-columns:1fr 340px}
 @media (max-width:900px){.main-grid{grid-template-columns:1fr}}
 .panel{padding:24px;border-radius:var(--r)}
 .panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .panel-hdr h2{font-size:.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--t)}
-
-/* TABS */
 .tab-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;background:rgba(0,0,0,0.2);padding:6px;border-radius:16px;}
-.tab-btn{
-  min-height:38px; font-size:.7rem;font-weight:700;text-transform:uppercase;border-radius:12px;
-  transition:all .2s; color: var(--m2); background: transparent; border: none;
-}
+.tab-btn{min-height:38px; font-size:.7rem;font-weight:700;text-transform:uppercase;border-radius:12px;transition:all .2s; color: var(--m2); background: transparent; border: none;}
 .tab-btn.active{color:#fff;background:var(--glass-bg);box-shadow:0 4px 12px rgba(0,0,0,0.2); border: 1px solid var(--glass-border);}
 .tab-panel{display:none; animation: fadeIn 0.3s ease;}.tab-panel.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
-/* FORMS (iOS Look) */
+/* FORMS */
 .field{margin-top:14px}
 .field-label{display:block;font-size:.75rem;font-weight:600;text-transform:uppercase;color:var(--m2);margin-bottom:6px; margin-left: 4px;}
 .field input,.field select{
@@ -113,27 +106,14 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 .field input:focus,.field select:focus{outline:none;border-color:var(--accent); background: rgba(0,0,0,0.3); box-shadow: 0 0 0 3px rgba(10,132,255,0.2);}
 .field select option { background: #1a1a26; color: #fff; }
 
-/* =========================================
-   QUICK AI CHAT (SCHWEBEND UNTEN LINKS)
-   ========================================= */
-.ai-toggle-btn {
-  position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 64px; height: 64px; border-radius: 50%;
-  padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
-}
+/* QUICK AI CHAT */
+.ai-toggle-btn {position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 64px; height: 64px; border-radius: 50%; padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;}
 .ai-toggle-btn svg { color: var(--accent); transition: transform 0.3s ease; }
 .ai-toggle-btn:hover svg { transform: rotate(15deg) scale(1.1); }
-
-.ai-chat-window {
-  position: fixed; bottom: 95px; left: 20px; width: min(350px, calc(100vw - 40px)); height: 480px; z-index: 60;
-  border-radius: 24px; display: none; flex-direction: column; padding: 20px; transform-origin: bottom left;
-}
+.ai-chat-window {position: fixed; bottom: 95px; left: 20px; width: min(350px, calc(100vw - 40px)); height: 480px; z-index: 60; border-radius: 24px; display: none; flex-direction: column; padding: 20px; transform-origin: bottom left;}
 .ai-chat-window.open { display: flex; animation: popUpLeft 0.3s cubic-bezier(0.2,0.8,0.2,1); }
 @keyframes popUpLeft { from{opacity:0; transform:scale(0.9) translateY(20px)} to{opacity:1; transform:scale(1) translateY(0)} }
-
-.chat-container {
-  display: flex; flex-direction: column; gap: 12px; flex: 1;
-  overflow-y: auto; padding: 10px 5px; margin-bottom: 12px;
-}
+.chat-container {display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; padding: 10px 5px; margin-bottom: 12px;}
 .chat-container::-webkit-scrollbar { width: 6px; }
 .chat-container::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
 .chat-bubble { padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; animation: slideIn 0.3s cubic-bezier(0.2,0.8,0.2,1); }
@@ -146,24 +126,40 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 .dot:nth-child(2) { animation-delay: -0.16s; }
 @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
-/* macOS STYLE FLOAT MENU (LOGIN) */
+/* FLOAT MENU (KONTROLLZENTRUM) */
 .float-menu{position:fixed;right:20px;bottom:20px;z-index:50}
-.menu-drop{
-  position:absolute;right:0;bottom:70px;width:340px; padding:24px;
-  border-radius:24px; display:none; transform-origin: bottom right;
-}
+.menu-drop{position:absolute;right:0;bottom:70px;width:340px; padding:24px; border-radius:24px; display:none; transform-origin: bottom right;}
 .menu-drop.open{display:block; animation: popUpRight 0.3s cubic-bezier(0.2,0.8,0.2,1);}
 @keyframes popUpRight { from{opacity:0; transform:scale(0.9) translateY(20px)} to{opacity:1; transform:scale(1) translateY(0)} }
 .menu-drop-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.menu-drop-hdr h3{font-size:1.1rem;font-weight:700;}
 .sec-label{font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--m);margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--glass-border)}
-.row{display:flex;gap:10px}
 
-/* OVERLAYS */
-.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5); backdrop-filter: blur(10px); display:none;align-items:center;justify-content:center;padding:20px}
+/* OVERLAYS & FULL SCREEN AUTH SYSTEM */
+.overlay{
+  position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+  display:none;align-items:center;justify-content:center;padding:20px; animation: fadeInOverlay 0.4s ease;
+}
+@keyframes fadeInOverlay { from{opacity:0} to{opacity:1} }
 .overlay.show{display:flex}
 .modal{width:min(480px,100%); padding:30px;border-radius:24px}
 .modal h2{font-size:1.3rem;font-weight:800;margin-bottom:16px}
+
+/* FULL PAGE AUTH MODAL */
+.auth-page {
+  width: min(900px, 100%); min-height: 550px; border-radius: 28px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
+  animation: authPop 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative;
+}
+@keyframes authPop { from{opacity:0; transform:scale(0.95) translateY(30px)} to{opacity:1; transform:scale(1) translateY(0)} }
+@media (max-width: 768px) { .auth-page { grid-template-columns: 1fr; } .auth-left-info { display: none !important; } }
+.auth-left-info { background: linear-gradient(145deg, rgba(10,132,255,0.1), rgba(94,92,230,0.05)); padding: 40px; border-right: 1px solid var(--glass-border); display: flex; flex-direction: column; justify-content: center; }
+.auth-right-form { padding: 40px; display: flex; flex-direction: column; justify-content: center; position: relative; background: rgba(0,0,0,0.2); }
+.auth-features { display: flex; flex-direction: column; gap: 24px; margin-top: 30px; }
+.feature-item { display: flex; gap: 16px; align-items: center; }
+.feature-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(10,132,255,0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.auth-title-large { font-size: 2rem; font-weight: 800; background: linear-gradient(90deg, #fff, var(--m2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.auth-close-trigger { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; padding:0; }
+.auth-toggle-link { color: var(--accent); font-weight: 700; text-decoration: none; cursor: pointer; }
+.auth-toggle-link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -189,12 +185,86 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
   </div>
 </div>
 
+<div class="overlay" id="authOverlay">
+  <div class="glass auth-page">
+    <div class="auth-left-info">
+      <h2 class="auth-title-large">Tritt der Liga bei.</h2>
+      <p style="color:var(--m2); margin-top:10px; font-size:1rem; line-height:1.6;">Erstelle ein kostenloses Konto, um deine Rekorde zu speichern und exklusive Features freizuschalten.</p>
+      
+      <div class="auth-features">
+        <div class="feature-item hover-lupe">
+          <div class="feature-icon">🏆</div>
+          <div>
+            <h4 style="font-weight:700; font-size:1rem; color:var(--t);">Globale Highscores</h4>
+            <p style="color:var(--m); font-size:0.85rem;">Sichere dir deinen Platz auf dem offiziellen Leaderboard.</p>
+          </div>
+        </div>
+        <div class="feature-item hover-lupe">
+          <div class="feature-icon">💎</div>
+          <div>
+            <h4 style="font-weight:700; font-size:1rem; color:var(--t);">Wallet & Quests</h4>
+            <p style="color:var(--m); font-size:0.85rem;">Verdiene echtes Guthaben durch tägliche Quests.</p>
+          </div>
+        </div>
+        <div class="feature-item hover-lupe">
+          <div class="feature-icon">🤖</div>
+          <div>
+            <h4 style="font-weight:700; font-size:1rem; color:var(--t);">Premium KI-Support</h4>
+            <p style="color:var(--m); font-size:0.85rem;">Unlimitierter Zugriff auf die Groq AI zur Spielhilfe.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="auth-right-form">
+      <button class="btn glass hover-lupe auth-close-trigger" id="closeAuthPage">✕</button>
+      
+      <div id="loginFormSub">
+        <h3 style="font-size:1.6rem; font-weight:800; margin-bottom:8px;">Willkommen zurück</h3>
+        <p style="color:var(--m2); font-size:0.9rem; margin-bottom:24px;">Melde dich mit deinen Accountdaten an.</p>
+        
+        <div class="field">
+          <label class="field-label">Benutzername</label>
+          <input type="text" placeholder="dein_name" autocomplete="username">
+        </div>
+        <div class="field">
+          <label class="field-label">Passwort</label>
+          <input type="password" placeholder="••••••••••••" autocomplete="current-password">
+        </div>
+        
+        <button class="btn btn-w btn-full hover-lupe" style="margin-top:28px; padding:16px; font-size:1rem;">Anmelden</button>
+        <p style="color:var(--m2); font-size:0.9rem; text-align:center; margin-top:20px;">
+          Noch kein Konto? <a class="auth-toggle-link" id="switchToSignUp">Jetzt Registrieren</a>
+        </p>
+      </div>
+
+      <div id="signUpFormSub" style="display:none;">
+        <h3 style="font-size:1.6rem; font-weight:800; margin-bottom:8px;">Konto erstellen</h3>
+        <p style="color:var(--m2); font-size:0.9rem; margin-bottom:24px;">Starte deine Karriere in der Liga.</p>
+        
+        <div class="field">
+          <label class="field-label">Benutzername wählen</label>
+          <input type="text" placeholder="Gamer Tag" autocomplete="username">
+        </div>
+        <div class="field">
+          <label class="field-label">Sicheres Passwort</label>
+          <input type="password" placeholder="Mind. 8 Zeichen" autocomplete="new-password">
+        </div>
+        
+        <button class="btn btn-w btn-full hover-lupe" style="margin-top:28px; padding:16px; font-size:1rem;">Konto registrieren</button>
+        <p style="color:var(--m2); font-size:0.9rem; text-align:center; margin-top:20px;">
+          Bereits registriert? <a class="auth-toggle-link" id="switchToLogin">Einloggen</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
   <header class="topbar">
     <h1>Two Ball 3D</h1>
     <div style="display:flex;gap:10px;align-items:center;">
       <span class="countdown" id="countdown"></span>
-      <button class="btn glass hover-lupe" id="focusGameButton">Fokus</button>
       <button class="btn glass hover-lupe" id="fullscreenButton">Vollbild</button>
     </div>
   </header>
@@ -208,6 +278,10 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
         <span style="display:inline-block;width:10px;height:10px;background:var(--ok);border-radius:50%;box-shadow:0 0 10px var(--ok);"></span>
         <span style="font-weight:700;font-size:0.85rem">Game Engine Ready</span>
       </div>
+      <button class="btn glass hover-lupe" id="refreshGameButton" style="padding:8px 14px;font-size:0.8rem; gap:6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        Neu laden
+      </button>
     </div>
   </section>
 
@@ -240,10 +314,10 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 
       <div class="tab-panel" id="tab-quests">
         <p style="color:var(--m2);font-size:0.85rem">Jede Quest bringt Guthaben.</p>
-        </div>
+      </div>
 
       <div class="tab-panel" id="tab-balance">
-        <div class="glass" style="padding:16px;border-radius:16px;text-align:center">
+        <div class="glass hover-lupe" style="padding:16px;border-radius:16px;text-align:center">
           <div style="color:var(--m2);font-size:0.8rem;text-transform:uppercase;font-weight:700">Verfügbar</div>
           <div style="font-size:1.8rem;font-weight:800;color:var(--ok);margin-top:5px">0,00 €</div>
         </div>
@@ -258,9 +332,7 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 </div>
 
 <button class="btn glass hover-lupe ai-toggle-btn" id="aiChatToggle">
-  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-  </svg>
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
 </button>
 
 <div class="glass ai-chat-window" id="aiChatWindow">
@@ -270,12 +342,12 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
   </div>
   
   <div class="chat-container" id="chatContainer">
-    <div class="chat-bubble chat-ai">Hey! Ich bin deine Groq-AI. Frag mich nach Tipps zum Spiel oder was auch immer du willst!</div>
+    <div class="chat-bubble chat-ai">Hey! Ich bin deine rasante Groq-KI. Frag mich alles zum Spiel!</div>
   </div>
   <div class="typing-dots" id="aiTyping"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
   
   <div style="display:flex;gap:8px;margin-top:auto">
-    <input type="text" id="aiInput" class="glass" placeholder="Frag mich..." style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--glass-border);color:var(--t);background:rgba(0,0,0,0.2);outline:none;">
+    <input type="text" id="aiInput" class="glass" placeholder="Nachricht an KI..." style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--glass-border);color:var(--t);outline:none;">
     <button id="aiSend" class="btn btn-w hover-lupe" style="border-radius:12px;padding:0 16px">➤</button>
   </div>
 </div>
@@ -283,15 +355,14 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 <div class="float-menu">
   <button class="btn glass hover-lupe" id="menuToggle" style="padding:14px 24px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,0.5)">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-    Account
+    System
   </button>
   
   <div class="menu-drop glass" id="menuPanel">
     <div class="menu-drop-hdr">
-      <h3>Kontrollzentrum</h3>
+      <h3>Einstellungen</h3>
       <button class="btn glass hover-lupe" id="menuClose" style="padding:6px 12px;border-radius:10px">✕</button>
     </div>
-    
     <div class="sec-label">Darstellung</div>
     <div class="field" style="margin-top:0">
       <select id="themeSelect">
@@ -299,24 +370,14 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
         <option value="light">Apple Light Glass</option>
       </select>
     </div>
-
-    <div class="sec-label">Account Login</div>
-    <div class="field" style="margin-top:0">
-      <input type="text" placeholder="Benutzername" />
-    </div>
-    <div class="field">
-      <input type="password" placeholder="Passwort" />
-    </div>
-    <div class="row" style="margin-top:16px">
-      <button class="btn btn-w hover-lupe" style="flex:1">Anmelden</button>
-      <button class="btn glass hover-lupe" style="flex:1">Registrieren</button>
-    </div>
+    <div class="sec-label">Account</div>
+    <button class="btn btn-w btn-full hover-lupe" id="openAuthPageBtn">Anmelden / Registrieren</button>
   </div>
 </div>
 
 <script>
 /* =======================================
-   UI & TAB LOGIK
+   ALLGEMEINE UI LOGIK
    ======================================= */
 const el = id => document.getElementById(id);
 
@@ -330,64 +391,64 @@ themeSelect.addEventListener("change", (e) => {
   localStorage.setItem("twoball-theme", e.target.value);
 });
 
-// Menu Toggle
-const menuToggle = el("menuToggle");
-const menuPanel = el("menuPanel");
+// Menü Toggle
 const toggleMenu = (force) => {
-  const isOpen = force !== undefined ? force : !menuPanel.classList.contains("open");
-  if(isOpen) menuPanel.classList.add("open"); else menuPanel.classList.remove("open");
+  const isOpen = force !== undefined ? force : !el("menuPanel").classList.contains("open");
+  if(isOpen) el("menuPanel").classList.add("open"); else el("menuPanel").classList.remove("open");
 };
-menuToggle.addEventListener("click", () => toggleMenu());
+el("menuToggle").addEventListener("click", () => toggleMenu());
 el("menuClose").addEventListener("click", () => toggleMenu(false));
 
 // Tabs
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); });
-    btn.classList.add("active");
-    const target = el("tab-" + btn.dataset.tab);
-    target.classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active"); el("tab-" + btn.dataset.tab).classList.add("active");
   });
 });
 
 // Init
-setTimeout(() => el("loadingOverlay").classList.remove("show"), 800);
+setTimeout(() => el("loadingOverlay").classList.remove("show"), 600);
 el("acceptRulesButton").addEventListener("click", () => el("introModal").classList.remove("show"));
-el("focusGameButton").addEventListener("click", () => el("gameFrame").focus());
-el("fullscreenButton").addEventListener("click", ()=>{
-  if(!document.fullscreenElement) el("gameFrame").requestFullscreen?.().catch(()=>{});
-  else document.exitFullscreen?.();
-});
+el("fullscreenButton").addEventListener("click", ()=>{ if(!document.fullscreenElement) el("gameFrame").requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); });
 
 /* =======================================
-   QUICK AI - GROQ API CHAT ENGINE
+   NEUE FEATURES: REFRESH & AUTH MODAL
    ======================================= */
-// Schwebendes KI Fenster Toggle
-const aiChatToggle = el("aiChatToggle");
-const aiChatWindow = el("aiChatWindow");
-const aiChatClose = el("aiChatClose");
+// Game Refresh (Lädt iframe src neu)
+el("refreshGameButton").addEventListener("click", () => {
+  const iframe = el("gameFrame");
+  const tempSrc = iframe.src;
+  iframe.src = "about:blank"; // Force clean state
+  setTimeout(() => { iframe.src = tempSrc; }, 50); // Reload
+});
 
+// Auth Page Logik
+const authOverlay = el("authOverlay");
+el("openAuthPageBtn").addEventListener("click", () => { toggleMenu(false); authOverlay.classList.add("show"); });
+el("closeAuthPage").addEventListener("click", () => authOverlay.classList.remove("show"));
+
+el("switchToSignUp").addEventListener("click", (e) => { e.preventDefault(); el("loginFormSub").style.display="none"; el("signUpFormSub").style.display="block"; });
+el("switchToLogin").addEventListener("click", (e) => { e.preventDefault(); el("signUpFormSub").style.display="none"; el("loginFormSub").style.display="block"; });
+
+/* =======================================
+   QUICK AI - GROQ API LOGIK (FIXED)
+   ======================================= */
 const toggleAiChat = (force) => {
-  const isOpen = force !== undefined ? force : !aiChatWindow.classList.contains("open");
-  if(isOpen) {
-    aiChatWindow.classList.add("open");
-    el("aiInput").focus();
-  } else {
-    aiChatWindow.classList.remove("open");
-  }
+  const isOpen = force !== undefined ? force : !el("aiChatWindow").classList.contains("open");
+  if(isOpen) { el("aiChatWindow").classList.add("open"); el("aiInput").focus(); } 
+  else el("aiChatWindow").classList.remove("open");
 };
-aiChatToggle.addEventListener("click", () => toggleAiChat());
-aiChatClose.addEventListener("click", () => toggleAiChat(false));
+el("aiChatToggle").addEventListener("click", () => toggleAiChat());
+el("aiChatClose").addEventListener("click", () => toggleAiChat(false));
 
-// AI Chat API Logik
 const aiInput = el("aiInput");
-const aiSend = el("aiSend");
 const chatContainer = el("chatContainer");
 const aiTyping = el("aiTyping");
 
-// GROQ SETUP (Funktioniert jetzt perfekt)
-const KI_API_KEY = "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"; 
+// Dein neuer API Key
+const KI_API_KEY = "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"; 
 const KI_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 async function typeWriter(element, text, speed = 12) {
@@ -411,24 +472,19 @@ function addBubble(text, sender) {
 async function handleAIChat() {
   const text = aiInput.value.trim();
   if(!text) return;
-  
   addBubble(text, "user");
   aiInput.value = "";
-  
   aiTyping.style.display = "block";
   chatContainer.scrollTop = chatContainer.scrollHeight;
 
   try {
     const response = await fetch(KI_API_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${KI_API_KEY}`
-      },
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${KI_API_KEY}` },
       body: JSON.stringify({
-        model: "llama3-8b-8192", // Groq Modell (Rasant schnell!)
+        model: "llama3-8b-8192", // Groq's schnellstes Model
         messages: [
-          {role: "system", content: "Du bist ein cooler Gaming-Assistent. Antworte in 1-2 Sätzen. Sprich deutsch."},
+          {role: "system", content: "Du bist ein cooler KI-Assistent für das Spiel Two Ball 3D. Antworte in 1-2 kurzen, freundlichen Sätzen auf Deutsch."},
           {role: "user", content: text}
         ],
         max_tokens: 150
@@ -437,19 +493,23 @@ async function handleAIChat() {
 
     const data = await response.json();
     aiTyping.style.display = "none";
-    
-    let antwortText = data.choices ? data.choices[0].message.content : "Fehler im System!";
-    const aiBubble = addBubble("", "ai");
-    await typeWriter(aiBubble, antwortText);
+
+    // Fehlerbehandlung falls Groq einen Error wirft (z.B. falscher Key)
+    if (data.error) {
+      await typeWriter(addBubble("", "ai"), "Groq API Fehler: " + data.error.message);
+      return;
+    }
+
+    let antwortText = data.choices ? data.choices[0].message.content : "Fehler beim Lesen der API.";
+    await typeWriter(addBubble("", "ai"), antwortText);
 
   } catch (error) {
     aiTyping.style.display = "none";
-    const errBubble = addBubble("", "ai");
-    await typeWriter(errBubble, "Uups! Verbindung zu Groq fehlgeschlagen.");
+    await typeWriter(addBubble("", "ai"), "Ups! Netzwerkfehler. Überprüfe die Verbindung zu Groq.");
   }
 }
 
-aiSend.addEventListener("click", handleAIChat);
+el("aiSend").addEventListener("click", handleAIChat);
 aiInput.addEventListener("keypress", (e) => { if(e.key === "Enter") handleAIChat(); });
 </script>
 </body>
