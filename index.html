@@ -197,11 +197,19 @@ iframe{width:100%;height:66vh;min-height:460px;border:0;display:block}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 
 @media (max-width:640px){iframe{height:52vh;min-height:300px}.topbar h1{font-size:.95rem}}
+
+/* iPad-Optimierung für den 468x60 Banner */
+.adsterra-banner-responsive {
+  margin: 20px auto; 
+  text-align: center; 
+  max-width: 100%;
+  overflow: hidden;
+}
+.adsterra-banner-responsive iframe {
+  max-width: 100% !important;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7143891382568725" crossorigin="anonymous"></script>
-
 </head>
 <body>
 
@@ -274,16 +282,23 @@ iframe{width:100%;height:66vh;min-height:460px;border:0;display:block}
   <div class="banner" id="messageBanner"><span id="messageText"></span></div>
 
   <div style="margin: 20px auto; text-align: center; max-width: 100%;">
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-7143891382568725"
-         data-ad-slot="5023942560"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>
-         (adsbygoogle = window.adsbygoogle || []).push({});
-    </script>
+    <script async="async" data-cfasync="false" src="https://pl29784253.effectivecpmnetwork.com/e545c2d2615c30d44806236af69da4e8/invoke.js"></script>
+    <div id="container-e545c2d2615c30d44806236af69da4e8"></div>
   </div>
+
+  <div class="adsterra-banner-responsive">
+    <script>
+      atOptions = {
+        'key' : 'ee85f9345c9bed15355b8d149b66a617',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : 468,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/ee85f9345c9bed15355b8d149b66a617/invoke.js"></script>
+  </div>
+
   <div class="main-grid">
     <section class="panel">
       <div class="panel-hdr">
@@ -605,5 +620,8 @@ window.addEventListener("resize", recalcCenter);
 window.addEventListener("orientationchange", ()=> setTimeout(recalcCenter,300));
 detectControlAvailability();
 </script>
+
+<script src="https://pl29784255.effectivecpmnetwork.com/e3/66/f7/e366f79f607f62c522bafc42ae93eeae.js"></script>
+
 </body>
 </html>
