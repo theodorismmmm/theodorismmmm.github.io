@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-<title>Two Ball 3D — Version 2</title>
+<title>Two Ball 3D — Premium Edition</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -39,7 +39,7 @@ body{
   background-color: var(--bg); background-image: var(--bg-gradient); background-attachment: fixed;
   color: var(--t); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Helvetica, sans-serif;
   font-size: 15px; line-height: 1.5; min-height: 100%; -webkit-font-smoothing: antialiased;
-  -webkit-user-select: none; user-select: none; transition: background-color 0.5s ease;
+  -webkit-user-select: none; user-select: none; transition: background-color 0.4s ease, color 0.4s ease;
 }
 h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
@@ -50,7 +50,7 @@ button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
 /* LIQUID GLASS & LUPEN HOVER CLASSES */
 .glass {
   background: var(--glass-bg); backdrop-filter: blur(25px) saturate(180%); -webkit-backdrop-filter: blur(25px) saturate(180%);
-  border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); transition: background 0.4s ease, border-color 0.4s ease;
 }
 .hover-lupe { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
 .hover-lupe:hover {
@@ -72,6 +72,7 @@ button,input,select{font:inherit;cursor:pointer; font-family: inherit;}
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   padding:12px 20px;font-size:.9rem;font-weight:600; border-radius: 14px; color: var(--t);
 }
+.btn-icon { padding: 12px; border-radius: 50%; width: 44px; height: 44px; }
 .btn-w{
   background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; box-shadow: 0 8px 20px rgba(10, 132, 255, 0.3);
 }
@@ -104,7 +105,6 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
   transition: all 0.2s ease; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
 }
 .field input:focus,.field select:focus{outline:none;border-color:var(--accent); background: rgba(0,0,0,0.3); box-shadow: 0 0 0 3px rgba(10,132,255,0.2);}
-.field select option { background: #1a1a26; color: #fff; }
 
 /* QUICK AI CHAT */
 .ai-toggle-btn {position: fixed; bottom: 20px; left: 20px; z-index: 60; width: 64px; height: 64px; border-radius: 50%; padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;}
@@ -128,13 +128,13 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 
 /* FLOAT MENU (KONTROLLZENTRUM) */
 .float-menu{position:fixed;right:20px;bottom:20px;z-index:50}
-.menu-drop{position:absolute;right:0;bottom:70px;width:340px; padding:24px; border-radius:24px; display:none; transform-origin: bottom right;}
+.menu-drop{position:absolute;right:0;bottom:70px;width:300px; padding:24px; border-radius:24px; display:none; transform-origin: bottom right;}
 .menu-drop.open{display:block; animation: popUpRight 0.3s cubic-bezier(0.2,0.8,0.2,1);}
 @keyframes popUpRight { from{opacity:0; transform:scale(0.9) translateY(20px)} to{opacity:1; transform:scale(1) translateY(0)} }
 .menu-drop-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .sec-label{font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--m);margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--glass-border)}
 
-/* OVERLAYS & FULL SCREEN AUTH SYSTEM */
+/* OVERLAYS & FULL PAGE AUTH MODAL */
 .overlay{
   position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
   display:none;align-items:center;justify-content:center;padding:20px; animation: fadeInOverlay 0.4s ease;
@@ -144,7 +144,6 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 .modal{width:min(480px,100%); padding:30px;border-radius:24px}
 .modal h2{font-size:1.3rem;font-weight:800;margin-bottom:16px}
 
-/* FULL PAGE AUTH MODAL */
 .auth-page {
   width: min(900px, 100%); min-height: 550px; border-radius: 28px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
   animation: authPop 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative;
@@ -265,6 +264,10 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
     <h1>Two Ball 3D</h1>
     <div style="display:flex;gap:10px;align-items:center;">
       <span class="countdown" id="countdown"></span>
+      
+      <button class="btn glass btn-icon hover-lupe" id="themeToggleBtn" title="Design wechseln"></button>
+      
+      <button class="btn glass hover-lupe" id="focusGameButton">Fokus</button>
       <button class="btn glass hover-lupe" id="fullscreenButton">Vollbild</button>
     </div>
   </header>
@@ -355,40 +358,43 @@ iframe{width:100%;height:60vh;min-height:460px;border:0;display:block}
 <div class="float-menu">
   <button class="btn glass hover-lupe" id="menuToggle" style="padding:14px 24px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,0.5)">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-    System
+    Account
   </button>
   
   <div class="menu-drop glass" id="menuPanel">
     <div class="menu-drop-hdr">
-      <h3>Einstellungen</h3>
+      <h3>System-Menü</h3>
       <button class="btn glass hover-lupe" id="menuClose" style="padding:6px 12px;border-radius:10px">✕</button>
     </div>
-    <div class="sec-label">Darstellung</div>
-    <div class="field" style="margin-top:0">
-      <select id="themeSelect">
-        <option value="dark">Apple Dark Glass</option>
-        <option value="light">Apple Light Glass</option>
-      </select>
-    </div>
-    <div class="sec-label">Account</div>
+    
+    <div class="sec-label">Accountverwaltung</div>
     <button class="btn btn-w btn-full hover-lupe" id="openAuthPageBtn">Anmelden / Registrieren</button>
   </div>
 </div>
 
 <script>
 /* =======================================
-   ALLGEMEINE UI LOGIK
+   ALLGEMEINE UI LOGIK & THEME TOGGLE
    ======================================= */
 const el = id => document.getElementById(id);
 
-// Themes
-const themeSelect = el("themeSelect");
-const savedTheme = localStorage.getItem("twoball-theme") || "dark";
-document.documentElement.setAttribute("data-theme", savedTheme);
-themeSelect.value = savedTheme;
-themeSelect.addEventListener("change", (e) => {
-  document.documentElement.setAttribute("data-theme", e.target.value);
-  localStorage.setItem("twoball-theme", e.target.value);
+// Theme Toggle Logik (Mit Icons)
+const themeBtn = el("themeToggleBtn");
+const updateThemeIcon = (theme) => {
+  themeBtn.innerHTML = theme === "dark" 
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+};
+
+let currentTheme = localStorage.getItem("twoball-theme") || "dark";
+document.documentElement.setAttribute("data-theme", currentTheme);
+updateThemeIcon(currentTheme);
+
+themeBtn.addEventListener("click", () => {
+  currentTheme = currentTheme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", currentTheme);
+  localStorage.setItem("twoball-theme", currentTheme);
+  updateThemeIcon(currentTheme);
 });
 
 // Menü Toggle
@@ -414,7 +420,7 @@ el("acceptRulesButton").addEventListener("click", () => el("introModal").classLi
 el("fullscreenButton").addEventListener("click", ()=>{ if(!document.fullscreenElement) el("gameFrame").requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); });
 
 /* =======================================
-   NEUE FEATURES: REFRESH & AUTH MODAL
+   GAME REFRESH & AUTH MODAL
    ======================================= */
 // Game Refresh (Lädt iframe src neu)
 el("refreshGameButton").addEventListener("click", () => {
