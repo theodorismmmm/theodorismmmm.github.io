@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-<title>Gemini AI — Liquid Glass Professional</title>
+<title>Two Ball - KI</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -95,8 +95,13 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 }
 .main-content.chat-open .ai-panel { width: 450px; opacity: 1; }
 
+/* Maximized Chat Mode */
+.main-content.chat-maximized .ai-panel { width: 100% !important; border-radius: var(--r); border-left: none; }
+.main-content.chat-maximized .game-area { display: none; }
+.main-content.chat-maximized .resize-handle { display: none; }
+
 @media (max-width: 900px) {
-  .main-content.chat-open .ai-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100% !important; z-index: 10; border-radius: var(--r); }
+  .main-content.chat-open .ai-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100% !important; z-index: 10; border-radius: var(--r); border-left: none; }
   .resize-handle { display: none !important; }
 }
 
@@ -237,10 +242,10 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
 <div class="app-wrap">
   <header class="glass topbar hover-fx">
-    <h1>Two Ball 3D</h1>
+    <h1>Two Ball - KI</h1>
     <div style="display:flex; gap:12px; align-items:center;">
       <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Black</button>
-      <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25); padding: 8px 14px;">Gemini AI</button>
+      <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25); padding: 8px 14px;">Quick Ai</button>
     </div>
   </header>
 
@@ -262,9 +267,11 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
       <div class="chat-hdr">
         <div class="chat-title">
           <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
-          Gemini AI
+          Quick Ai
         </div>
         <div style="display:flex; gap:8px; position:relative;">
+          <button class="btn-action" id="maximizeChatBtn" style="padding:4px 8px; font-size:1rem;" title="Fokus-Modus">⛶</button>
+          
           <button class="btn-action" id="headerMenuBtn" style="padding:4px 8px; font-size:1rem; border:none; background:transparent;">⋮</button>
           <div class="popup-menu top-menu" id="headerMenu">
             <button class="popup-item" id="newChatBtn" style="padding-left:14px;">
@@ -347,10 +354,17 @@ document.addEventListener("DOMContentLoaded", () => {
     mainContent.classList.toggle("chat-open");
     if (!mainContent.classList.contains("chat-open")) aiPanel.style.width = ""; 
   });
+  
+  el("maximizeChatBtn").addEventListener("click", () => {
+    mainContent.classList.toggle("chat-maximized");
+  });
+
   el("closeChatBtn").addEventListener("click", () => {
     mainContent.classList.remove("chat-open");
+    mainContent.classList.remove("chat-maximized");
     aiPanel.style.width = "";
   });
+  
   el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
 
   /* --- RESIZING --- */
@@ -470,13 +484,13 @@ document.addEventListener("DOMContentLoaded", () => {
         
         container.appendChild(canvas);
         const codeContent = canvas.querySelector('.code-content');
-        await typeHTML(codeContent, escapeHtml(code.trim()), 3); // Schnelles Tippen für Code
+        await typeHTML(codeContent, escapeHtml(code.trim()), 3); 
       } else if (part.trim() !== '') {
         const p = document.createElement('div');
         p.className = 'text-block';
         container.appendChild(p);
         let formattedText = escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-        await typeHTML(p, formattedText, 10); // Standard-Geschwindigkeit für Text
+        await typeHTML(p, formattedText, 10); 
       }
     }
   }
@@ -569,15 +583,12 @@ document.addEventListener("DOMContentLoaded", () => {
     aiContainer.appendChild(aiBubble);
     historyDOM.appendChild(aiContainer);
 
-    // Starte Tipp-Animation
     await buildAndTypeAIResponse(innerContent, aiTextRaw);
 
-    // Eingabefeld wieder freigeben
     sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1";
     inputField.disabled = false;
     inputField.focus();
 
-    // Regenerate Action Bar anfügen (erscheint erst nach dem Tippen)
     const actionPanel = document.createElement("div");
     actionPanel.className = "ai-actions";
     const regenBtn = document.createElement("button");
