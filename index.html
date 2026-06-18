@@ -115,9 +115,20 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 [data-theme="white"] .bubble.user { background: rgba(0, 0, 0, 0.04); }
 
 .bubble.ai { align-self: flex-start; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; width: 100%; max-width: 95%; }
-.text-block { margin-bottom: 8px; }
+.text-block { margin-bottom: 8px; min-height: 1.5em; }
 .text-block:last-child { margin-bottom: 0; }
 .text-block strong { font-weight: 600; color: var(--accent); }
+
+/* Typing Cursor Animation */
+.typing-active::after {
+  content: "▋";
+  display: inline-block;
+  vertical-align: baseline;
+  margin-left: 4px;
+  animation: cursorBlink 1s step-end infinite;
+  color: var(--accent);
+}
+@keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
 /* Regenerate Action Bar */
 .ai-actions { display: flex; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
@@ -389,12 +400,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("click", () => document.querySelectorAll(".popup-menu").forEach(m => m.classList.remove("show")));
 
-  /* --- AI SYSTEM, MEMORY & API --- */
+  /* --- AI SYSTEM, MEMORY & TYPEWRITER API --- */
   const GROQ_API_KEY = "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";
-  let conversationHistory = []; // Gedächtnis
+  let conversationHistory = []; 
   const historyDOM = el("chatHistory");
 
-  // Neuer Chat / Reset
   el("newChatBtn").addEventListener("click", () => {
     conversationHistory = [];
     historyDOM.innerHTML = '<div class="bubble ai">Neuer Chat gestartet. Bereit für Instruktionen.</div>';
@@ -404,11 +414,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function escapeHtml(text) { return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-  function buildAIResponseDOM(text) {
-    const container = document.createElement("div");
-    const parts = text.split(/(```[\s\S]*?```)/g);
+  // Async Typewriter Logic
+  async function typeHTML(el, htmlString, speed) {
+    el.innerHTML = "";
+    el.classList.add("typing-active");
+    let i = 0;
+    let text = "";
     
-    parts.forEach(part => {
+    while (i < htmlString.length) {
+      let isTagOrEntity = false;
+      if (htmlString.charAt(i) === "<") {
+        let tagEnd = htmlString.indexOf(">", i);
+        if (tagEnd !== -1) {
+           text += htmlString.substring(i, tagEnd + 1);
+           i = tagEnd + 1;
+           isTagOrEntity = true;
+        }
+      } else if (htmlString.charAt(i) === "&") {
+        let entEnd = htmlString.indexOf(";", i);
+        if (entEnd !== -1 && entEnd - i < 10) {
+           text += htmlString.substring(i, entEnd + 1);
+           i = entEnd + 1;
+           isTagOrEntity = true;
+        }
+      }
+      
+      if (!isTagOrEntity) {
+        text += htmlString.charAt(i);
+        i++;
+      }
+      
+      el.innerHTML = text;
+      if (!isTagOrEntity) {
+        if (speed > 0) await new Promise(r => setTimeout(r, speed));
+        historyDOM.scrollTop = historyDOM.scrollHeight;
+      }
+    }
+    el.classList.remove("typing-active");
+  }
+
+  async function buildAndTypeAIResponse(container, text) {
+    const parts = text.split(/(```[\s\S]*?```)/g);
+    for (const part of parts) {
       if (part.startsWith('```') && part.endsWith('```')) {
         const match = part.match(/```(\w*)\n([\s\S]*?)```/);
         const lang = match && match[1] ? match[1] : 'Code';
@@ -416,23 +463,29 @@ document.addEventListener("DOMContentLoaded", () => {
         
         const canvas = document.createElement('div');
         canvas.className = 'code-canvas';
-        canvas.innerHTML = `<div class="code-canvas-hdr"><span>${lang.toUpperCase()}</span><button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button></div><pre><code>${escapeHtml(code.trim())}</code></pre>`;
-        canvas.querySelector('.copy-btn').onclick = function() { navigator.clipboard.writeText(code.trim()); this.textContent = 'Kopiert!'; setTimeout(() => this.textContent = 'Kopieren', 2000); };
+        canvas.innerHTML = `<div class="code-canvas-hdr"><span>${lang.toUpperCase()}</span><button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button></div><pre><code class="code-content"></code></pre>`;
+        
+        const copyBtn = canvas.querySelector('.copy-btn');
+        copyBtn.onclick = function() { navigator.clipboard.writeText(code.trim()); this.textContent = 'Kopiert!'; setTimeout(() => this.textContent = 'Kopieren', 2000); };
+        
         container.appendChild(canvas);
+        const codeContent = canvas.querySelector('.code-content');
+        await typeHTML(codeContent, escapeHtml(code.trim()), 3); // Schnelles Tippen für Code
       } else if (part.trim() !== '') {
         const p = document.createElement('div');
         p.className = 'text-block';
-        p.innerHTML = escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
         container.appendChild(p);
+        let formattedText = escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        await typeHTML(p, formattedText, 10); // Standard-Geschwindigkeit für Text
       }
-    });
-    return container;
+    }
   }
 
   async function executeAIRequest(userText, isRegenerate = false) {
     const loading = el("aiLoading");
+    const sendBtn = el("aiSendBtn");
+    const inputField = el("aiInput");
     
-    // UI: User Message
     if (!isRegenerate) {
       const userBubble = document.createElement("div");
       userBubble.className = "bubble user";
@@ -441,15 +494,16 @@ document.addEventListener("DOMContentLoaded", () => {
       conversationHistory.push({ role: "user", content: userText });
     }
 
-    // Lock Model Selection
+    // UI & Model Lock
     el("modelTrigger").classList.add("disabled");
     el("modelTrigger").title = "Modell gesperrt. Neuen Chat über die 3 Punkte starten.";
+    sendBtn.style.pointerEvents = "none"; sendBtn.style.opacity = "0.5";
+    inputField.disabled = true;
 
     el("loadingStatusText").textContent = isReasoningModel || selectedModelKey === "auto" ? "Denkprozess aktiv..." : "Analysiere Daten...";
     loading.classList.add("active");
     historyDOM.scrollTop = historyDOM.scrollHeight;
 
-    // System Prompt Logik basierend auf ausgewähltem Modus
     let systemPrompt = "Du bist ein professioneller, direkter KI-Assistent. Schreibe sachlich und strukturiert auf Deutsch. Nutze keine Emojis. ";
     if (selectedMode === "code") {
       systemPrompt += "WICHTIG: Gib deine GESAMTE Antwort als einen einzigen Markdown-Code-Block aus. Verwende ``` am Anfang und Ende der Antwort.";
@@ -483,6 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
       errBubble.style.borderColor = "rgba(255,69,58,0.25)";
       errBubble.textContent = "Server-Verbindung fehlgeschlagen.";
       historyDOM.appendChild(errBubble);
+      sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false;
       historyDOM.scrollTop = historyDOM.scrollHeight;
       return;
     }
@@ -497,7 +552,6 @@ document.addEventListener("DOMContentLoaded", () => {
       aiTextRaw = segments[1].trim();
     }
 
-    // AI DOM Element
     const aiContainer = document.createElement("div");
     aiContainer.style.width = "100%";
 
@@ -510,9 +564,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const aiBubble = document.createElement("div");
     aiBubble.className = "bubble ai";
-    aiBubble.appendChild(buildAIResponseDOM(aiTextRaw));
+    const innerContent = document.createElement("div");
+    aiBubble.appendChild(innerContent);
+    aiContainer.appendChild(aiBubble);
+    historyDOM.appendChild(aiContainer);
 
-    // Regenerate Button Panel
+    // Starte Tipp-Animation
+    await buildAndTypeAIResponse(innerContent, aiTextRaw);
+
+    // Eingabefeld wieder freigeben
+    sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1";
+    inputField.disabled = false;
+    inputField.focus();
+
+    // Regenerate Action Bar anfügen (erscheint erst nach dem Tippen)
     const actionPanel = document.createElement("div");
     actionPanel.className = "ai-actions";
     const regenBtn = document.createElement("button");
@@ -520,15 +585,12 @@ document.addEventListener("DOMContentLoaded", () => {
     regenBtn.innerHTML = `↻ Neu generieren`;
     regenBtn.onclick = () => {
       aiContainer.remove();
-      conversationHistory.pop(); // Assistant Message entfernen
+      conversationHistory.pop(); 
       const lastUserEntry = conversationHistory[conversationHistory.length - 1];
       if(lastUserEntry) executeAIRequest(lastUserEntry.content, true);
     };
     actionPanel.appendChild(regenBtn);
     aiBubble.appendChild(actionPanel);
-
-    aiContainer.appendChild(aiBubble);
-    historyDOM.appendChild(aiContainer);
     historyDOM.scrollTop = historyDOM.scrollHeight;
   }
 
