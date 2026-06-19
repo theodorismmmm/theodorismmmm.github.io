@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-<title>Two Ball - KI & Game Creator</title>
+<title>Two Ball 3D</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -146,10 +146,6 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 .typing-active::after { content: "▋"; display: inline-block; vertical-align: baseline; margin-left: 4px; animation: cursorBlink 1s step-end infinite; color: var(--accent); }
 @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-.ai-actions { display: flex; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
-.action-btn-small { font-size: 0.75rem; color: var(--m); display: flex; align-items: center; gap: 4px; transition: color 0.2s; }
-.action-btn-small:hover { color: var(--t); }
-
 .code-canvas { background: rgba(0, 0, 0, 0.3); border-radius: 12px; margin: 12px 0; overflow: hidden; border: 1px solid var(--glass-border); display: flex; flex-direction: column; }
 [data-theme="white"] .code-canvas { background: rgba(0, 0, 0, 0.03); }
 .code-canvas-hdr { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: rgba(255, 255, 255, 0.04); font-size: 0.8rem; color: var(--m); font-family: monospace; border-bottom: 1px solid var(--glass-border); }
@@ -232,23 +228,22 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
   </defs>
 </svg>
 
-<!-- TUTORIAL MODAL -->
 <div class="modal-overlay" id="tutorialModal">
   <div class="glass modal-box">
     <div id="tutStep1">
       <div class="modal-icon">👋</div>
       <h3>Willkommen!</h3>
-      <p>Two Ball KI ist jetzt mehr als nur ein Spiel. Es ist deine persönliche Spiele-Entwicklungs-Station.</p>
+      <p>Two Ball 3D ist jetzt mehr als nur ein Spiel. Es ist deine persönliche Spiele-Entwicklungs-Station.</p>
     </div>
     <div id="tutStep2" style="display: none;">
       <div class="modal-icon">🎮</div>
       <h3>Zwei geniale Modi</h3>
-      <p>Klicke oben auf <strong>"Two Ball"</strong> um das klassische Spiel zu spielen. Wechsle zu <strong>"Game Creator"</strong>, um deine eigenen HTML-Spiele zu programmieren oder zu importieren!</p>
+      <p>Klicke oben auf <strong>"Two Ball 3D"</strong>, um das klassische Spiel zu spielen. Wechsle zu <strong>"Spiele-Entwickler"</strong>, um deine eigenen HTML-Spiele zu programmieren oder zu importieren!</p>
     </div>
     <div id="tutStep3" style="display: none;">
       <div class="modal-icon">✨</div>
-      <h3>Die Quick AI</h3>
-      <p>Öffne rechts den <strong>Quick AI Chat</strong>. Wähle ein kostenloses Modell aus und tippe z.B. <em>"Mach mir ein Snake Spiel"</em>. Der Code landet automatisch im Editor und du kannst sofort losspielen!</p>
+      <h3>Der KI-Assistent</h3>
+      <p>Öffne rechts den <strong>KI-Chat</strong>. Wähle ein Modell aus und tippe z. B. <em>"Mach mir ein Snake-Spiel"</em>. Der Code landet automatisch im Editor und du kannst sofort losspielen!</p>
     </div>
     
     <div class="tutorial-steps">
@@ -262,21 +257,20 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
   </div>
 </div>
 
-<!-- PREMIUM / PRO MODAL -->
 <div class="modal-overlay" id="premiumModal">
   <div class="glass modal-box">
     <div class="modal-icon">⭐</div>
-    <h3 style="color: var(--premium);" id="premiumModalTitle">Pro Aktivieren</h3>
+    <h3 style="color: var(--premium);" id="premiumModalTitle">Pro aktivieren</h3>
     
     <div id="premiumStep1">
-      <p id="premiumModalDesc">Schalte 20 Nachrichten pro Tag frei und nutze Premium KI-Modelle (wie GPT-5 Nano & Claude). Gib deinen Pro-Code ein.</p>
+      <p id="premiumModalDesc">Schalte 20 Nachrichten pro Tag frei und nutze Premium KI-Modelle. Gib deinen Pro-Code ein.</p>
       <input type="password" id="premiumCodeInput" class="chat-input" placeholder="Code (z.B. 123456)..." style="width: 100%; margin-bottom: 12px; text-align: center;">
-      <button class="btn-send" id="verifyCodeBtn" style="width: 100%; background: var(--premium); color: #000;">Code Prüfen</button>
+      <button class="btn-send" id="verifyCodeBtn" style="width: 100%; background: var(--premium); color: #000;">Code prüfen</button>
     </div>
 
     <div id="premiumStep2" style="display: none;">
-      <p>Code akzeptiert! Bitte hinterlege jetzt deinen PPQ API Key für die Pro-Modelle.</p>
-      <input type="password" id="premiumKeyInput" class="chat-input" placeholder="PPQ API Key..." style="width: 100%; margin-bottom: 12px; text-align: center;">
+      <p>Code akzeptiert! Bitte hinterlege jetzt deinen PPQ API-Schlüssel für die Pro-Modelle.</p>
+      <input type="password" id="premiumKeyInput" class="chat-input" placeholder="PPQ API-Schlüssel..." style="width: 100%; margin-bottom: 12px; text-align: center;">
       <button class="btn-send" id="saveKeyBtn" style="width: 100%; background: #32D74B; color: #000;">Speichern & Entsperren</button>
     </div>
 
@@ -287,30 +281,27 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 <input type="file" id="importCodeFile" accept=".html,.txt" style="display: none;">
 
 <div class="app-wrap">
-  <!-- TOP HEADER -->
   <header class="glass topbar hover-fx">
     <h1>
-      Two Ball - KI
-      <button class="btn-action" id="openTutorialBtn" style="font-size: 0.75rem; padding: 4px 8px; border-radius: 6px;">Tutorial 💡</button>
+      Two Ball 3D
+      <button class="btn-action" id="openTutorialBtn" style="font-size: 0.75rem; padding: 4px 8px; border-radius: 6px;">Anleitung 💡</button>
     </h1>
     
     <div style="display:flex; gap:10px; align-items:center;">
-      <!-- MODE CONTROLS -->
-      <button class="btn-action active-mode-btn" id="modePlayBtn">Two Ball</button>
-      <button class="btn-action" id="modeCreatorBtn">🎮 Game Creator</button>
+      <button class="btn-action active-mode-btn" id="modePlayBtn">Two Ball 3D</button>
+      <button class="btn-action" id="modeCreatorBtn">🎮 Spiele-Entwickler</button>
       
-      <!-- LIMIT & PRO BADGE -->
       <div class="limit-badge" id="limitDisplay" title="Klicke hier, um Pro zu aktivieren">
         <span id="limitText">Limit: 0/3</span>
       </div>
       <button class="pro-button" id="topProBtn">Pro aktivieren</button>
 
-      <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Theme</button>
+      <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Design wechseln</button>
       
       <span class="quickai-hint" id="quickAiHint">Probier mich aus ➔</span>
       <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25); padding: 8px 14px; display: flex; align-items: center; gap: 6px;">
         <svg style="width: 16px; height: 16px; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
-        Quick Ai
+        KI-Assistent
       </button>
     </div>
   </header>
@@ -324,19 +315,19 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
          <textarea class="code-editor-textarea" id="codeEditor" placeholder=" " autocomplete="off" spellcheck="false"></textarea>
          <div class="editor-placeholder">
            <h2>Dein Spiel-Editor ist leer</h2>
-           <p>Öffne rechts die <strong>Quick AI</strong> und lass dir ein Spiel programmieren<br>oder klicke unten auf "Importieren".</p>
+           <p>Öffne rechts den <strong>KI-Assistenten</strong> und lass dir ein Spiel programmieren<br>oder klicke unten auf "Code importieren".</p>
          </div>
       </div>
 
       <div class="game-controls">
         <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--m);">
           <span style="width:8px; height:8px; background:#32D74B; border-radius:50%;" id="statusDot"></span>
-          <span id="statusFrameText">Sandbox Active</span>
+          <span id="statusFrameText">Standard-Spiel aktiv</span>
         </div>
         
         <div style="display:flex; gap:8px;" id="frameControlButtons">
-          <button class="btn-action" id="reloadGameBtn">Reload Frame</button>
-          <button class="btn-action" id="importCodeBtn" style="display:none; border-color: var(--accent);">Importieren</button>
+          <button class="btn-action" id="reloadGameBtn">Spiel neu laden</button>
+          <button class="btn-action" id="importCodeBtn" style="display:none; border-color: var(--accent);">Code importieren</button>
           <button class="btn-action" id="runCodeBtn" style="display:none; background: var(--success); color:#000; font-weight: 600;">Abspielen ▷</button>
         </div>
       </div>
@@ -344,12 +335,11 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
     <div class="resize-handle" id="resizeHandle"></div>
 
-    <!-- AI PANEL -->
     <div class="ai-panel glass" id="aiPanel">
       <div class="chat-hdr">
         <div class="chat-title" id="chatPanelTitle">
           <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
-          Quick Ai
+          KI-Assistent
         </div>
         <div style="display:flex; gap:8px; position:relative;">
           <button class="btn-action" id="maximizeChatBtn" style="padding:4px 8px; font-size:1rem;" title="Fokus-Modus">⛶</button>
@@ -362,21 +352,21 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
       </div>
       
       <div class="chat-history" id="chatHistory">
-        <div class="bubble ai" id="welcomeMsg">Hallo! Ich bin deine Quick AI. Tippe einfach, was für ein Spiel du erstellen möchtest.</div>
+        <div class="bubble ai" id="welcomeMsg">Hallo! Ich bin dein KI-Assistent. Tippe einfach ein, welches Spiel ich für dich programmieren soll.</div>
       </div>
 
       <div style="padding: 0 20px;">
         <div class="loading-indicator" id="aiLoading">
           <div class="shimmer-line"></div>
-          <span id="loadingStatusText">KI überlegt...</span>
+          <span id="loadingStatusText">KI denkt nach...</span>
         </div>
       </div>
 
       <div class="chat-input-area">
         <div class="custom-select-container">
-          <button class="select-trigger" id="modelTrigger" title="Modellauswahl">Auto</button>
+          <button class="select-trigger" id="modelTrigger" title="Modellauswahl">Automatisch</button>
           <div class="popup-menu" id="modelMenu">
-            <button class="popup-item selected" data-value="auto" data-short="Auto" data-premium="false"><span class="item-title">Auto</span><span class="item-sub">Beste Wahl</span></button>
+            <button class="popup-item selected" data-value="auto" data-short="Automatisch" data-premium="false"><span class="item-title">Automatisch</span><span class="item-sub">Beste Wahl</span></button>
             <div class="popup-divider"></div>
             <button class="popup-item" data-value="deepseek-r1" data-short="DeepSeek" data-premium="false" data-reason="true"><span class="item-title">DeepSeek R1</span></button>
             <button class="popup-item" data-value="llama-4-scout" data-short="Llama 4" data-premium="false" data-reason="false"><span class="item-title">Llama 4 Scout</span></button>
@@ -388,7 +378,7 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
           </div>
         </div>
 
-        <input type="text" class="chat-input" id="aiInput" placeholder="Erstelle mir ein Snake Spiel..." autocomplete="off">
+        <input type="text" class="chat-input" id="aiInput" placeholder="Programmiere ein Snake-Spiel..." autocomplete="off">
         <button class="btn-send" id="aiSendBtn">➤</button>
       </div>
     </div>
@@ -413,17 +403,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateLimitUI() {
     const maxAllowed = isPremiumUnlocked ? 20 : 3;
-    el("limitText").textContent = `Limit: ${currentUsage}/${maxAllowed}`;
+    const limitDisplay = el("limitDisplay");
+    const topProBtn = el("topProBtn");
+    const limitText = el("limitText");
+    
+    if (limitText) limitText.textContent = `Limit: ${currentUsage}/${maxAllowed}`;
     
     if (isPremiumUnlocked) {
-      el("topProBtn").style.display = "none";
-      el("limitDisplay").classList.remove("limit-warning");
-      el("limitDisplay").style.borderColor = "var(--success)";
+      if (topProBtn) topProBtn.style.display = "none";
+      if (limitDisplay) {
+        limitDisplay.classList.remove("limit-warning");
+        limitDisplay.style.borderColor = "var(--success)";
+      }
     } else {
       if (currentUsage >= maxAllowed) {
-        el("limitDisplay").classList.add("limit-warning");
+        if (limitDisplay) limitDisplay.classList.add("limit-warning");
       } else {
-        el("limitDisplay").classList.remove("limit-warning");
+        if (limitDisplay) limitDisplay.classList.remove("limit-warning");
       }
     }
   }
@@ -432,59 +428,64 @@ document.addEventListener("DOMContentLoaded", () => {
   /* --- TUTORIAL LOGIC --- */
   let tutStep = 1;
   const showTutorial = () => {
-    el("tutorialModal").classList.add("show");
-    tutStep = 1; updateTutUI();
+    const modal = el("tutorialModal");
+    if(modal) {
+      modal.classList.add("show");
+      tutStep = 1; updateTutUI();
+    }
   };
   
   const updateTutUI = () => {
-    el("tutStep1").style.display = tutStep === 1 ? "block" : "none";
-    el("tutStep2").style.display = tutStep === 2 ? "block" : "none";
-    el("tutStep3").style.display = tutStep === 3 ? "block" : "none";
-    el("dot1").className = tutStep === 1 ? "tut-dot active" : "tut-dot";
-    el("dot2").className = tutStep === 2 ? "tut-dot active" : "tut-dot";
-    el("dot3").className = tutStep === 3 ? "tut-dot active" : "tut-dot";
-    el("tutNextBtn").textContent = tutStep === 3 ? "Verstanden, los geht's!" : "Weiter";
+    if(el("tutStep1")) el("tutStep1").style.display = tutStep === 1 ? "block" : "none";
+    if(el("tutStep2")) el("tutStep2").style.display = tutStep === 2 ? "block" : "none";
+    if(el("tutStep3")) el("tutStep3").style.display = tutStep === 3 ? "block" : "none";
+    if(el("dot1")) el("dot1").className = tutStep === 1 ? "tut-dot active" : "tut-dot";
+    if(el("dot2")) el("dot2").className = tutStep === 2 ? "tut-dot active" : "tut-dot";
+    if(el("dot3")) el("dot3").className = tutStep === 3 ? "tut-dot active" : "tut-dot";
+    if(el("tutNextBtn")) el("tutNextBtn").textContent = tutStep === 3 ? "Verstanden, los geht's!" : "Weiter";
   };
 
-  el("tutNextBtn").addEventListener("click", () => {
+  if(el("tutNextBtn")) el("tutNextBtn").addEventListener("click", () => {
     if(tutStep < 3) { tutStep++; updateTutUI(); } 
     else { el("tutorialModal").classList.remove("show"); localStorage.setItem("tut_seen", "true"); }
   });
-  el("tutSkipBtn").addEventListener("click", () => {
+  if(el("tutSkipBtn")) el("tutSkipBtn").addEventListener("click", () => {
     el("tutorialModal").classList.remove("show"); localStorage.setItem("tut_seen", "true");
   });
-  el("openTutorialBtn").addEventListener("click", showTutorial);
+  if(el("openTutorialBtn")) el("openTutorialBtn").addEventListener("click", showTutorial);
 
-  // Auto-show tutorial on first visit
   if(!localStorage.getItem("tut_seen")) { setTimeout(showTutorial, 500); }
 
   /* --- MODALS LOGIC --- */
   const openProModal = (reason = "upgrade") => {
-    el("premiumModal").classList.add("show");
-    el("premiumStep1").style.display = "block";
-    el("premiumStep2").style.display = "none";
-    
-    if(reason === "limit") {
-      el("premiumModalTitle").textContent = "Limit Erreicht!";
-      el("premiumModalDesc").textContent = "Du hast dein kostenloses Limit von 3 Nachrichten heute erreicht. Aktiviere Pro, um 20 Nachrichten und Premium KI-Modelle freizuschalten!";
-    } else {
-      el("premiumModalTitle").textContent = "Pro Aktivieren";
-      el("premiumModalDesc").textContent = "Schalte 20 Nachrichten pro Tag frei und nutze Premium KI-Modelle (wie GPT-5 Nano & Claude). Gib deinen Pro-Code ein.";
+    const pModal = el("premiumModal");
+    if(pModal) {
+      pModal.classList.add("show");
+      el("premiumStep1").style.display = "block";
+      el("premiumStep2").style.display = "none";
+      
+      if(reason === "limit") {
+        el("premiumModalTitle").textContent = "Limit erreicht!";
+        el("premiumModalDesc").textContent = "Du hast dein kostenloses Limit von 3 Nachrichten heute erreicht. Aktiviere Pro, um 20 Nachrichten und Premium KI-Modelle freizuschalten!";
+      } else {
+        el("premiumModalTitle").textContent = "Pro aktivieren";
+        el("premiumModalDesc").textContent = "Schalte 20 Nachrichten pro Tag frei und nutze Premium KI-Modelle. Gib deinen Pro-Code ein.";
+      }
     }
   };
 
-  el("limitDisplay").addEventListener("click", () => { if(!isPremiumUnlocked) openProModal(); });
-  el("topProBtn").addEventListener("click", () => openProModal("upgrade"));
-  el("closePremiumBtn").addEventListener("click", () => el("premiumModal").classList.remove("show"));
+  if(el("limitDisplay")) el("limitDisplay").addEventListener("click", () => { if(!isPremiumUnlocked) openProModal(); });
+  if(el("topProBtn")) el("topProBtn").addEventListener("click", () => openProModal("upgrade"));
+  if(el("closePremiumBtn")) el("closePremiumBtn").addEventListener("click", () => el("premiumModal").classList.remove("show"));
 
-  el("verifyCodeBtn").addEventListener("click", () => {
+  if(el("verifyCodeBtn")) el("verifyCodeBtn").addEventListener("click", () => {
     if (el("premiumCodeInput").value === "123456") {
       el("premiumStep1").style.display = "none";
       el("premiumStep2").style.display = "block";
     } else { alert("Ungültiger Pro-Code!"); }
   });
 
-  el("saveKeyBtn").addEventListener("click", () => {
+  if(el("saveKeyBtn")) el("saveKeyBtn").addEventListener("click", () => {
     const key = el("premiumKeyInput").value.trim();
     if (key) {
       storedPpqApiKey = key;
@@ -499,11 +500,11 @@ document.addEventListener("DOMContentLoaded", () => {
         item.classList.add("premium-unlocked");
       });
       alert("Pro erfolgreich aktiviert! Tageslimit erhöht.");
-    } else { alert("Bitte einen gültigen API Key eingeben."); }
+    } else { alert("Bitte einen gültigen API-Schlüssel eingeben."); }
   });
 
   /* --- THEME --- */
-  el("themeToggle").addEventListener("click", () => {
+  if(el("themeToggle")) el("themeToggle").addEventListener("click", () => {
     isWhiteTheme = !isWhiteTheme;
     document.documentElement.setAttribute("data-theme", isWhiteTheme ? "white" : "black");
   });
@@ -517,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
       
       el("gameFrame").style.display = "block";
       el("creatorWorkspace").style.display = "none";
-      el("statusFrameText").textContent = "Sandbox Active";
+      el("statusFrameText").textContent = "Standard-Spiel aktiv";
       el("statusDot").style.background = "#32D74B";
       
       el("reloadGameBtn").style.display = "inline-block";
@@ -531,7 +532,7 @@ document.addEventListener("DOMContentLoaded", () => {
       
       el("gameFrame").style.display = "none";
       el("creatorWorkspace").style.display = "flex";
-      el("statusFrameText").textContent = "Editor Mode";
+      el("statusFrameText").textContent = "Editor-Modus";
       el("statusDot").style.background = "var(--premium)";
       
       el("reloadGameBtn").style.display = "none";
@@ -541,11 +542,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  el("modePlayBtn").addEventListener("click", () => setAppMode("play"));
-  el("modeCreatorBtn").addEventListener("click", () => setAppMode("creator"));
+  if(el("modePlayBtn")) el("modePlayBtn").addEventListener("click", () => setAppMode("play"));
+  if(el("modeCreatorBtn")) el("modeCreatorBtn").addEventListener("click", () => setAppMode("creator"));
 
   /* --- RUN CODE --- */
-  el("runCodeBtn").addEventListener("click", () => {
+  if(el("runCodeBtn")) el("runCodeBtn").addEventListener("click", () => {
     const rawCode = el("codeEditor").value.trim();
     if (!rawCode) { alert("Der Editor ist leer! Lass die KI ein Spiel schreiben oder importiere Code."); return; }
     
@@ -554,19 +555,19 @@ document.addEventListener("DOMContentLoaded", () => {
       el("gameFrame").style.display = "block";
       el("gameFrame").srcdoc = rawCode;
       el("runCodeBtn").textContent = "⚙ Editor öffnen";
-      el("statusFrameText").textContent = "Custom Game Running";
+      el("statusFrameText").textContent = "Eigenes Spiel läuft";
       el("statusDot").style.background = "#32D74B";
     } else {
       el("gameFrame").style.display = "none";
       el("creatorWorkspace").style.display = "flex";
       el("runCodeBtn").textContent = "Abspielen ▷";
-      el("statusFrameText").textContent = "Editor Mode";
+      el("statusFrameText").textContent = "Editor-Modus";
       el("statusDot").style.background = "var(--premium)";
     }
   });
 
-  el("importCodeBtn").addEventListener("click", () => el("importCodeFile").click());
-  el("importCodeFile").addEventListener("change", (e) => {
+  if(el("importCodeBtn")) el("importCodeBtn").addEventListener("click", () => el("importCodeFile").click());
+  if(el("importCodeFile")) el("importCodeFile").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -584,21 +585,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const aiPanel = el("aiPanel");
   const quickAiHint = el("quickAiHint");
 
-  el("aiToggleBtn").addEventListener("click", () => {
-    mainContent.classList.toggle("chat-open");
-    if (!mainContent.classList.contains("chat-open")) aiPanel.style.width = ""; 
+  if(el("aiToggleBtn")) el("aiToggleBtn").addEventListener("click", () => {
+    if(mainContent) mainContent.classList.toggle("chat-open");
+    if (mainContent && !mainContent.classList.contains("chat-open")) { if(aiPanel) aiPanel.style.width = ""; }
     else if (quickAiHint) quickAiHint.style.display = "none"; 
   });
-  el("maximizeChatBtn").addEventListener("click", () => {
-    mainContent.classList.toggle("chat-maximized");
+  if(el("maximizeChatBtn")) el("maximizeChatBtn").addEventListener("click", () => {
+    if(mainContent) mainContent.classList.toggle("chat-maximized");
     if (quickAiHint) quickAiHint.style.display = "none";
   });
-  el("closeChatBtn").addEventListener("click", () => { mainContent.classList.remove("chat-open", "chat-maximized"); });
-  el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
+  if(el("closeChatBtn")) el("closeChatBtn").addEventListener("click", () => { if(mainContent) mainContent.classList.remove("chat-open", "chat-maximized"); });
+  if(el("reloadGameBtn")) el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
 
   /* --- DROPDOWN SETUP --- */
   function setupDropdown(triggerId, menuId, itemSelector, callback) {
     const trigger = el(triggerId); const menu = el(menuId);
+    if(!trigger || !menu) return;
     trigger.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll('.popup-menu').forEach(m => { if(m !== menu) m.classList.remove('show'); }); menu.classList.toggle("show"); });
     menu.querySelectorAll(itemSelector).forEach(item => {
       item.addEventListener("click", () => {
@@ -615,7 +617,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const headerMenuBtn = el("headerMenuBtn"); const headerMenu = el("headerMenu");
-  headerMenuBtn.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll('.popup-menu').forEach(m => { if(m !== headerMenu) m.classList.remove('show'); }); headerMenu.classList.toggle("show"); });
+  if(headerMenuBtn && headerMenu) {
+    headerMenuBtn.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll('.popup-menu').forEach(m => { if(m !== headerMenu) m.classList.remove('show'); }); headerMenu.classList.toggle("show"); });
+  }
   document.addEventListener("click", () => document.querySelectorAll(".popup-menu").forEach(m => m.classList.remove("show")));
 
   /* --- AI LOGIC --- */
@@ -623,39 +627,37 @@ document.addEventListener("DOMContentLoaded", () => {
   let conversationHistory = []; 
   const historyDOM = el("chatHistory");
 
-  el("newChatBtn").addEventListener("click", () => {
+  if(el("newChatBtn")) el("newChatBtn").addEventListener("click", () => {
     conversationHistory = [];
-    historyDOM.innerHTML = '<div class="bubble ai">Neuer Chat gestartet. Wie kann ich helfen?</div>';
+    if(historyDOM) historyDOM.innerHTML = '<div class="bubble ai">Neuer Chat gestartet. Wie kann ich helfen?</div>';
   });
 
   function escapeHtml(text) { return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-  async function typeHTML(el, htmlString, speed) {
-    el.innerHTML = ""; el.classList.add("typing-active");
+  async function typeHTML(element, htmlString, speed) {
+    element.innerHTML = ""; element.classList.add("typing-active");
     let i = 0; let text = "";
     while (i < htmlString.length) {
       let isTagOrEntity = false;
       if (htmlString.charAt(i) === "<") { let tagEnd = htmlString.indexOf(">", i); if (tagEnd !== -1) { text += htmlString.substring(i, tagEnd + 1); i = tagEnd + 1; isTagOrEntity = true; } } 
       else if (htmlString.charAt(i) === "&") { let entEnd = htmlString.indexOf(";", i); if (entEnd !== -1 && entEnd - i < 10) { text += htmlString.substring(i, entEnd + 1); i = entEnd + 1; isTagOrEntity = true; } }
       if (!isTagOrEntity) { text += htmlString.charAt(i); i++; }
-      el.innerHTML = text;
-      if (!isTagOrEntity) { if (speed > 0) await new Promise(r => setTimeout(r, speed)); historyDOM.scrollTop = historyDOM.scrollHeight; }
+      element.innerHTML = text;
+      if (!isTagOrEntity) { if (speed > 0) await new Promise(r => setTimeout(r, speed)); if(historyDOM) historyDOM.scrollTop = historyDOM.scrollHeight; }
     }
-    el.classList.remove("typing-active");
+    element.classList.remove("typing-active");
   }
 
   async function buildAndTypeAIResponse(container, text) {
-    const parts = text.split(/(```[\s\S]*?
-```)/g);
+    const parts = text.split(/(```[\s\S]*?```)/g);
     for (const part of parts) {
       if (part.startsWith('```') && part.endsWith('```')) {
-        const match = part.match(/```(\w*)\n([\s\S]*?)
-```/);
+        const match = part.match(/```(\w*)\n([\s\S]*?)```/);
         const lang = match && match[1] ? match[1] : 'Code';
         const code = match ? match[2] : part.slice(3, -3);
         
         if (appMode === "creator" && (lang.toLowerCase() === "html" || lang.toLowerCase() === "javascript" || lang.toLowerCase() === "xml")) {
-          el("codeEditor").value = code.trim();
+          if(el("codeEditor")) el("codeEditor").value = code.trim();
         }
 
         const canvas = document.createElement('div'); canvas.className = 'code-canvas';
@@ -675,11 +677,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const loading = el("aiLoading"); const sendBtn = el("aiSendBtn"); const inputField = el("aiInput");
     
-    const userBubble = document.createElement("div"); userBubble.className = "bubble user"; userBubble.textContent = userText;
-    historyDOM.appendChild(userBubble); conversationHistory.push({ role: "user", content: userText });
+    if(historyDOM) {
+      const userBubble = document.createElement("div"); userBubble.className = "bubble user"; userBubble.textContent = userText;
+      historyDOM.appendChild(userBubble); 
+    }
+    conversationHistory.push({ role: "user", content: userText });
 
-    sendBtn.style.pointerEvents = "none"; sendBtn.style.opacity = "0.5"; inputField.disabled = true;
-    loading.classList.add("active"); historyDOM.scrollTop = historyDOM.scrollHeight;
+    if(sendBtn) { sendBtn.style.pointerEvents = "none"; sendBtn.style.opacity = "0.5"; }
+    if(inputField) inputField.disabled = true;
+    if(loading) loading.classList.add("active"); 
+    if(historyDOM) historyDOM.scrollTop = historyDOM.scrollHeight;
 
     let systemPrompt = "Du bist ein professioneller KI-Assistent. ";
     if (appMode === "creator") {
@@ -707,13 +714,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response.ok) apiResponseData = await response.json();
     } catch (e) { console.warn(e); }
 
-    loading.classList.remove("active");
+    if(loading) loading.classList.remove("active");
 
     if (!apiResponseData) {
-      const errBubble = document.createElement("div"); errBubble.className = "bubble ai"; errBubble.style.borderColor = "rgba(255,69,58,0.25)";
-      errBubble.textContent = "Server-Verbindung fehlgeschlagen.";
-      historyDOM.appendChild(errBubble); sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false;
-      historyDOM.scrollTop = historyDOM.scrollHeight; return;
+      if(historyDOM) {
+        const errBubble = document.createElement("div"); errBubble.className = "bubble ai"; errBubble.style.borderColor = "rgba(255,69,58,0.25)";
+        errBubble.textContent = "Server-Verbindung fehlgeschlagen.";
+        historyDOM.appendChild(errBubble); historyDOM.scrollTop = historyDOM.scrollHeight;
+      }
+      if(sendBtn) { sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; }
+      if(inputField) inputField.disabled = false;
+      return;
     }
 
     currentUsage++; localStorage.setItem(getTodayKey(), currentUsage.toString()); updateLimitUI();
@@ -723,19 +734,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (aiTextRaw.includes("<think>")) aiTextRaw = aiTextRaw.split("</think>")[1].trim();
 
-    const aiContainer = document.createElement("div"); aiContainer.style.width = "100%";
-    const aiBubble = document.createElement("div"); aiBubble.className = "bubble ai";
-    const innerContent = document.createElement("div"); aiBubble.appendChild(innerContent);
-    aiContainer.appendChild(aiBubble); historyDOM.appendChild(aiContainer);
-    
-    await buildAndTypeAIResponse(innerContent, aiTextRaw);
+    if(historyDOM) {
+      const aiContainer = document.createElement("div"); aiContainer.style.width = "100%";
+      const aiBubble = document.createElement("div"); aiBubble.className = "bubble ai";
+      const innerContent = document.createElement("div"); aiBubble.appendChild(innerContent);
+      aiContainer.appendChild(aiBubble); historyDOM.appendChild(aiContainer);
+      
+      await buildAndTypeAIResponse(innerContent, aiTextRaw);
+    }
 
-    sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false; inputField.focus();
-    historyDOM.scrollTop = historyDOM.scrollHeight;
+    if(sendBtn) { sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; }
+    if(inputField) { inputField.disabled = false; inputField.focus(); }
+    if(historyDOM) historyDOM.scrollTop = historyDOM.scrollHeight;
   }
 
-  el("aiSendBtn").addEventListener("click", () => { const text = el("aiInput").value.trim(); if (text) { el("aiInput").value = ""; executeAIRequest(text); } });
-  el("aiInput").addEventListener("keypress", (e) => { if (e.key === "Enter") el("aiSendBtn").click(); });
+  if(el("aiSendBtn")) el("aiSendBtn").addEventListener("click", () => { 
+    if(!el("aiInput")) return;
+    const text = el("aiInput").value.trim(); 
+    if (text) { el("aiInput").value = ""; executeAIRequest(text); } 
+  });
+  
+  if(el("aiInput")) el("aiInput").addEventListener("keypress", (e) => { 
+    if (e.key === "Enter" && el("aiSendBtn")) el("aiSendBtn").click(); 
+  });
 });
 </script>
 </body>
