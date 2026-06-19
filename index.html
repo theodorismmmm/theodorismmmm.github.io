@@ -213,7 +213,6 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
   </defs>
 </svg>
 
-<!-- PREMIUM UNLOCK MODAL -->
 <div class="modal-overlay" id="premiumModal">
   <div class="glass modal-box">
     <h3>Premium Freischalten</h3>
@@ -235,7 +234,6 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 </div>
 
 <div class="app-wrap">
-  <!-- TOP HEADER -->
   <header class="glass topbar hover-fx">
     <h1>Two Ball - KI</h1>
     <div style="display:flex; gap:12px; align-items:center;">
@@ -262,7 +260,6 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
     <div class="resize-handle" id="resizeHandle"></div>
 
-    <!-- AI PANEL -->
     <div class="ai-panel glass" id="aiPanel">
       <div class="chat-hdr">
         <div class="chat-title">
@@ -290,31 +287,26 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
         </div>
       </div>
 
-      <!-- INPUT AREA -->
       <div class="chat-input-area">
         
-        <!-- MODEL DROPDOWN -->
         <div class="custom-select-container">
           <button class="select-trigger" id="modelTrigger" title="Modellauswahl">Auto</button>
           <div class="popup-menu" id="modelMenu">
             <button class="popup-item selected" data-value="auto" data-short="Auto" data-premium="false"><span class="item-title">Auto</span><span class="item-sub">Automatische Modellwahl</span></button>
             <div class="popup-divider"></div>
             
-            <!-- Standard Modelle (Inkl. DeepSeek) -->
             <button class="popup-item" data-value="deepseek-r1" data-short="DeepSeek" data-premium="false" data-reason="true"><span class="item-title">DeepSeek R1</span></button>
             <button class="popup-item" data-value="llama-4-scout" data-short="Llama 4 Scout" data-premium="false" data-reason="false"><span class="item-title">Llama 4 Scout</span></button>
             <button class="popup-item" data-value="llama-3.3-70b" data-short="Llama 3.3 70B" data-premium="false" data-reason="false"><span class="item-title">Llama 3.3 70B</span></button>
             
             <div class="popup-divider"></div>
             
-            <!-- Premium Modelle -->
+            <button class="popup-item premium-locked" data-value="gpt-5.4-nano" data-short="GPT 5.4 Nano" data-premium="true" data-reason="false"><span class="item-title">ChatGPT 5.4 Nano</span></button>
             <button class="popup-item premium-locked" data-value="gpt-3.5-turbo" data-short="GPT 3.5 Turbo" data-premium="true" data-reason="false"><span class="item-title">GPT 3.5 Turbo</span></button>
-            <button class="popup-item premium-locked" data-value="claude-opus-4.7" data-short="Claude 4.7" data-premium="true" data-reason="false"><span class="item-title">Claude Opus 4.7</span></button>
-            <button class="popup-item premium-locked" data-value="claude-opus-4.8" data-short="Claude 4.8" data-premium="true" data-reason="false"><span class="item-title">Claude Opus 4.8</span></button>
+            <button class="popup-item premium-locked" data-value="claude-4.6-sonnet" data-short="Claude 4.6" data-premium="true" data-reason="false"><span class="item-title">Claude 4.6 Sonnet</span></button>
           </div>
         </div>
 
-        <!-- CANVAS MODE DROPDOWN -->
         <div class="custom-select-container">
           <button class="select-trigger" id="modeTrigger" title="Ausgabemodus">Text</button>
           <div class="popup-menu" id="modeMenu">
@@ -488,8 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const parts = text.split(/(```[\s\S]*?```)/g);
     for (const part of parts) {
       if (part.startsWith('```') && part.endsWith('```')) {
-        const match = part.match(/```(\w*)\n([\s\S]*?)
-```/);
+        const match = part.match(/```(\w*)\n([\s\S]*?)```/);
         const lang = match && match[1] ? match[1] : 'Code';
         const code = match ? match[2] : part.slice(3, -3);
         const canvas = document.createElement('div'); canvas.className = 'code-canvas';
@@ -522,24 +513,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (selectedMode === "code") systemPrompt += "WICHTIG: Gib deine GESAMTE Antwort als einen einzigen Markdown-Code-Block aus.";
     const apiMessages = [ { role: "system", content: systemPrompt }, ...conversationHistory ];
 
-    // Routing Logic
+    // === ROUTING LOGIC (Groq vs PPQ) ===
     let activeApiKey = GROQ_API_KEY;
+    let apiUrl = "https://api.groq.com/openai/v1/chat/completions";
     let primaryModelId = "deepseek-r1-distill-llama-70b"; 
     
+    // Standard Models (Groq)
     if (selectedModelKey === "deepseek-r1") primaryModelId = "deepseek-r1-distill-llama-70b";
     else if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") primaryModelId = "llama-3.3-70b-versatile";
     
-    // Fallback/Mock logic for Premium Models
-    if (isPremiumUnlocked && ["gpt-3.5-turbo", "claude-opus-4.7", "claude-opus-4.8"].includes(selectedModelKey)) {
+    // Premium Models via PPQ API Gateway
+    if (isPremiumUnlocked && ["gpt-5.4-nano", "gpt-3.5-turbo", "claude-4.6-sonnet"].includes(selectedModelKey)) {
         activeApiKey = storedPpqApiKey;
-        // Mock routing: In a real scenario, this would hit different API endpoints (OpenAI / Anthropic).
-        // Since this is a frontend script, we route it through the existing proxy but apply the model ID.
-        primaryModelId = selectedModelKey; 
+        apiUrl = "https://api.ppq.ai/chat/completions"; // Offizieller PPQ OpenAI-kompatibler Endpunkt
+        primaryModelId = selectedModelKey; // Übergibt den direkten Modell-Identifier an PPQ
     }
 
     let apiResponseData = null;
     try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const response = await fetch(apiUrl, {
         method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${activeApiKey}` },
         body: JSON.stringify({ model: primaryModelId, messages: apiMessages, temperature: 0.4 })
       });
