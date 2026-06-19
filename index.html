@@ -23,6 +23,7 @@
 --m: #86868b; 
 --m2: #6e6e73;
 --accent: #4285f4; 
+--premium: #f5b041;
 
 --r: 24px;
 --ease: cubic-bezier(0.25, 1, 0.5, 1);
@@ -94,8 +95,6 @@ border-radius: 0 var(--r) var(--r) 0; border-left: 1px solid var(--glass-border)
 transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 }
 .main-content.chat-open .ai-panel { width: 450px; opacity: 1; }
-
-/* Maximized Chat Mode */
 .main-content.chat-maximized .ai-panel { width: 100% !important; border-radius: var(--r); border-left: none; }
 .main-content.chat-maximized .game-area { display: none; }
 .main-content.chat-maximized .resize-handle { display: none; }
@@ -109,19 +108,11 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 .chat-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.05rem; }
 .gemini-logo { width: 20px; height: 20px; }
 
-/* Animated Hint Badge */
 .quickai-hint {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--accent);
-  animation: hintBlink 2s ease-in-out infinite;
-  pointer-events: none;
-  white-space: nowrap;
+  font-size: 0.85rem; font-weight: 500; color: var(--accent);
+  animation: hintBlink 2s ease-in-out infinite; pointer-events: none; white-space: nowrap;
 }
-@keyframes hintBlink {
-  0%, 100% { opacity: 0.6; transform: translateX(0); }
-  50% { opacity: 1; transform: translateX(3px); }
-}
+@keyframes hintBlink { 0%, 100% { opacity: 0.6; transform: translateX(0); } 50% { opacity: 1; transform: translateX(3px); } }
 
 .chat-history { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .chat-history::-webkit-scrollbar { width: 4px; }
@@ -129,52 +120,32 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
 .bubble { padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; max-width: 90%; animation: slideUp 0.2s var(--ease); word-wrap: break-word; line-height: 1.5; }
 @keyframes slideUp { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:translateY(0)} }
-
 .bubble.user { align-self: flex-end; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--glass-border); border-bottom-right-radius: 4px; }
 [data-theme="white"] .bubble.user { background: rgba(0, 0, 0, 0.04); }
-
 .bubble.ai { align-self: flex-start; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; width: 100%; max-width: 95%; }
+
 .text-block { margin-bottom: 8px; min-height: 1.5em; }
 .text-block:last-child { margin-bottom: 0; }
 .text-block strong { font-weight: 600; color: var(--accent); }
 
-/* Typing Cursor Animation */
-.typing-active::after {
-  content: "▋";
-  display: inline-block;
-  vertical-align: baseline;
-  margin-left: 4px;
-  animation: cursorBlink 1s step-end infinite;
-  color: var(--accent);
-}
+.typing-active::after { content: "▋"; display: inline-block; vertical-align: baseline; margin-left: 4px; animation: cursorBlink 1s step-end infinite; color: var(--accent); }
 @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-/* Regenerate Action Bar */
 .ai-actions { display: flex; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
 [data-theme="white"] .ai-actions { border-top-color: rgba(0,0,0,0.05); }
 .action-btn-small { font-size: 0.75rem; color: var(--m); display: flex; align-items: center; gap: 4px; transition: color 0.2s; }
 .action-btn-small:hover { color: var(--t); }
 
-.intellect-block {
-  margin-bottom: 12px; padding: 12px; border-left: 2px solid var(--m2);
-  background: rgba(0,0,0,0.12); border-radius: 4px 12px 12px 4px; font-size: 0.85rem; width: 100%;
-}
+.intellect-block { margin-bottom: 12px; padding: 12px; border-left: 2px solid var(--m2); background: rgba(0,0,0,0.12); border-radius: 4px 12px 12px 4px; font-size: 0.85rem; width: 100%; }
 [data-theme="white"] .intellect-block { background: rgba(0,0,0,0.02); }
 .intellect-hdr { font-weight: 500; color: var(--m); cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
 .intellect-hdr::before { content: "▸"; display: inline-block; transition: transform 0.2s; font-size: 0.75rem; color: var(--m2); }
 .intellect-block[open] .intellect-hdr::before { transform: rotate(90deg); }
 .intellect-content { margin-top: 8px; color: var(--m); font-style: normal; font-family: inherit; white-space: pre-line; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.03); padding-top: 6px; }
 
-.code-canvas {
-  background: rgba(0, 0, 0, 0.3); border-radius: 12px; margin: 12px 0; overflow: hidden;
-  border: 1px solid var(--glass-border); display: flex; flex-direction: column;
-}
+.code-canvas { background: rgba(0, 0, 0, 0.3); border-radius: 12px; margin: 12px 0; overflow: hidden; border: 1px solid var(--glass-border); display: flex; flex-direction: column; }
 [data-theme="white"] .code-canvas { background: rgba(0, 0, 0, 0.03); }
-.code-canvas-hdr {
-  display: flex; justify-content: space-between; align-items: center; padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.04); font-size: 0.8rem; color: var(--m); font-family: monospace;
-  border-bottom: 1px solid var(--glass-border);
-}
+.code-canvas-hdr { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: rgba(255, 255, 255, 0.04); font-size: 0.8rem; color: var(--m); font-family: monospace; border-bottom: 1px solid var(--glass-border); }
 [data-theme="white"] .code-canvas-hdr { background: rgba(0,0,0,0.03); }
 .code-canvas pre { padding: 14px; overflow-x: auto; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.85rem; margin: 0; color: #e1e1e6; }
 [data-theme="white"] .code-canvas pre { color: #1d1d1f; }
@@ -189,57 +160,45 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 .chat-input-area { padding: 16px; border-top: 1px solid var(--glass-border); display: flex; align-items: center; gap: 10px; position: relative; background: rgba(0,0,0,0.05); }
 
 .custom-select-container { position: relative; }
-.select-trigger {
-  padding: 11px 14px; font-size: 0.85rem; font-weight: 500; border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border);
-  display: flex; align-items: center; gap: 4px; white-space: nowrap; transition: background 0.2s;
-}
+.select-trigger { padding: 11px 14px; font-size: 0.85rem; font-weight: 500; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 4px; white-space: nowrap; transition: background 0.2s; }
 .select-trigger:hover { background: rgba(255,255,255,0.08); }
 .select-trigger.disabled { opacity: 0.5; pointer-events: none; }
 .select-trigger::after { content: "▾"; font-size: 0.75rem; color: var(--m); margin-left: 2px; }
 
-.popup-menu {
-  display: none; position: absolute; bottom: 68px; left: 0; width: 280px;
-  background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.6); border-radius: 14px; padding: 6px; z-index: 100;
-  animation: popupScale 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-}
+.popup-menu { display: none; position: absolute; bottom: 68px; left: 0; width: 280px; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 12px 40px rgba(0,0,0,0.6); border-radius: 14px; padding: 6px; z-index: 100; animation: popupScale 0.12s cubic-bezier(0.16, 1, 0.3, 1); }
 [data-theme="white"] .popup-menu { background: #f2f2f7; border-color: rgba(0,0,0,0.08); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
 .popup-menu.show { display: block; }
 .popup-menu.top-menu { bottom: auto; top: 100%; right: 0; left: auto; width: 180px; margin-top: 8px; }
 
 @keyframes popupScale { from{opacity:0; transform: scale(0.97) translateY(5px)} to{opacity:1; transform: scale(1) translateY(0)} }
 
-.popup-item {
-  padding: 10px 14px 10px 38px; border-radius: 10px; display: flex; flex-direction: column;
-  position: relative; transition: background 0.1s ease; text-align: left; width: 100%;
-}
+.popup-item { padding: 10px 14px 10px 38px; border-radius: 10px; display: flex; flex-direction: column; position: relative; transition: background 0.1s ease; text-align: left; width: 100%; }
 .popup-item:hover { background: rgba(255, 255, 255, 0.06); }
 [data-theme="white"] .popup-item:hover { background: rgba(0, 0, 0, 0.04); }
-
-.popup-item .item-title { font-size: 0.9rem; font-weight: 500; color: var(--t); line-height: 1.3; }
+.popup-item .item-title { font-size: 0.9rem; font-weight: 500; color: var(--t); line-height: 1.3; display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .popup-item .item-sub { font-size: 0.78rem; color: var(--m); margin-top: 1px; }
-
-.popup-item.selected::before {
-  content: "✓"; position: absolute; left: 14px; top: 11px;
-  font-size: 0.95rem; font-weight: 600; color: var(--t);
-}
-
+.popup-item.selected::before { content: "✓"; position: absolute; left: 14px; top: 11px; font-size: 0.95rem; font-weight: 600; color: var(--t); }
 .popup-divider { height: 1px; background: rgba(255, 255, 255, 0.07); margin: 6px 4px; }
 [data-theme="white"] .popup-divider { background: rgba(0, 0, 0, 0.07); }
 
 .chat-input { flex: 1; background: rgba(0,0,0,0.18); border: 1px solid var(--glass-border); padding: 11px 16px; border-radius: 14px; color: var(--t); font-size: 0.9rem; min-width: 0; }
 [data-theme="white"] .chat-input { background: rgba(255,255,255,0.7); }
 .chat-input::placeholder { color: var(--m2); }
-
 .btn-send { padding: 11px 16px; border-radius: 12px; background: var(--t); color: var(--bg-color); font-weight: 600; transition: opacity 0.2s; }
 .btn-send:hover { opacity: 0.9; }
 [data-theme="white"] .btn-send { background: #1d1d1f; color: #fff; }
-
 .btn-action { padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); transition: background 0.2s; }
 .btn-action:hover { background: rgba(255,255,255,0.1); }
 [data-theme="white"] .btn-action { background: rgba(0,0,0,0.04); }
 [data-theme="white"] .btn-action:hover { background: rgba(0,0,0,0.08); }
+
+/* Premium Modal Styles */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.modal-box { width: 340px; padding: 24px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
+.modal-box h3 { color: var(--premium); font-size: 1.2rem; margin-bottom: 8px; }
+.modal-box p { color: var(--m); font-size: 0.9rem; margin-bottom: 12px; }
+.premium-locked .item-title::after { content: " 🔒"; color: var(--premium); font-size: 0.85rem; }
+.premium-unlocked .item-title::after { content: " 🔓"; color: #32D74B; font-size: 0.85rem; }
 </style>
 </head>
 <body>
@@ -254,14 +213,34 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
   </defs>
 </svg>
 
+<!-- PREMIUM UNLOCK MODAL -->
+<div class="modal-overlay" id="premiumModal">
+  <div class="glass modal-box">
+    <h3>Premium Freischalten</h3>
+    
+    <div id="premiumStep1">
+      <p>Bitte gib den Zugangs-Code ein, um Premium zu aktivieren.</p>
+      <input type="password" id="premiumCodeInput" class="chat-input" placeholder="Code (z.B. 123456)..." style="width: 100%; margin-bottom: 12px; text-align: center;">
+      <button class="btn-send" id="verifyCodeBtn" style="width: 100%;">Code Prüfen</button>
+    </div>
+
+    <div id="premiumStep2" style="display: none;">
+      <p>Code akzeptiert! Bitte hinterlege jetzt deinen PPQ API Key.</p>
+      <input type="password" id="premiumKeyInput" class="chat-input" placeholder="PPQ API Key..." style="width: 100%; margin-bottom: 12px; text-align: center;">
+      <button class="btn-send" id="saveKeyBtn" style="width: 100%; background: var(--premium); color: #000;">Speichern & Entsperren</button>
+    </div>
+
+    <button class="btn-action" id="closeModalBtn" style="margin-top: 8px;">Abbrechen</button>
+  </div>
+</div>
+
 <div class="app-wrap">
+  <!-- TOP HEADER -->
   <header class="glass topbar hover-fx">
     <h1>Two Ball - KI</h1>
     <div style="display:flex; gap:12px; align-items:center;">
       <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Black</button>
-      
       <span class="quickai-hint" id="quickAiHint">Probier mich aus ➔</span>
-      
       <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25); padding: 8px 14px; display: flex; align-items: center; gap: 6px;">
         <svg style="width: 16px; height: 16px; flex-shrink: 0;" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
         Quick Ai
@@ -283,6 +262,7 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
     <div class="resize-handle" id="resizeHandle"></div>
 
+    <!-- AI PANEL -->
     <div class="ai-panel glass" id="aiPanel">
       <div class="chat-hdr">
         <div class="chat-title">
@@ -291,12 +271,9 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
         </div>
         <div style="display:flex; gap:8px; position:relative;">
           <button class="btn-action" id="maximizeChatBtn" style="padding:4px 8px; font-size:1rem;" title="Fokus-Modus">⛶</button>
-          
           <button class="btn-action" id="headerMenuBtn" style="padding:4px 8px; font-size:1rem; border:none; background:transparent;">⋮</button>
           <div class="popup-menu top-menu" id="headerMenu">
-            <button class="popup-item" id="newChatBtn" style="padding-left:14px;">
-              <span class="item-title">Neuer Chat</span>
-            </button>
+            <button class="popup-item" id="newChatBtn" style="padding-left:14px;"><span class="item-title">Neuer Chat</span></button>
           </div>
           <button class="btn-action" id="closeChatBtn" style="padding:4px 8px;">✕</button>
         </div>
@@ -313,36 +290,37 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
         </div>
       </div>
 
+      <!-- INPUT AREA -->
       <div class="chat-input-area">
         
+        <!-- MODEL DROPDOWN -->
         <div class="custom-select-container">
           <button class="select-trigger" id="modelTrigger" title="Modellauswahl">Auto</button>
           <div class="popup-menu" id="modelMenu">
-            <button class="popup-item selected" data-value="auto" data-short="Auto" data-reason="false">
-              <span class="item-title">Auto</span>
-              <span class="item-sub">Automatische Modellwahl</span>
-            </button>
+            <button class="popup-item selected" data-value="auto" data-short="Auto" data-premium="false"><span class="item-title">Auto</span><span class="item-sub">Automatische Modellwahl</span></button>
             <div class="popup-divider"></div>
-            <button class="popup-item" data-value="gpt-oss-120b" data-short="GPT OSS 120B" data-reason="true"><span class="item-title">GPT OSS 120B</span></button>
-            <button class="popup-item" data-value="gpt-oss-20b" data-short="GPT OSS 20B" data-reason="true"><span class="item-title">GPT OSS 20B</span></button>
-            <button class="popup-item" data-value="llama-4-scout" data-short="Llama 4 Scout" data-reason="false"><span class="item-title">Llama 4 Scout</span></button>
-            <button class="popup-item" data-value="llama-3.3-70b" data-short="Llama 3.3 70B" data-reason="false"><span class="item-title">Llama 3.3 70B</span></button>
-            <button class="popup-item" data-value="qwen-3.6-27b" data-short="Qwen 3.6 27B" data-reason="true"><span class="item-title">Qwen 3.6 27B</span></button>
+            
+            <!-- Standard Modelle (Inkl. DeepSeek) -->
+            <button class="popup-item" data-value="deepseek-r1" data-short="DeepSeek" data-premium="false" data-reason="true"><span class="item-title">DeepSeek R1</span></button>
+            <button class="popup-item" data-value="llama-4-scout" data-short="Llama 4 Scout" data-premium="false" data-reason="false"><span class="item-title">Llama 4 Scout</span></button>
+            <button class="popup-item" data-value="llama-3.3-70b" data-short="Llama 3.3 70B" data-premium="false" data-reason="false"><span class="item-title">Llama 3.3 70B</span></button>
+            
+            <div class="popup-divider"></div>
+            
+            <!-- Premium Modelle -->
+            <button class="popup-item premium-locked" data-value="gpt-3.5-turbo" data-short="GPT 3.5 Turbo" data-premium="true" data-reason="false"><span class="item-title">GPT 3.5 Turbo</span></button>
+            <button class="popup-item premium-locked" data-value="claude-opus-4.7" data-short="Claude 4.7" data-premium="true" data-reason="false"><span class="item-title">Claude Opus 4.7</span></button>
+            <button class="popup-item premium-locked" data-value="claude-opus-4.8" data-short="Claude 4.8" data-premium="true" data-reason="false"><span class="item-title">Claude Opus 4.8</span></button>
           </div>
         </div>
 
+        <!-- CANVAS MODE DROPDOWN -->
         <div class="custom-select-container">
           <button class="select-trigger" id="modeTrigger" title="Ausgabemodus">Text</button>
           <div class="popup-menu" id="modeMenu">
-            <button class="popup-item selected" data-mode="text" data-short="Text">
-              <span class="item-title">Standard-Text</span>
-              <span class="item-sub">Normaler Chat-Modus</span>
-            </button>
+            <button class="popup-item selected" data-mode="text" data-short="Text"><span class="item-title">Standard-Text</span><span class="item-sub">Normaler Chat-Modus</span></button>
             <div class="popup-divider"></div>
-            <button class="popup-item" data-mode="code" data-short="Canvas">
-              <span class="item-title">Code Canvas</span>
-              <span class="item-sub">Erzwingt Canvas-Ausgabe</span>
-            </button>
+            <button class="popup-item" data-mode="code" data-short="Canvas"><span class="item-title">Code Canvas</span><span class="item-sub">Erzwingt Canvas-Ausgabe</span></button>
           </div>
         </div>
 
@@ -373,11 +351,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   el("aiToggleBtn").addEventListener("click", () => {
     mainContent.classList.toggle("chat-open");
-    if (!mainContent.classList.contains("chat-open")) {
-      aiPanel.style.width = ""; 
-    } else {
-      if (quickAiHint) quickAiHint.style.display = "none"; 
-    }
+    if (!mainContent.classList.contains("chat-open")) aiPanel.style.width = ""; 
+    else if (quickAiHint) quickAiHint.style.display = "none"; 
   });
   
   el("maximizeChatBtn").addEventListener("click", () => {
@@ -386,11 +361,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   el("closeChatBtn").addEventListener("click", () => {
-    mainContent.classList.remove("chat-open");
-    mainContent.classList.remove("chat-maximized");
+    mainContent.classList.remove("chat-open", "chat-maximized");
     aiPanel.style.width = "";
   });
-  
   el("reloadGameBtn").addEventListener("click", () => el("gameFrame").src = el("gameFrame").src);
 
   /* --- RESIZING --- */
@@ -404,10 +377,47 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.addEventListener("mouseup", () => { if (isDragging) { isDragging = false; resizeHandle.classList.remove("dragging"); document.body.style.cursor = ""; } });
 
-  /* --- DROPDOWNS & STATE --- */
+  /* --- PREMIUM LOGIC & DROPDOWNS --- */
   let selectedModelKey = "auto";
   let isReasoningModel = false;
   let selectedMode = "text"; 
+  let isPremiumUnlocked = false;
+  let storedPpqApiKey = "";
+
+  // Modal Buttons
+  el("verifyCodeBtn").addEventListener("click", () => {
+    if (el("premiumCodeInput").value === "123456") {
+      el("premiumStep1").style.display = "none";
+      el("premiumStep2").style.display = "block";
+    } else {
+      alert("Ungültiger Code!");
+    }
+  });
+
+  el("saveKeyBtn").addEventListener("click", () => {
+    const key = el("premiumKeyInput").value.trim();
+    if (key) {
+      storedPpqApiKey = key;
+      isPremiumUnlocked = true;
+      el("premiumModal").style.display = "none";
+      
+      // Update UI for premium models
+      document.querySelectorAll(".popup-item[data-premium='true']").forEach(item => {
+        item.classList.remove("premium-locked");
+        item.classList.add("premium-unlocked");
+      });
+    } else {
+      alert("Bitte einen gültigen API Key eingeben.");
+    }
+  });
+
+  el("closeModalBtn").addEventListener("click", () => {
+    el("premiumModal").style.display = "none";
+    el("premiumCodeInput").value = "";
+    el("premiumKeyInput").value = "";
+    el("premiumStep1").style.display = "block";
+    el("premiumStep2").style.display = "none";
+  });
 
   function setupDropdown(triggerId, menuId, itemSelector, callback) {
     const trigger = el(triggerId);
@@ -415,6 +425,13 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll('.popup-menu').forEach(m => { if(m !== menu) m.classList.remove('show'); }); menu.classList.toggle("show"); });
     menu.querySelectorAll(itemSelector).forEach(item => {
       item.addEventListener("click", () => {
+        // Premium Check
+        if (item.getAttribute("data-premium") === "true" && !isPremiumUnlocked) {
+          el("premiumModal").style.display = "flex";
+          menu.classList.remove("show");
+          return;
+        }
+
         menu.querySelectorAll(itemSelector).forEach(i => i.classList.remove("selected"));
         item.classList.add("selected");
         callback(item, trigger);
@@ -437,10 +454,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const headerMenuBtn = el("headerMenuBtn");
   const headerMenu = el("headerMenu");
   headerMenuBtn.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll('.popup-menu').forEach(m => { if(m !== headerMenu) m.classList.remove('show'); }); headerMenu.classList.toggle("show"); });
-
   document.addEventListener("click", () => document.querySelectorAll(".popup-menu").forEach(m => m.classList.remove("show")));
 
-  /* --- AI SYSTEM, MEMORY & TYPEWRITER API --- */
+  /* --- AI SYSTEM --- */
   const GROQ_API_KEY = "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";
   let conversationHistory = []; 
   const historyDOM = el("chatHistory");
@@ -454,41 +470,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function escapeHtml(text) { return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-  // Async Typewriter Logic
   async function typeHTML(el, htmlString, speed) {
-    el.innerHTML = "";
-    el.classList.add("typing-active");
-    let i = 0;
-    let text = "";
-    
+    el.innerHTML = ""; el.classList.add("typing-active");
+    let i = 0; let text = "";
     while (i < htmlString.length) {
       let isTagOrEntity = false;
-      if (htmlString.charAt(i) === "<") {
-        let tagEnd = htmlString.indexOf(">", i);
-        if (tagEnd !== -1) {
-           text += htmlString.substring(i, tagEnd + 1);
-           i = tagEnd + 1;
-           isTagOrEntity = true;
-        }
-      } else if (htmlString.charAt(i) === "&") {
-        let entEnd = htmlString.indexOf(";", i);
-        if (entEnd !== -1 && entEnd - i < 10) {
-           text += htmlString.substring(i, entEnd + 1);
-           i = entEnd + 1;
-           isTagOrEntity = true;
-        }
-      }
-      
-      if (!isTagOrEntity) {
-        text += htmlString.charAt(i);
-        i++;
-      }
-      
+      if (htmlString.charAt(i) === "<") { let tagEnd = htmlString.indexOf(">", i); if (tagEnd !== -1) { text += htmlString.substring(i, tagEnd + 1); i = tagEnd + 1; isTagOrEntity = true; } } 
+      else if (htmlString.charAt(i) === "&") { let entEnd = htmlString.indexOf(";", i); if (entEnd !== -1 && entEnd - i < 10) { text += htmlString.substring(i, entEnd + 1); i = entEnd + 1; isTagOrEntity = true; } }
+      if (!isTagOrEntity) { text += htmlString.charAt(i); i++; }
       el.innerHTML = text;
-      if (!isTagOrEntity) {
-        if (speed > 0) await new Promise(r => setTimeout(r, speed));
-        historyDOM.scrollTop = historyDOM.scrollHeight;
-      }
+      if (!isTagOrEntity) { if (speed > 0) await new Promise(r => setTimeout(r, speed)); historyDOM.scrollTop = historyDOM.scrollHeight; }
     }
     el.classList.remove("typing-active");
   }
@@ -497,89 +488,71 @@ document.addEventListener("DOMContentLoaded", () => {
     const parts = text.split(/(```[\s\S]*?```)/g);
     for (const part of parts) {
       if (part.startsWith('```') && part.endsWith('```')) {
-        const match = part.match(/```(\w*)\n([\s\S]*?)```/);
+        const match = part.match(/```(\w*)\n([\s\S]*?)
+```/);
         const lang = match && match[1] ? match[1] : 'Code';
         const code = match ? match[2] : part.slice(3, -3);
-        
-        const canvas = document.createElement('div');
-        canvas.className = 'code-canvas';
+        const canvas = document.createElement('div'); canvas.className = 'code-canvas';
         canvas.innerHTML = `<div class="code-canvas-hdr"><span>${lang.toUpperCase()}</span><button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button></div><pre><code class="code-content"></code></pre>`;
-        
         const copyBtn = canvas.querySelector('.copy-btn');
         copyBtn.onclick = function() { navigator.clipboard.writeText(code.trim()); this.textContent = 'Kopiert!'; setTimeout(() => this.textContent = 'Kopieren', 2000); };
-        
         container.appendChild(canvas);
-        const codeContent = canvas.querySelector('.code-content');
-        await typeHTML(codeContent, escapeHtml(code.trim()), 3); 
+        await typeHTML(canvas.querySelector('.code-content'), escapeHtml(code.trim()), 3); 
       } else if (part.trim() !== '') {
-        const p = document.createElement('div');
-        p.className = 'text-block';
-        container.appendChild(p);
-        let formattedText = escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-        await typeHTML(p, formattedText, 10); 
+        const p = document.createElement('div'); p.className = 'text-block'; container.appendChild(p);
+        await typeHTML(p, escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'), 10); 
       }
     }
   }
 
   async function executeAIRequest(userText, isRegenerate = false) {
-    const loading = el("aiLoading");
-    const sendBtn = el("aiSendBtn");
-    const inputField = el("aiInput");
+    const loading = el("aiLoading"); const sendBtn = el("aiSendBtn"); const inputField = el("aiInput");
     
     if (!isRegenerate) {
-      const userBubble = document.createElement("div");
-      userBubble.className = "bubble user";
-      userBubble.textContent = userText;
-      historyDOM.appendChild(userBubble);
-      conversationHistory.push({ role: "user", content: userText });
+      const userBubble = document.createElement("div"); userBubble.className = "bubble user"; userBubble.textContent = userText;
+      historyDOM.appendChild(userBubble); conversationHistory.push({ role: "user", content: userText });
     }
 
-    // UI & Model Lock
-    el("modelTrigger").classList.add("disabled");
-    el("modelTrigger").title = "Modell gesperrt. Neuen Chat über die 3 Punkte starten.";
-    sendBtn.style.pointerEvents = "none"; sendBtn.style.opacity = "0.5";
-    inputField.disabled = true;
+    el("modelTrigger").classList.add("disabled"); el("modelTrigger").title = "Modell gesperrt. Neuen Chat starten.";
+    sendBtn.style.pointerEvents = "none"; sendBtn.style.opacity = "0.5"; inputField.disabled = true;
+    el("loadingStatusText").textContent = isReasoningModel || selectedModelKey === "deepseek-r1" ? "Denkprozess aktiv..." : "Analysiere Daten...";
+    loading.classList.add("active"); historyDOM.scrollTop = historyDOM.scrollHeight;
 
-    el("loadingStatusText").textContent = isReasoningModel || selectedModelKey === "auto" ? "Denkprozess aktiv..." : "Analysiere Daten...";
-    loading.classList.add("active");
-    historyDOM.scrollTop = historyDOM.scrollHeight;
-
-    let systemPrompt = "Du bist ein professioneller, direkter KI-Assistent. Schreibe sachlich und strukturiert auf Deutsch. Nutze keine Emojis. ";
-    if (selectedMode === "code") {
-      systemPrompt += "WICHTIG: Gib deine GESAMTE Antwort als einen einzigen Markdown-Code-Block aus. Verwende ``` am Anfang und Ende der Antwort.";
-    } else {
-      systemPrompt += "Verwende normalen Text. Nutze Code-Blöcke (```) NUR für echten Programmcode oder Rohdaten, niemals für normale Sätze.";
-    }
-
-    let primaryModelId = "deepseek-r1-distill-llama-70b"; 
-    if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") primaryModelId = "llama-3.3-70b-versatile";
-    else if (selectedModelKey === "gpt-oss-20b" || selectedModelKey === "qwen-3.6-27b" || selectedModelKey === "qwen-3-32b") primaryModelId = "deepseek-r1-distill-qwen-32b";
-
+    let systemPrompt = "Du bist ein professioneller KI-Assistent. Schreibe sachlich und strukturiert auf Deutsch. Nutze keine Emojis. ";
+    if (selectedMode === "code") systemPrompt += "WICHTIG: Gib deine GESAMTE Antwort als einen einzigen Markdown-Code-Block aus.";
     const apiMessages = [ { role: "system", content: systemPrompt }, ...conversationHistory ];
 
-    let apiResponseData = null;
-    for (let modelId of [primaryModelId, "deepseek-r1-distill-llama-70b", "llama-3.3-70b-versatile"]) {
-      try {
-        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_API_KEY}` },
-          body: JSON.stringify({ model: modelId, messages: apiMessages, temperature: 0.4 })
-        });
-        if (response.ok) { apiResponseData = await response.json(); break; }
-      } catch (e) { console.warn("Routing Fehlgeschlagen"); }
+    // Routing Logic
+    let activeApiKey = GROQ_API_KEY;
+    let primaryModelId = "deepseek-r1-distill-llama-70b"; 
+    
+    if (selectedModelKey === "deepseek-r1") primaryModelId = "deepseek-r1-distill-llama-70b";
+    else if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") primaryModelId = "llama-3.3-70b-versatile";
+    
+    // Fallback/Mock logic for Premium Models
+    if (isPremiumUnlocked && ["gpt-3.5-turbo", "claude-opus-4.7", "claude-opus-4.8"].includes(selectedModelKey)) {
+        activeApiKey = storedPpqApiKey;
+        // Mock routing: In a real scenario, this would hit different API endpoints (OpenAI / Anthropic).
+        // Since this is a frontend script, we route it through the existing proxy but apply the model ID.
+        primaryModelId = selectedModelKey; 
     }
+
+    let apiResponseData = null;
+    try {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${activeApiKey}` },
+        body: JSON.stringify({ model: primaryModelId, messages: apiMessages, temperature: 0.4 })
+      });
+      if (response.ok) apiResponseData = await response.json();
+    } catch (e) { console.warn("API Fehler:", e); }
 
     loading.classList.remove("active");
 
     if (!apiResponseData) {
-      const errBubble = document.createElement("div");
-      errBubble.className = "bubble ai";
-      errBubble.style.borderColor = "rgba(255,69,58,0.25)";
-      errBubble.textContent = "Server-Verbindung fehlgeschlagen.";
-      historyDOM.appendChild(errBubble);
-      sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false;
-      historyDOM.scrollTop = historyDOM.scrollHeight;
-      return;
+      const errBubble = document.createElement("div"); errBubble.className = "bubble ai"; errBubble.style.borderColor = "rgba(255,69,58,0.25)";
+      errBubble.textContent = "Server-Verbindung fehlgeschlagen oder ungültiger PPQ API Key für das Premium-Modell.";
+      historyDOM.appendChild(errBubble); sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false;
+      historyDOM.scrollTop = historyDOM.scrollHeight; return;
     }
 
     let aiTextRaw = apiResponseData.choices[0].message.content || "";
@@ -588,55 +561,29 @@ document.addEventListener("DOMContentLoaded", () => {
     let extractedReasoning = "";
     if (aiTextRaw.includes("<think>") && aiTextRaw.includes("</think>")) {
       const segments = aiTextRaw.split("</think>");
-      extractedReasoning = segments[0].replace("<think>", "").trim();
-      aiTextRaw = segments[1].trim();
+      extractedReasoning = segments[0].replace("<think>", "").trim(); aiTextRaw = segments[1].trim();
     }
 
-    const aiContainer = document.createElement("div");
-    aiContainer.style.width = "100%";
-
+    const aiContainer = document.createElement("div"); aiContainer.style.width = "100%";
     if (extractedReasoning) {
-      const intellectBlock = document.createElement("details");
-      intellectBlock.className = "intellect-block";
+      const intellectBlock = document.createElement("details"); intellectBlock.className = "intellect-block";
       intellectBlock.innerHTML = `<summary class="intellect-hdr">Denkaufwand</summary><div class="intellect-content">${escapeHtml(extractedReasoning)}</div>`;
       aiContainer.appendChild(intellectBlock);
     }
 
-    const aiBubble = document.createElement("div");
-    aiBubble.className = "bubble ai";
-    const innerContent = document.createElement("div");
-    aiBubble.appendChild(innerContent);
-    aiContainer.appendChild(aiBubble);
-    historyDOM.appendChild(aiContainer);
-
+    const aiBubble = document.createElement("div"); aiBubble.className = "bubble ai";
+    const innerContent = document.createElement("div"); aiBubble.appendChild(innerContent);
+    aiContainer.appendChild(aiBubble); historyDOM.appendChild(aiContainer);
     await buildAndTypeAIResponse(innerContent, aiTextRaw);
 
-    sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1";
-    inputField.disabled = false;
-    inputField.focus();
-
-    const actionPanel = document.createElement("div");
-    actionPanel.className = "ai-actions";
-    const regenBtn = document.createElement("button");
-    regenBtn.className = "action-btn-small";
-    regenBtn.innerHTML = `↻ Neu generieren`;
-    regenBtn.onclick = () => {
-      aiContainer.remove();
-      conversationHistory.pop(); 
-      const lastUserEntry = conversationHistory[conversationHistory.length - 1];
-      if(lastUserEntry) executeAIRequest(lastUserEntry.content, true);
-    };
-    actionPanel.appendChild(regenBtn);
-    aiBubble.appendChild(actionPanel);
-    historyDOM.scrollTop = historyDOM.scrollHeight;
+    sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false; inputField.focus();
+    const actionPanel = document.createElement("div"); actionPanel.className = "ai-actions";
+    const regenBtn = document.createElement("button"); regenBtn.className = "action-btn-small"; regenBtn.innerHTML = `↻ Neu generieren`;
+    regenBtn.onclick = () => { aiContainer.remove(); conversationHistory.pop(); executeAIRequest(conversationHistory[conversationHistory.length - 1].content, true); };
+    actionPanel.appendChild(regenBtn); aiBubble.appendChild(actionPanel); historyDOM.scrollTop = historyDOM.scrollHeight;
   }
 
-  el("aiSendBtn").addEventListener("click", () => {
-    const input = el("aiInput");
-    const text = input.value.trim();
-    if (text) { input.value = ""; executeAIRequest(text); }
-  });
-
+  el("aiSendBtn").addEventListener("click", () => { const text = el("aiInput").value.trim(); if (text) { el("aiInput").value = ""; executeAIRequest(text); } });
   el("aiInput").addEventListener("keypress", (e) => { if (e.key === "Enter") el("aiSendBtn").click(); });
 });
 </script>
