@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-<title>Two Ball - KI</title>
+<title>Two Ball - KI & Game Creator</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -24,6 +24,7 @@
 --m2: #6e6e73;
 --accent: #4285f4; 
 --premium: #f5b041;
+--success: #32D74B;
 
 --r: 24px;
 --ease: cubic-bezier(0.25, 1, 0.5, 1);
@@ -57,7 +58,7 @@ font-size: 14px; line-height: 1.5;
 transition: background-color 0.4s var(--ease);
 }
 
-button, input { font: inherit; cursor: pointer; outline: none; border: none; background: none; color: inherit; }
+button, input, textarea { font: inherit; cursor: pointer; outline: none; border: none; background: none; color: inherit; }
 
 .glass {
 background: var(--glass-bg);
@@ -78,9 +79,15 @@ border-radius: var(--r);
 
 .main-content { display: flex; flex: 1; gap: 0; overflow: hidden; position: relative; border-radius: var(--r); }
 
-.game-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r) 0 0 var(--r); }
-iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; }
-.game-controls { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); background: rgba(0,0,0,0.1); }
+.game-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r) 0 0 var(--r); position: relative; }
+iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; display: block; }
+.game-controls { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); background: rgba(0,0,0,0.1); flex-shrink: 0; }
+
+/* Code Editor Canvas Area */
+.creator-workspace { display: none; flex: 1; flex-direction: column; overflow: hidden; background: rgba(0, 0, 0, 0.4); }
+[data-theme="white"] .creator-workspace { background: rgba(255, 255, 255, 0.4); }
+.code-editor-textarea { flex: 1; width: 100%; padding: 20px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.9rem; color: #32D74B; background: #09090e; border: none; resize: none; overflow-y: auto; -webkit-user-select: text; user-select: text; }
+[data-theme="white"] .code-editor-textarea { color: #1c1c1e; background: #f2f2f7; }
 
 .resize-handle {
   display: none; width: 8px; cursor: col-resize; z-index: 50; position: relative;
@@ -187,7 +194,7 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 .btn-send { padding: 11px 16px; border-radius: 12px; background: var(--t); color: var(--bg-color); font-weight: 600; transition: opacity 0.2s; }
 .btn-send:hover { opacity: 0.9; }
 [data-theme="white"] .btn-send { background: #1d1d1f; color: #fff; }
-.btn-action { padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); transition: background 0.2s; }
+.btn-action { padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); transition: background 0.2s; white-space: nowrap; }
 .btn-action:hover { background: rgba(255,255,255,0.1); }
 [data-theme="white"] .btn-action { background: rgba(0,0,0,0.04); }
 [data-theme="white"] .btn-action:hover { background: rgba(0,0,0,0.08); }
@@ -199,6 +206,10 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 .modal-box p { color: var(--m); font-size: 0.9rem; margin-bottom: 12px; }
 .premium-locked .item-title::after { content: " 🔒"; color: var(--premium); font-size: 0.85rem; }
 .premium-unlocked .item-title::after { content: " 🔓"; color: #32D74B; font-size: 0.85rem; }
+
+/* Active and Status classes */
+.active-mode-btn { background: rgba(66, 133, 244, 0.2) !important; border-color: var(--accent) !important; color: #fff !important; }
+.limit-badge { font-size: 0.75rem; color: var(--m2); padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.03); }
 </style>
 </head>
 <body>
@@ -218,7 +229,7 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
     <h3>Premium Freischalten</h3>
     
     <div id="premiumStep1">
-      <p>Bitte gib den Zugangs-Code ein, um Premium zu aktivieren.</p>
+      <p>Bitte gib den Zugangs-Code ein, um Premium (20 Anfragen/Tag & Premium-Modelle) zu aktivieren.</p>
       <input type="password" id="premiumCodeInput" class="chat-input" placeholder="Code (z.B. 123456)..." style="width: 100%; margin-bottom: 12px; text-align: center;">
       <button class="btn-send" id="verifyCodeBtn" style="width: 100%;">Code Prüfen</button>
     </div>
@@ -233,10 +244,16 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
   </div>
 </div>
 
+<input type="file" id="importCodeFile" accept=".html,.txt" style="display: none;">
+
 <div class="app-wrap">
   <header class="glass topbar hover-fx">
-    <h1>Two Ball - KI</h1>
-    <div style="display:flex; gap:12px; align-items:center;">
+    <h1 id="appTitle">Two Ball - KI</h1>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn-action active-mode-btn" id="modePlayBtn">Two Ball</button>
+      <button class="btn-action" id="modeCreatorBtn" style="color: var(--premium);">🎮 Game Creator</button>
+      
+      <span class="limit-badge" id="limitDisplay">Limit: 0/3</span>
       <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Black</button>
       <span class="quickai-hint" id="quickAiHint">Probier mich aus ➔</span>
       <button class="btn-action" id="aiToggleBtn" style="background: rgba(66,133,244,0.1); border-color: rgba(66,133,244,0.25); padding: 8px 14px; display: flex; align-items: center; gap: 6px;">
@@ -248,13 +265,24 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
   <main class="main-content" id="mainContent">
     <div class="game-area glass">
+      
       <iframe id="gameFrame" src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
+      
+      <div class="creator-workspace" id="creatorWorkspace">
+         <textarea class="code-editor-textarea" id="codeEditor" placeholder="" autocomplete="off" spellcheck="false"></textarea>
+      </div>
+
       <div class="game-controls">
         <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--m);">
-          <span style="width:8px; height:8px; background:#32D74B; border-radius:50%;"></span>
-          Sandbox Active
+          <span style="width:8px; height:8px; background:#32D74B; border-radius:50%; animate: blink 1s infinite;" id="statusDot"></span>
+          <span id="statusFrameText">Sandbox Active</span>
         </div>
-        <button class="btn-action" id="reloadGameBtn" style="padding: 8px 14px;">Reload Frame</button>
+        
+        <div style="display:flex; gap:8px;" id="frameControlButtons">
+          <button class="btn-action" id="reloadGameBtn">Reload Frame</button>
+          <button class="btn-action" id="importCodeBtn" style="display:none; border-color: var(--accent);">Importieren</button>
+          <button class="btn-action" id="runCodeBtn" style="display:none; background: var(--success); color:#000;">Abspielen ▷</button>
+        </div>
       </div>
     </div>
 
@@ -262,7 +290,7 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 
     <div class="ai-panel glass" id="aiPanel">
       <div class="chat-hdr">
-        <div class="chat-title">
+        <div class="chat-title" id="chatPanelTitle">
           <svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg>
           Quick Ai
         </div>
@@ -328,12 +356,121 @@ transition: opacity 0.3s var(--ease), width 0.3s var(--ease);
 document.addEventListener("DOMContentLoaded", () => {
   const el = id => document.getElementById(id);
 
-  /* --- THEME --- */
+  /* --- APP PERSISTENT STATE --- */
   let isWhiteTheme = false;
+  let appMode = "play"; // "play" oder "creator"
+  let selectedModelKey = "auto";
+  let isReasoningModel = false;
+  let selectedMode = "text"; 
+  let isPremiumUnlocked = false;
+  let storedPpqApiKey = "";
+
+  /* --- DATE ENFORCED RATE LIMITS --- */
+  const getTodayKey = () => "msg_limit_" + new Date().toISOString().split('T')[0];
+  let currentUsage = parseInt(localStorage.getItem(getTodayKey()) || "0");
+
+  function updateLimitUI() {
+    const maxAllowed = isPremiumUnlocked ? 20 : 3;
+    el("limitDisplay").textContent = `Limit: ${currentUsage}/${maxAllowed}`;
+    if (currentUsage >= maxAllowed) {
+      el("limitDisplay").style.color = "var(--premium)";
+    } else {
+      el("limitDisplay").style.color = "var(--m)";
+    }
+  }
+  updateLimitUI();
+
+  /* --- THEME --- */
   el("themeToggle").addEventListener("click", () => {
     isWhiteTheme = !isWhiteTheme;
     document.documentElement.setAttribute("data-theme", isWhiteTheme ? "white" : "black");
     el("themeToggle").textContent = isWhiteTheme ? "White" : "Black";
+  });
+
+  /* --- APP MODES (Two Ball vs Game Creator) --- */
+  const setAppMode = (mode) => {
+    appMode = mode;
+    if (mode === "play") {
+      el("modePlayBtn").classList.add("active-mode-btn");
+      el("modeCreatorBtn").classList.remove("active-mode-btn");
+      el("appTitle").textContent = "Two Ball - KI";
+      el("chatPanelTitle").innerHTML = `<svg class="gemini-logo" viewBox="0 0 24 24"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#geminiGrad)"/></svg> Quick Ai`;
+      
+      el("gameFrame").style.display = "block";
+      el("creatorWorkspace").style.display = "none";
+      el("statusFrameText").textContent = "Sandbox Active";
+      el("statusDot").style.background = "#32D74B";
+      
+      el("reloadGameBtn").style.display = "inline-block";
+      el("importCodeBtn").style.display = "none";
+      el("runCodeBtn").style.display = "none";
+      
+      // Reset iframe to defaults
+      el("gameFrame").removeAttribute("srcdoc");
+      el("gameFrame").src = "https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html";
+    } else {
+      el("modePlayBtn").classList.remove("active-mode-btn");
+      el("modeCreatorBtn").classList.add("active-mode-btn");
+      el("appTitle").textContent = "Game Creator Workspace";
+      el("chatPanelTitle").innerHTML = `✨ Game Engine AI`;
+      
+      el("gameFrame").style.display = "none";
+      el("creatorWorkspace").style.display = "flex";
+      el("statusFrameText").textContent = "Editor Mode Idle";
+      el("statusDot").style.background = "var(--premium)";
+      
+      el("reloadGameBtn").style.display = "none";
+      el("importCodeBtn").style.display = "inline-block";
+      el("runCodeBtn").style.display = "inline-block";
+      el("runCodeBtn").textContent = "Abspielen ▷";
+    }
+  };
+
+  el("modePlayBtn").addEventListener("click", () => setAppMode("play"));
+  el("modeCreatorBtn").addEventListener("click", () => setAppMode("creator"));
+
+  /* --- RUN / ENGINE CODE INJECTOR --- */
+  el("runCodeBtn").addEventListener("click", () => {
+    const rawCode = el("codeEditor").value.trim();
+    if (!rawCode) {
+      alert("Der Editor ist leer! Lass die KI ein Spiel schreiben oder füge Code hinzu.");
+      return;
+    }
+    
+    if (el("gameFrame").style.display === "none") {
+      // Execute and switch view to Frame
+      el("creatorWorkspace").style.display = "none";
+      el("gameFrame").style.display = "block";
+      el("gameFrame").srcdoc = rawCode;
+      el("runCodeBtn").textContent = "⚙ Editor öffnen";
+      el("statusFrameText").textContent = "Custom Game Running";
+      el("statusDot").style.background = "#32D74B";
+    } else {
+      // Switch view back to text editor
+      el("gameFrame").style.display = "none";
+      el("creatorWorkspace").style.display = "flex";
+      el("runCodeBtn").textContent = "Abspielen ▷";
+      el("statusFrameText").textContent = "Editor Mode Editing";
+      el("statusDot").style.background = "var(--premium)";
+    }
+  });
+
+  /* --- IMPORT CODE CODE --- */
+  el("importCodeBtn").addEventListener("click", () => el("importCodeFile").click());
+  el("importCodeFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      el("codeEditor").value = evt.target.result;
+      // Force Switch back to workspace view if playing
+      el("gameFrame").style.display = "none";
+      el("creatorWorkspace").style.display = "flex";
+      el("runCodeBtn").textContent = "Abspielen ▷";
+      el("statusFrameText").textContent = "Import completed!";
+      setTimeout(() => el("statusFrameText").textContent = "Editor Mode Editing", 3000);
+    };
+    reader.readAsText(file);
   });
 
   /* --- LAYOUT CONTROLS --- */
@@ -370,13 +507,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("mouseup", () => { if (isDragging) { isDragging = false; resizeHandle.classList.remove("dragging"); document.body.style.cursor = ""; } });
 
   /* --- PREMIUM LOGIC & DROPDOWNS --- */
-  let selectedModelKey = "auto";
-  let isReasoningModel = false;
-  let selectedMode = "text"; 
-  let isPremiumUnlocked = false;
-  let storedPpqApiKey = "";
-
-  // Modal Buttons
   el("verifyCodeBtn").addEventListener("click", () => {
     if (el("premiumCodeInput").value === "123456") {
       el("premiumStep1").style.display = "none";
@@ -392,8 +522,8 @@ document.addEventListener("DOMContentLoaded", () => {
       storedPpqApiKey = key;
       isPremiumUnlocked = true;
       el("premiumModal").style.display = "none";
+      updateLimitUI();
       
-      // Update UI for premium models
       document.querySelectorAll(".popup-item[data-premium='true']").forEach(item => {
         item.classList.remove("premium-locked");
         item.classList.add("premium-unlocked");
@@ -417,13 +547,11 @@ document.addEventListener("DOMContentLoaded", () => {
     trigger.addEventListener("click", (e) => { e.stopPropagation(); document.querySelectorAll('.popup-menu').forEach(m => { if(m !== menu) m.classList.remove('show'); }); menu.classList.toggle("show"); });
     menu.querySelectorAll(itemSelector).forEach(item => {
       item.addEventListener("click", () => {
-        // Premium Check
         if (item.getAttribute("data-premium") === "true" && !isPremiumUnlocked) {
           el("premiumModal").style.display = "flex";
           menu.classList.remove("show");
           return;
         }
-
         menu.querySelectorAll(itemSelector).forEach(i => i.classList.remove("selected"));
         item.classList.add("selected");
         callback(item, trigger);
@@ -457,7 +585,6 @@ document.addEventListener("DOMContentLoaded", () => {
     conversationHistory = [];
     historyDOM.innerHTML = '<div class="bubble ai">Neuer Chat gestartet. Bereit für Instruktionen.</div>';
     el("modelTrigger").classList.remove("disabled");
-    el("modelTrigger").title = "Modellauswahl";
   });
 
   function escapeHtml(text) { return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -483,20 +610,36 @@ document.addEventListener("DOMContentLoaded", () => {
         const match = part.match(/```(\w*)\n([\s\S]*?)```/);
         const lang = match && match[1] ? match[1] : 'Code';
         const code = match ? match[2] : part.slice(3, -3);
+        
+        // AUTO INJECT TO CODE EDITOR IF IN GAME CREATOR MODE
+        if (appMode === "creator" && (lang.toLowerCase() === "html" || lang.toLowerCase() === "javascript" || lang.toLowerCase() === "xml")) {
+          el("codeEditor").value = code.trim();
+        }
+
         const canvas = document.createElement('div'); canvas.className = 'code-canvas';
         canvas.innerHTML = `<div class="code-canvas-hdr"><span>${lang.toUpperCase()}</span><button class="btn-action copy-btn" data-code="${escapeHtml(code)}">Kopieren</button></div><pre><code class="code-content"></code></pre>`;
         const copyBtn = canvas.querySelector('.copy-btn');
         copyBtn.onclick = function() { navigator.clipboard.writeText(code.trim()); this.textContent = 'Kopiert!'; setTimeout(() => this.textContent = 'Kopieren', 2000); };
         container.appendChild(canvas);
-        await typeHTML(canvas.querySelector('.code-content'), escapeHtml(code.trim()), 3); 
+        await typeHTML(canvas.querySelector('.code-content'), escapeHtml(code.trim()), 2); 
       } else if (part.trim() !== '') {
         const p = document.createElement('div'); p.className = 'text-block'; container.appendChild(p);
-        await typeHTML(p, escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'), 10); 
+        await typeHTML(p, escapeHtml(part.trim()).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'), 6); 
       }
     }
   }
 
   async function executeAIRequest(userText, isRegenerate = false) {
+    /* --- ENFORCE RATE LIMITS BEFORE CALLING --- */
+    const limitMax = isPremiumUnlocked ? 20 : 3;
+    if (currentUsage >= limitMax) {
+      const limitBubble = document.createElement("div"); limitBubble.className = "bubble ai"; limitBubble.style.borderColor = "var(--premium)";
+      limitBubble.textContent = `Tageslimit von ${limitMax} Nachrichten erreicht! Schalte Premium mit dem Code frei oder warte bis morgen.`;
+      historyDOM.appendChild(limitBubble);
+      historyDOM.scrollTop = historyDOM.scrollHeight;
+      return;
+    }
+
     const loading = el("aiLoading"); const sendBtn = el("aiSendBtn"); const inputField = el("aiInput");
     
     if (!isRegenerate) {
@@ -504,36 +647,39 @@ document.addEventListener("DOMContentLoaded", () => {
       historyDOM.appendChild(userBubble); conversationHistory.push({ role: "user", content: userText });
     }
 
-    el("modelTrigger").classList.add("disabled"); el("modelTrigger").title = "Modell gesperrt. Neuen Chat starten.";
+    el("modelTrigger").classList.add("disabled");
     sendBtn.style.pointerEvents = "none"; sendBtn.style.opacity = "0.5"; inputField.disabled = true;
-    el("loadingStatusText").textContent = isReasoningModel || selectedModelKey === "deepseek-r1" ? "Denkprozess aktiv..." : "Analysiere Daten...";
+    el("loadingStatusText").textContent = appMode === "creator" ? "Kompiliere Spieldaten..." : "Analysiere Daten...";
     loading.classList.add("active"); historyDOM.scrollTop = historyDOM.scrollHeight;
 
+    // SYSTEM PROMPT FORCING FOR GAME CREATOR
     let systemPrompt = "Du bist ein professioneller KI-Assistent. Schreibe sachlich und strukturiert auf Deutsch. Nutze keine Emojis. ";
-    if (selectedMode === "code") systemPrompt += "WICHTIG: Gib deine GESAMTE Antwort als einen einzigen Markdown-Code-Block aus.";
+    if (appMode === "creator") {
+      systemPrompt += "WICHTIG: Du bist im Game Creator Modus. Der Nutzer möchte ein funktionsfähiges HTML-Spiel. Antworte immer mit dem vollständigen, eigenständigen HTML-Code (inklusive CSS im <style> und JavaScript im <script> Tag) verpackt in einem einzigen Markdown Code-Block, sodass das Spiel direkt lauffähig ist.";
+    } else if (selectedMode === "code") {
+      systemPrompt += "WICHTIG: Gib deine GESAMTE Antwort als einen einzigen Markdown-Code-Block aus.";
+    }
+    
     const apiMessages = [ { role: "system", content: systemPrompt }, ...conversationHistory ];
 
-    // === ROUTING LOGIC (Groq vs PPQ) ===
     let activeApiKey = GROQ_API_KEY;
     let apiUrl = "https://api.groq.com/openai/v1/chat/completions";
     let primaryModelId = "deepseek-r1-distill-llama-70b"; 
     
-    // Standard Models (Groq)
     if (selectedModelKey === "deepseek-r1") primaryModelId = "deepseek-r1-distill-llama-70b";
     else if (selectedModelKey === "llama-3.3-70b" || selectedModelKey === "llama-4-scout") primaryModelId = "llama-3.3-70b-versatile";
     
-    // Premium Models via PPQ API Gateway
     if (isPremiumUnlocked && ["gpt-5.4-nano", "gpt-3.5-turbo", "claude-4.6-sonnet"].includes(selectedModelKey)) {
         activeApiKey = storedPpqApiKey;
-        apiUrl = "https://api.ppq.ai/chat/completions"; // Offizieller PPQ OpenAI-kompatibler Endpunkt
-        primaryModelId = selectedModelKey; // Übergibt den direkten Modell-Identifier an PPQ
+        apiUrl = "https://api.ppq.ai/chat/completions"; 
+        primaryModelId = selectedModelKey; 
     }
 
     let apiResponseData = null;
     try {
       const response = await fetch(apiUrl, {
         method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${activeApiKey}` },
-        body: JSON.stringify({ model: primaryModelId, messages: apiMessages, temperature: 0.4 })
+        body: JSON.stringify({ model: primaryModelId, messages: apiMessages, temperature: appMode === "creator" ? 0.6 : 0.4 })
       });
       if (response.ok) apiResponseData = await response.json();
     } catch (e) { console.warn("API Fehler:", e); }
@@ -546,6 +692,11 @@ document.addEventListener("DOMContentLoaded", () => {
       historyDOM.appendChild(errBubble); sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false;
       historyDOM.scrollTop = historyDOM.scrollHeight; return;
     }
+
+    /* --- INCREMENT & SAVE USAGE OVER REFRESH --- */
+    currentUsage++;
+    localStorage.setItem(getTodayKey(), currentUsage.toString());
+    updateLimitUI();
 
     let aiTextRaw = apiResponseData.choices[0].message.content || "";
     conversationHistory.push({ role: "assistant", content: aiTextRaw });
@@ -571,7 +722,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sendBtn.style.pointerEvents = "auto"; sendBtn.style.opacity = "1"; inputField.disabled = false; inputField.focus();
     const actionPanel = document.createElement("div"); actionPanel.className = "ai-actions";
     const regenBtn = document.createElement("button"); regenBtn.className = "action-btn-small"; regenBtn.innerHTML = `↻ Neu generieren`;
-    regenBtn.onclick = () => { aiContainer.remove(); conversationHistory.pop(); executeAIRequest(conversationHistory[conversationHistory.length - 1].content, true); };
+    regenBtn.onclick = () => { aiContainer.remove(); conversationHistory.pop(); currentUsage--; executeAIRequest(conversationHistory[conversationHistory.length - 1].content, true); };
     actionPanel.appendChild(regenBtn); aiBubble.appendChild(actionPanel); historyDOM.scrollTop = historyDOM.scrollHeight;
   }
 
