@@ -6,7 +6,6 @@
   <title>Apple Liquid Glass UI</title>
   <style>
     :root {
-      /* Base values */
       --glass-r: 255;
       --glass-g: 255;
       --glass-b: 255;
@@ -17,7 +16,6 @@
       --border-alpha: 0.2;
     }
 
-    /* Themes */
     [data-theme="white"] {
       --glass-r: 255; --glass-g: 255; --glass-b: 255;
       --text-color: #000;
@@ -44,7 +42,6 @@
     body {
       margin: 0;
       min-height: 100vh;
-      /* Vibrant animated mesh background so the glass effect is obvious */
       background: linear-gradient(45deg, #ff3b30, #5856d6, #34c759, #00c7be);
       background-size: 300% 300%;
       animation: bgMesh 12s ease infinite;
@@ -52,6 +49,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      padding-top: 80px; 
     }
 
     @keyframes bgMesh {
@@ -60,7 +58,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Core Apple Glass Class */
     .liquid-glass {
       background: rgba(var(--glass-r), var(--glass-g), var(--glass-b), var(--glass-alpha));
       backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-blur));
@@ -75,12 +72,11 @@
       background: rgba(var(--glass-r), var(--glass-g), var(--glass-b), calc(var(--glass-alpha) + 0.1));
     }
 
-    /* Isolated Top Bar */
     .top-bar {
       width: 100%;
       padding: 12px 24px;
       display: flex;
-      justify-content: flex-end; /* Pushes everything to the right */
+      justify-content: flex-end;
       align-items: center;
       gap: 16px;
       position: fixed;
@@ -88,10 +84,9 @@
       left: 0;
       z-index: 100;
       border-bottom: 1px solid rgba(255, 255, 255, var(--border-alpha));
-      border-radius: 0; /* Reset border radius for full width bar */
+      border-radius: 0;
     }
 
-    /* Controls */
     button, input[type="range"] {
       appearance: none;
       -webkit-appearance: none;
@@ -144,25 +139,24 @@
       transform: scale(1.15);
     }
 
-    /* Main Content Placeholder */
-    .content {
-      margin-top: 120px;
+    /* Game Container Setup */
+    .game-container {
+      margin-top: 40px;
       padding: 40px;
       border-radius: 24px;
-      max-width: 600px;
+      max-width: 800px;
       width: 90%;
       text-align: center;
-    }
-
-    h1 {
-      margin-top: 0;
-      letter-spacing: -0.5px;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
     }
   </style>
 </head>
 <body data-theme="white">
 
-  <!-- Top bar with only theme and transparency controls -->
   <div class="top-bar liquid-glass">
     <div class="control-panel liquid-glass">
       <div class="slider-wrapper">
@@ -173,10 +167,9 @@
     <button id="themeBtn" class="theme-btn liquid-glass">Theme: White</button>
   </div>
 
-  <!-- Dummy content to show the glass effect -->
-  <div class="content liquid-glass">
-    <h1>Liquid Glass UI</h1>
-    <p>Notice how the background colors blur and saturate beneath this element. Adjust the slider at the top to change the alpha channel in real time.</p>
+  <div class="game-container liquid-glass">
+    <h2>[Game Mount Point]</h2>
+    <p>Your game UI goes here to inherit the Apple glass effect.</p>
   </div>
 
   <script>
@@ -188,7 +181,6 @@
     const themeBtn = document.getElementById('themeBtn');
     const alphaSlider = document.getElementById('alphaSlider');
 
-    // Theme Switcher Logic
     themeBtn.addEventListener('click', () => {
       currentThemeIndex = (currentThemeIndex + 1) % themes.length;
       const newTheme = themes[currentThemeIndex];
@@ -197,11 +189,11 @@
       themeBtn.textContent = 'Theme: ' + newTheme.charAt(0).toUpperCase() + newTheme.slice(1);
     });
 
-    // Real-time Transparency Logic
     alphaSlider.addEventListener('input', (e) => {
-      // Direct DOM variable injection
       root.style.setProperty('--glass-alpha', e.target.value);
     });
+
+    // PASTE YOUR GAME JAVASCRIPT HERE
   </script>
 </body>
 </html>
