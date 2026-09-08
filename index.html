@@ -125,13 +125,13 @@ iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; displa
   <div class="glass modal-box">
     <div id="tutStep1">
       <div class="modal-icon">👋</div>
-      <h3>Willkommen!</h3>
-      <p>Two Ball 3D ist jetzt mehr als nur ein Spiel. Es ist deine persönliche Spiele-Entwicklungs-Station.</p>
+      <h3>Wähle dein Spiel aus</h3>
+      <p>Spiele <strong>Two Ball Classic</strong> oder <strong>Two Ball Dark</strong>.</p>
     </div>
     <div id="tutStep2" style="display: none;">
       <div class="modal-icon">🎮</div>
-      <h3>Zwei geniale Modi</h3>
-      <p>Klicke oben auf <strong>"Two Ball 3D"</strong>, um das klassische Spiel zu spielen. Wechsle zu <strong>"Spiele-Entwickler"</strong>, um deine eigenen HTML-Spiele zu programmieren oder zu importieren!</p>
+      <h3>Direkt starten</h3>
+      <p>Klicke oben auf <strong>"Two Ball Classic"</strong> oder <strong>"Two Ball 3D Dark"</strong> und starte sofort.</p>
     </div>
     
     <div class="tutorial-steps">
@@ -140,7 +140,7 @@ iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; displa
     </div>
     
     <button class="btn-send" id="tutNextBtn" style="width: 100%;">Weiter</button>
-    <button class="btn-action" id="tutSkipBtn" style="margin-top: 8px; border:none; background:transparent;">Überspringen</button>
+    <button class="btn-action" id="tutSkipBtn" style="margin-top: 8px; border:none; background:transparent;">Nicht mehr anzeigen</button>
   </div>
 </div>
 
@@ -154,8 +154,8 @@ iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; displa
     </h1>
     
     <div style="display:flex; gap:10px; align-items:center;">
-      <button class="btn-action active-mode-btn" id="modePlayBtn">Two Ball 3D</button>
-      <button class="btn-action" id="modeCreatorBtn">🎮 Spiele-Entwickler</button>
+      <button class="btn-action active-mode-btn" id="modePlayBtn">Two Ball Classic</button>
+      <button class="btn-action" id="modeCreatorBtn">Two Ball 3D Dark</button>
       <button class="btn-action" id="themeToggle" style="padding: 8px 14px;">Design wechseln</button>
     </div>
   </header>
@@ -176,7 +176,7 @@ iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; displa
       <div class="game-controls">
         <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--m);">
           <span style="width:8px; height:8px; background:#32D74B; border-radius:50%;" id="statusDot"></span>
-          <span id="statusFrameText">Standard-Spiel aktiv</span>
+          <span id="statusFrameText">Two Ball Classic aktiv</span>
         </div>
         
         <div style="display:flex; gap:8px;" id="frameControlButtons">
@@ -192,10 +192,12 @@ iframe { width: 100%; height: 100%; border: 0; background: #000; flex: 1; displa
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const el = id => document.getElementById(id);
+  const CLASSIC_GAME_URL = "https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html";
+  const DARK_GAME_URL = "https://files.twoplayergames.org/files/games/other/TwoBall3DDark/index.html";
 
   /* --- APP STATE --- */
   let isWhiteTheme = false;
-  let appMode = "play"; 
+  let appMode = "classic"; 
 
   /* --- TUTORIAL LOGIC --- */
   let tutStep = 1;
@@ -235,39 +237,39 @@ document.addEventListener("DOMContentLoaded", () => {
   /* --- APP MODES --- */
   const setAppMode = (mode) => {
     appMode = mode;
-    if (mode === "play") {
+    if (mode === "classic") {
       el("modePlayBtn").classList.add("active-mode-btn");
       el("modeCreatorBtn").classList.remove("active-mode-btn");
       
       el("gameFrame").style.display = "block";
       el("creatorWorkspace").style.display = "none";
-      el("statusFrameText").textContent = "Standard-Spiel aktiv";
+      el("statusFrameText").textContent = "Two Ball Classic aktiv";
       el("statusDot").style.background = "#32D74B";
       
       el("reloadGameBtn").style.display = "inline-block";
       el("importCodeBtn").style.display = "none";
       el("runCodeBtn").style.display = "none";
       el("gameFrame").removeAttribute("srcdoc");
-      el("gameFrame").src = "https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html";
+      el("gameFrame").src = CLASSIC_GAME_URL;
     } else {
       el("modePlayBtn").classList.remove("active-mode-btn");
       el("modeCreatorBtn").classList.add("active-mode-btn");
       
-      el("gameFrame").style.display = "none";
-      el("creatorWorkspace").style.display = "flex";
-      el("statusFrameText").textContent = "Editor-Modus";
-      // Removed var(--premium) fallback, defaulting to standard accent color
-      el("statusDot").style.background = "var(--accent)"; 
+      el("gameFrame").style.display = "block";
+      el("creatorWorkspace").style.display = "none";
+      el("statusFrameText").textContent = "Two Ball 3D Dark aktiv";
+      el("statusDot").style.background = "#32D74B"; 
       
-      el("reloadGameBtn").style.display = "none";
-      el("importCodeBtn").style.display = "inline-block";
-      el("runCodeBtn").style.display = "inline-block";
-      el("runCodeBtn").textContent = "Abspielen ▷";
+      el("reloadGameBtn").style.display = "inline-block";
+      el("importCodeBtn").style.display = "none";
+      el("runCodeBtn").style.display = "none";
+      el("gameFrame").removeAttribute("srcdoc");
+      el("gameFrame").src = DARK_GAME_URL;
     }
   };
 
-  if(el("modePlayBtn")) el("modePlayBtn").addEventListener("click", () => setAppMode("play"));
-  if(el("modeCreatorBtn")) el("modeCreatorBtn").addEventListener("click", () => setAppMode("creator"));
+  if(el("modePlayBtn")) el("modePlayBtn").addEventListener("click", () => setAppMode("classic"));
+  if(el("modeCreatorBtn")) el("modeCreatorBtn").addEventListener("click", () => setAppMode("dark"));
 
   /* --- GAME CONTROLS --- */
   if(el("reloadGameBtn")) el("reloadGameBtn").addEventListener("click", () => {
