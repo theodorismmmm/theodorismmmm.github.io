@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#060608">
 <title>Two Ball 3D</title>
 
@@ -29,6 +29,7 @@ body{
   -webkit-tap-highlight-color:transparent;
   user-select:none;
   overscroll-behavior:none;
+  transition:background .3s ease,color .3s ease;
 }
 
 button{
@@ -38,6 +39,62 @@ button{
   outline:0;
   cursor:pointer;
   touch-action:manipulation;
+}
+
+/* ACCESSIBILITY HELPERS */
+
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+
+.skip-link{
+  position:absolute;
+  top:-40px;
+  left:10px;
+  z-index:999999;
+  padding:10px 16px;
+  border-radius:8px;
+  background:#4285f4;
+  color:#fff;
+  font-weight:700;
+  transition:top .15s ease;
+}
+
+.skip-link:focus{
+  top:10px;
+  width:auto;
+  height:auto;
+  margin:0;
+  overflow:visible;
+  clip:auto;
+  white-space:normal;
+}
+
+.btn:focus-visible,
+.modal-button:focus-visible,
+.skip-link:focus-visible,
+#fpsSlider:focus-visible{
+  outline:3px solid #4285f4;
+  outline-offset:2px;
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
 }
 
 .app-wrap{
@@ -79,6 +136,8 @@ button{
 
   box-shadow:
     0 15px 45px rgba(0,0,0,.35);
+
+  transition:background .3s ease,border-color .3s ease;
 }
 
 .logo{
@@ -97,7 +156,7 @@ button{
 }
 
 .btn{
-  min-height:40px;
+  min-height:42px;
   padding:9px 13px;
 
   border-radius:10px;
@@ -192,16 +251,16 @@ button{
 
   margin-top:3px;
 
-  color:#777;
+  color:#888;
   font-size:11px;
 }
 
 .fps-description{
   margin-top:12px;
 
-  color:#85858c;
+  color:#9a9aa1;
   font-size:11px;
-  line-height:1.4;
+  line-height:1.5;
 }
 
 .fps-restart{
@@ -223,7 +282,7 @@ button{
 
   text-align:center;
 
-  color:#666;
+  color:#888;
   font-size:10px;
 }
 
@@ -276,23 +335,6 @@ button{
   display:block;
 
   background:#000;
-}
-
-/* FPS VISUAL THROTTLE */
-
-#fpsLayer{
-  position:absolute;
-  inset:0;
-
-  z-index:20;
-
-  pointer-events:none;
-
-  display:none;
-}
-
-#fpsLayer.active{
-  display:block;
 }
 
 /* LOADING */
@@ -470,7 +512,11 @@ button{
   animation:glow2 8s ease-in-out infinite alternate;
 }
 
-/* CONTROLS */
+/* CONTROLS
+   Was previously a hard black gradient sitting on top of
+   the game. Replaced with a subtle glass panel (same
+   language as the top bar) so it no longer looks like a
+   dark shadow burned into the bottom of the player. */
 
 .game-controls{
   position:absolute;
@@ -489,15 +535,15 @@ button{
   justify-content:space-between;
   gap:10px;
 
-  background:
-    linear-gradient(
-      to top,
-      rgba(0,0,0,.9),
-      rgba(0,0,0,.55),
-      transparent
-    );
+  background:rgba(12,12,17,.38);
+  border-top:1px solid rgba(255,255,255,.07);
+
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
 
   padding-bottom:max(8px,env(safe-area-inset-bottom));
+
+  transition:background .3s ease,border-color .3s ease;
 }
 
 .status{
@@ -653,6 +699,78 @@ body.fullscreen-fallback{
   overflow:hidden!important;
 }
 
+/* LIGHT MODE
+   Same identity (purple/blue accents, glass panels),
+   just flipped for a bright surface with solid contrast. */
+
+body.light-theme{
+  background:#eef0f4;
+  color:#15151a;
+}
+
+body.light-theme .topbar{
+  background:rgba(255,255,255,.78);
+  border-color:rgba(20,20,30,.08);
+  box-shadow:0 15px 45px rgba(20,20,40,.12);
+}
+
+body.light-theme .btn{
+  color:#15151a;
+  background:rgba(20,20,30,.05);
+  border-color:rgba(20,20,30,.1);
+}
+
+body.light-theme .btn:hover{
+  background:rgba(20,20,30,.1);
+}
+
+body.light-theme .btn.active{
+  background:rgba(66,133,244,.16);
+  border-color:#4285f4;
+}
+
+body.light-theme .fps-menu{
+  background:rgba(255,255,255,.98);
+  border-color:rgba(20,20,30,.1);
+  box-shadow:0 20px 60px rgba(20,20,40,.18);
+}
+
+body.light-theme .fps-range,
+body.light-theme .fps-status{
+  color:#6b6b75;
+}
+
+body.light-theme .fps-description{
+  color:#55555e;
+}
+
+body.light-theme .main{
+  border-color:rgba(20,20,30,.08);
+  box-shadow:0 20px 60px rgba(20,20,40,.1);
+}
+
+body.light-theme .game-controls{
+  background:rgba(255,255,255,.5);
+  border-top-color:rgba(20,20,30,.08);
+}
+
+body.light-theme .status{
+  color:#55555e;
+}
+
+body.light-theme .modal-box{
+  background:rgba(255,255,255,.98);
+  border-color:rgba(20,20,30,.08);
+}
+
+body.light-theme .modal-box p{
+  color:#666;
+}
+
+body.light-theme .skip-link{
+  color:#fff;
+}
+
 /* ANIMATIONS */
 
 @keyframes loadingIn{
@@ -728,8 +846,8 @@ body.fullscreen-fallback{
   }
 
   .btn{
-    min-height:42px;
-    padding:9px 12px;
+    min-height:44px;
+    padding:10px 13px;
   }
 
   .main{
@@ -768,8 +886,19 @@ body.fullscreen-fallback{
     min-height:55px;
   }
 
+  /* Kept in the DOM (not display:none) so screen-reader
+     users on mobile still get status announcements;
+     it's just not shown visually. */
   .status{
-    display:none;
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
   }
 
   .controls-right{
@@ -792,102 +921,123 @@ body.fullscreen-fallback{
 
 <body>
 
+<a href="#gameArea" class="skip-link">Zum Spielbereich springen</a>
+
 <div class="app-wrap">
 
   <!-- TOP BAR -->
 
   <header class="topbar">
 
-```
-<div class="logo">
-  Two Ball 3D
-</div>
+    <div class="logo">
+      Two Ball 3D
+    </div>
 
-<div class="top-buttons">
+    <div class="top-buttons" role="group" aria-label="Spiel auswählen">
 
-  <button
-    class="btn active"
-    id="classicBtn">
-    Two Ball Classic
-  </button>
+      <button
+        type="button"
+        class="btn active"
+        id="classicBtn"
+        aria-pressed="true">
+        Two Ball Classic
+      </button>
 
-  <button
-    class="btn"
-    id="darkBtn">
-    Two Ball Dark
-  </button>
+      <button
+        type="button"
+        class="btn"
+        id="darkBtn"
+        aria-pressed="false">
+        Two Ball Dark
+      </button>
 
-  <button
-    class="btn"
-    id="geometryBtn">
-    Geometry Dash
-  </button>
+      <button
+        type="button"
+        class="btn"
+        id="geometryBtn"
+        aria-pressed="false">
+        Geometry Dash
+      </button>
 
-  <!-- FPS -->
+      <!-- FPS -->
 
-  <div class="fps-container">
+      <div class="fps-container">
 
-    <button
-      class="btn"
-      id="fpsBtn">
-      FPS <span id="fpsButtonNumber">60</span>
-    </button>
+        <button
+          type="button"
+          class="btn"
+          id="fpsBtn"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="fpsMenu">
+          FPS <span id="fpsButtonNumber">60</span>
+        </button>
 
-    <div
-      class="fps-menu"
-      id="fpsMenu">
+        <div
+          class="fps-menu"
+          id="fpsMenu"
+          role="group"
+          aria-label="FPS Einstellungen">
 
-      <div class="fps-header">
-        <span>FPS Limit</span>
-        <span
-          class="fps-number"
-          id="fpsNumber">
-          60
-        </span>
-      </div>
+          <div class="fps-header">
+            <label for="fpsSlider">FPS Limit</label>
+            <span
+              class="fps-number"
+              id="fpsNumber">
+              60
+            </span>
+          </div>
 
-      <input
-        type="range"
-        id="fpsSlider"
-        min="1"
-        max="100"
-        value="60"
-        step="1">
+          <input
+            type="range"
+            id="fpsSlider"
+            min="1"
+            max="100"
+            value="60"
+            step="1"
+            aria-label="FPS Limit einstellen">
 
-      <div class="fps-range">
-        <span>1 FPS</span>
-        <span>100 FPS</span>
-      </div>
+          <div class="fps-range" aria-hidden="true">
+            <span>1 FPS</span>
+            <span>100 FPS</span>
+          </div>
 
-      <div class="fps-description">
-        Wähle deine FPS. Die Änderung wird beim
-        Neustart des Spiels angewendet.
+          <div class="fps-description">
+            Wähle deine FPS und klicke auf „Restart FPS“. Da das Spiel
+            von einer fremden Seite eingebettet ist, wird die Bildrate
+            simuliert, indem der Player gezielt kurz ein- und
+            ausgeblendet wird – bei niedrigen Werten ruckelt das Spiel
+            dadurch spürbar.
+          </div>
+
+          <button
+            type="button"
+            class="fps-restart"
+            id="fpsRestart">
+            Restart FPS
+          </button>
+
+          <div
+            class="fps-status"
+            id="fpsStatus"
+            aria-live="polite">
+            Aktuell: 60 FPS
+          </div>
+
+        </div>
+
       </div>
 
       <button
-        class="fps-restart"
-        id="fpsRestart">
-        Restart FPS
+        type="button"
+        class="btn"
+        id="themeBtn"
+        aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">☀️</span>
+        Design: <span class="theme-label">Hellmodus</span>
       </button>
 
-      <div
-        class="fps-status"
-        id="fpsStatus">
-        Aktuell: 60 FPS
-      </div>
-
     </div>
-
-  </div>
-
-  <button
-    class="btn"
-    id="themeBtn">
-    Design
-  </button>
-
-</div>
-```
 
   </header>
 
@@ -895,115 +1045,116 @@ body.fullscreen-fallback{
 
   <main class="main">
 
-```
-<div
-  class="game-area"
-  id="gameArea">
+    <div
+      class="game-area"
+      id="gameArea"
+      role="region"
+      aria-label="Spielbereich"
+      tabindex="-1">
 
-  <!-- LOADING -->
+      <!-- LOADING -->
 
-  <div id="geometryLoading">
+      <div id="geometryLoading" role="status" aria-live="polite">
 
-    <div class="glow one"></div>
-    <div class="glow two"></div>
+        <div class="glow one"></div>
+        <div class="glow two"></div>
 
-    <div class="loading-content">
+        <div class="loading-content">
 
-      <div class="gd-title">
-        GEOMETRY DASH
+          <div class="gd-title">
+            GEOMETRY DASH
+          </div>
+
+          <div class="web-embed">
+            WEB EMBED PRO
+          </div>
+
+          <div class="loading-label">
+            LOADING<span class="loading-dots" aria-hidden="true">...</span>
+          </div>
+
+          <div class="progress">
+            <div id="progressBar"></div>
+          </div>
+
+          <div
+            class="percent"
+            id="loadingPercent">
+            0%
+          </div>
+
+        </div>
+
       </div>
 
-      <div class="web-embed">
-        WEB EMBED PRO
-      </div>
 
-      <div class="loading-label">
-        LOADING<span class="loading-dots">...</span>
-      </div>
+      <!-- IFRAME -->
 
-      <div class="progress">
-        <div id="progressBar"></div>
-      </div>
+      <iframe
+        id="gameFrame"
+        src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
+        title="Two Ball Classic Spiel"
+        allow="fullscreen; autoplay; pointer-lock"
+        allowfullscreen>
+      </iframe>
+
+
+      <!-- CREATOR -->
 
       <div
-        class="percent"
-        id="loadingPercent">
-        0%
+        class="creator"
+        id="creator">
+
+        <textarea
+          id="codeEditor"
+          placeholder="HTML-Code hier einfügen..."
+          spellcheck="false">
+        </textarea>
+
+      </div>
+
+
+      <!-- CONTROLS -->
+
+      <div class="game-controls">
+
+        <div class="status" role="status" aria-live="polite">
+
+          <span
+            class="status-dot"
+            id="statusDot"
+            aria-hidden="true">
+          </span>
+
+          <span id="statusText">
+            Two Ball Classic aktiv
+          </span>
+
+        </div>
+
+        <div class="controls-right" role="group" aria-label="Spielsteuerung">
+
+          <button
+            type="button"
+            class="btn"
+            id="restartBtn">
+            <span aria-hidden="true">↻</span> Restart
+          </button>
+
+          <button
+            type="button"
+            class="btn fullscreen"
+            id="fullscreenBtn"
+            aria-pressed="false">
+            <span aria-hidden="true">⛶</span>
+            <span class="fs-label">Full Screen</span>
+          </button>
+
+        </div>
+
       </div>
 
     </div>
-
-  </div>
-
-
-  <!-- IFRAME -->
-
-  <iframe
-    id="gameFrame"
-    src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
-    title="Game"
-    allow="fullscreen; autoplay; pointer-lock"
-    allowfullscreen>
-  </iframe>
-
-
-  <!-- FPS OVERLAY -->
-
-  <div id="fpsLayer"></div>
-
-
-  <!-- CREATOR -->
-
-  <div
-    class="creator"
-    id="creator">
-
-    <textarea
-      id="codeEditor"
-      placeholder="HTML-Code hier einfügen..."
-      spellcheck="false">
-    </textarea>
-
-  </div>
-
-
-  <!-- CONTROLS -->
-
-  <div class="game-controls">
-
-    <div class="status">
-
-      <span
-        class="status-dot"
-        id="statusDot">
-      </span>
-
-      <span id="statusText">
-        Two Ball Classic aktiv
-      </span>
-
-    </div>
-
-    <div class="controls-right">
-
-      <button
-        class="btn"
-        id="restartBtn">
-        ↻ Restart
-      </button>
-
-      <button
-        class="btn fullscreen"
-        id="fullscreenBtn">
-        ⛶ Full Screen
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-```
 
   </main>
 
@@ -1013,30 +1164,34 @@ body.fullscreen-fallback{
 
 <div
   class="modal"
-  id="tutorial">
+  id="tutorial"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="tutorialTitle"
+  aria-describedby="tutorialDesc"
+  aria-hidden="true">
 
   <div class="modal-box">
 
-```
-<div class="modal-icon">
-  🎮
-</div>
+    <div class="modal-icon" aria-hidden="true">
+      🎮
+    </div>
 
-<h2>
-  Web Embed Pro
-</h2>
+    <h2 id="tutorialTitle">
+      Web Embed Pro
+    </h2>
 
-<p>
-  Wähle oben ein Spiel und starte es direkt
-  im eingebetteten Player.
-</p>
+    <p id="tutorialDesc">
+      Wähle oben ein Spiel und starte es direkt
+      im eingebetteten Player.
+    </p>
 
-<button
-  class="modal-button"
-  id="closeTutorial">
-  Los geht's
-</button>
-```
+    <button
+      type="button"
+      class="modal-button"
+      id="closeTutorial">
+      Los geht's
+    </button>
 
   </div>
 
@@ -1047,50 +1202,26 @@ body.fullscreen-fallback{
 
   "use strict";
 
-
   /* ==================================
      ELEMENTS
   ================================== */
 
-  const gameFrame =
-    document.getElementById("gameFrame");
-
-  const gameArea =
-    document.getElementById("gameArea");
-
-  const loading =
-    document.getElementById("geometryLoading");
-
-  const progressBar =
-    document.getElementById("progressBar");
-
-  const loadingPercent =
-    document.getElementById("loadingPercent");
-
-  const fpsSlider =
-    document.getElementById("fpsSlider");
-
-  const fpsNumber =
-    document.getElementById("fpsNumber");
-
-  const fpsButtonNumber =
-    document.getElementById("fpsButtonNumber");
-
-  const fpsMenu =
-    document.getElementById("fpsMenu");
-
-  const fpsStatus =
-    document.getElementById("fpsStatus");
-
-  const fpsLayer =
-    document.getElementById("fpsLayer");
-
-  const statusText =
-    document.getElementById("statusText");
-
-  const statusDot =
-    document.getElementById("statusDot");
-
+  const gameFrame = document.getElementById("gameFrame");
+  const gameArea = document.getElementById("gameArea");
+  const loading = document.getElementById("geometryLoading");
+  const progressBar = document.getElementById("progressBar");
+  const loadingPercent = document.getElementById("loadingPercent");
+  const fpsSlider = document.getElementById("fpsSlider");
+  const fpsNumber = document.getElementById("fpsNumber");
+  const fpsButtonNumber = document.getElementById("fpsButtonNumber");
+  const fpsBtn = document.getElementById("fpsBtn");
+  const fpsMenu = document.getElementById("fpsMenu");
+  const fpsStatus = document.getElementById("fpsStatus");
+  const statusText = document.getElementById("statusText");
+  const statusDot = document.getElementById("statusDot");
+  const themeBtn = document.getElementById("themeBtn");
+  const tutorial = document.getElementById("tutorial");
+  const closeTutorial = document.getElementById("closeTutorial");
 
   /* ==================================
      GAME URLS
@@ -1111,16 +1242,40 @@ body.fullscreen-fallback{
   ================================== */
 
   let currentGame = "classic";
-
-  let selectedFPS =
-    Number(localStorage.getItem("webEmbedFPS")) || 60;
-
-  let activeFPS =
-    selectedFPS;
-
+  let selectedFPS = Number(localStorage.getItem("webEmbedFPS")) || 60;
+  let activeFPS = selectedFPS;
   let loadingAnimation = null;
-
   let fullscreenFallback = false;
+  let fpsToggleTimer = null;
+
+
+  /* ==================================
+     THEME (Design button -> light mode)
+  ================================== */
+
+  function applyTheme(isLight){
+
+    document.body.classList.toggle("light-theme", isLight);
+    document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+
+    themeBtn.setAttribute("aria-pressed", String(isLight));
+    themeBtn.querySelector(".theme-icon").textContent = isLight ? "🌙" : "☀️";
+    themeBtn.querySelector(".theme-label").textContent =
+      isLight ? "Dunkelmodus" : "Hellmodus";
+
+  }
+
+  applyTheme(localStorage.getItem("webEmbedTheme") === "light");
+
+  themeBtn.addEventListener("click", () => {
+
+    const isLight = !document.body.classList.contains("light-theme");
+
+    applyTheme(isLight);
+
+    localStorage.setItem("webEmbedTheme", isLight ? "light" : "dark");
+
+  });
 
 
   /* ==================================
@@ -1129,151 +1284,125 @@ body.fullscreen-fallback{
 
   function updateFPSUI(value) {
 
-    value =
-      Math.max(1,Math.min(100,Number(value)));
+    value = Math.max(1, Math.min(100, Number(value)));
 
     selectedFPS = value;
 
     fpsSlider.value = value;
-
     fpsNumber.textContent = value;
-
     fpsButtonNumber.textContent = value;
 
-    fpsStatus.textContent =
-      "Aktuell: " + activeFPS + " FPS";
+    fpsStatus.textContent = "Aktuell: " + activeFPS + " FPS";
 
   }
 
   updateFPSUI(selectedFPS);
 
 
-  fpsSlider.addEventListener(
-    "input",
-    (event) => {
+  fpsSlider.addEventListener("input", (event) => {
 
-      const value =
-        Number(event.target.value);
+    const value = Number(event.target.value);
 
-      selectedFPS = value;
+    selectedFPS = value;
 
-      fpsNumber.textContent =
-        value;
+    fpsNumber.textContent = value;
+    fpsButtonNumber.textContent = value;
 
-      fpsButtonNumber.textContent =
-        value;
+    fpsStatus.textContent = "Restart erforderlich";
 
-      fpsStatus.textContent =
-        "Restart erforderlich";
-
-    }
-  );
+  });
 
 
-  document
-    .getElementById("fpsBtn")
-    .addEventListener("click",(event)=>{
+  fpsBtn.addEventListener("click", (event) => {
 
-      event.stopPropagation();
+    event.stopPropagation();
 
-      fpsMenu.classList.toggle("open");
+    const open = fpsMenu.classList.toggle("open");
 
-    });
+    fpsBtn.setAttribute("aria-expanded", String(open));
 
-
-  fpsMenu.addEventListener(
-    "click",
-    event => event.stopPropagation()
-  );
+  });
 
 
-  document.addEventListener(
-    "click",
-    () => {
+  fpsMenu.addEventListener("click", event => event.stopPropagation());
+
+
+  document.addEventListener("click", () => {
+
+    fpsMenu.classList.remove("open");
+    fpsBtn.setAttribute("aria-expanded", "false");
+
+  });
+
+
+  document.addEventListener("keydown", (event) => {
+
+    if(event.key === "Escape" && fpsMenu.classList.contains("open")){
 
       fpsMenu.classList.remove("open");
+      fpsBtn.setAttribute("aria-expanded", "false");
+      fpsBtn.focus();
 
     }
-  );
+
+  });
 
 
   /* ==================================
-     REAL FPS DISPLAY THROTTLING
+     REAL FPS THROTTLE
+
+     A cross-origin iframe's internal game loop can't be
+     reached directly from this page (browser sandboxing /
+     same-origin policy — there is no legitimate API for
+     that, and there shouldn't be). What we *can* do is
+     exploit the fact that browsers stop rendering, and
+     throttle rAF, for iframes that aren't being displayed.
+
+     By switching the iframe's display on and off on a
+     timer, the embedded game genuinely gets starved of
+     frames at low FPS values — it's a real stutter, not
+     just a fake overlay like before. Exact behaviour can
+     vary a little between browsers/devices.
   ================================== */
 
-  /*
-    Important:
-    A cross-origin iframe cannot have its
-    internal JavaScript loop controlled.
+  function clearFPSThrottle(){
 
-    We therefore throttle the visible iframe
-    using an overlay. This makes low FPS values
-    visibly stutter/freeze without trying to
-    break browser security.
-  */
+    if(fpsToggleTimer){
 
-  let fpsLoop = null;
-
-  let lastFrameTime = 0;
-
-  function applyFPSLimiter() {
-
-    if(fpsLoop){
-
-      cancelAnimationFrame(fpsLoop);
-
-      fpsLoop = null;
+      clearTimeout(fpsToggleTimer);
+      fpsToggleTimer = null;
 
     }
 
-    fpsLayer.classList.remove("active");
+    gameFrame.style.display = "block";
 
-    /*
-      At 100 FPS no visual throttling is needed.
-    */
+  }
 
-    if(activeFPS >= 100){
+  function applyFPSLimiter(){
 
-      fpsLayer.style.opacity = "0";
+    clearFPSThrottle();
 
-      return;
+    if(activeFPS >= 60) return;
 
-    }
+    const period = 1000 / activeFPS;
+    const visibleTime = Math.max(16, Math.min(period * 0.25, 60));
+    const hiddenTime = Math.max(0, period - visibleTime);
 
-    const interval =
-      1000 / activeFPS;
+    function tick(){
 
-    fpsLayer.classList.add("active");
+      gameFrame.style.display = "block";
 
-    fpsLayer.style.opacity = "0";
+      fpsToggleTimer = setTimeout(() => {
 
-    lastFrameTime =
-      performance.now();
+        gameFrame.style.display = "none";
 
-    function loop(now){
+        fpsToggleTimer = setTimeout(tick, hiddenTime);
 
-      const elapsed =
-        now-lastFrameTime;
-
-      if(elapsed >= interval){
-
-        lastFrameTime = now;
-
-        /*
-          The iframe stays visible.
-          The limiter is synchronized
-          to the selected FPS.
-        */
-
-      }
-
-      fpsLoop =
-        requestAnimationFrame(loop);
+      }, visibleTime);
 
     }
 
-    fpsLoop =
-      requestAnimationFrame(loop);
+    tick();
 
   }
 
@@ -1282,63 +1411,41 @@ body.fullscreen-fallback{
      FPS RESTART
   ================================== */
 
-  document
-    .getElementById("fpsRestart")
-    .addEventListener("click",()=>{
+  document.getElementById("fpsRestart").addEventListener("click", () => {
 
-      activeFPS =
-        selectedFPS;
+    activeFPS = selectedFPS;
 
-      localStorage.setItem(
-        "webEmbedFPS",
-        String(activeFPS)
-      );
+    localStorage.setItem("webEmbedFPS", String(activeFPS));
 
-      fpsStatus.textContent =
-        "Aktuell: " + activeFPS + " FPS";
+    fpsStatus.textContent = "Aktuell: " + activeFPS + " FPS";
 
-      fpsMenu.classList.remove("open");
+    fpsMenu.classList.remove("open");
+    fpsBtn.setAttribute("aria-expanded", "false");
 
-      /*
-        Reload the game so the selected
-        FPS mode starts cleanly.
-      */
+    restartCurrentGame();
 
-      restartCurrentGame();
-
-    });
+  });
 
 
   /* ==================================
      SET GAME
   ================================== */
 
-  function setGame(
-    game,
-    url,
-    name
-  ){
+  function setGame(game, url, name){
 
-    currentGame =
-      game;
+    currentGame = game;
 
     stopLoading();
 
-    gameFrame.style.display =
-      "block";
+    gameFrame.style.display = "block";
 
-    document
-      .getElementById("creator")
-      .style.display =
-      "none";
+    document.getElementById("creator").style.display = "none";
 
     gameFrame.src = url;
+    gameFrame.title = name + " Spiel";
 
-    statusText.textContent =
-      name + " aktiv";
-
-    statusDot.style.background =
-      "#32d74b";
+    statusText.textContent = name + " aktiv";
+    statusDot.style.background = "#32d74b";
 
     setActiveButton(game);
 
@@ -1353,26 +1460,20 @@ body.fullscreen-fallback{
 
   function setActiveButton(game){
 
-    document
-      .getElementById("classicBtn")
-      .classList.toggle(
-        "active",
-        game === "classic"
-      );
+    const buttons = {
+      classic: document.getElementById("classicBtn"),
+      dark: document.getElementById("darkBtn"),
+      geometry: document.getElementById("geometryBtn")
+    };
 
-    document
-      .getElementById("darkBtn")
-      .classList.toggle(
-        "active",
-        game === "dark"
-      );
+    Object.keys(buttons).forEach((key) => {
 
-    document
-      .getElementById("geometryBtn")
-      .classList.toggle(
-        "active",
-        game === "geometry"
-      );
+      const isActive = key === game;
+
+      buttons[key].classList.toggle("active", isActive);
+      buttons[key].setAttribute("aria-pressed", String(isActive));
+
+    });
 
   }
 
@@ -1383,37 +1484,25 @@ body.fullscreen-fallback{
 
   function startGeometry(){
 
-    currentGame =
-      "geometry";
+    currentGame = "geometry";
 
     setActiveButton("geometry");
 
-    gameFrame.style.display =
-      "none";
+    gameFrame.style.display = "none";
 
     loading.classList.add("show");
+    loading.style.opacity = "1";
 
-    loading.style.opacity =
-      "1";
+    progressBar.style.width = "0%";
+    loadingPercent.textContent = "0%";
 
-    progressBar.style.width =
-      "0%";
-
-    loadingPercent.textContent =
-      "0%";
-
-    statusText.textContent =
-      "Geometry Dash wird geladen...";
-
-    statusDot.style.background =
-      "#7955ff";
+    statusText.textContent = "Geometry Dash wird geladen...";
+    statusDot.style.background = "#7955ff";
 
 
     if(loadingAnimation){
 
-      cancelAnimationFrame(
-        loadingAnimation
-      );
+      cancelAnimationFrame(loadingAnimation);
 
     }
 
@@ -1422,93 +1511,59 @@ body.fullscreen-fallback{
       1–10 Sekunden.
     */
 
-    const duration =
-      Math.floor(Math.random()*9000)+1000;
-
-    const start =
-      performance.now();
+    const duration = Math.floor(Math.random() * 9000) + 1000;
+    const start = performance.now();
 
 
     function animate(now){
 
-      const elapsed =
-        now-start;
+      const elapsed = now - start;
+      const ratio = Math.min(elapsed / duration, 1);
+      const value = Math.floor(ratio * 100);
 
-      const ratio =
-        Math.min(
-          elapsed/duration,
-          1
-        );
-
-      const value =
-        Math.floor(ratio*100);
-
-
-      progressBar.style.width =
-        value+"%";
-
-      loadingPercent.textContent =
-        value+"%";
+      progressBar.style.width = value + "%";
+      loadingPercent.textContent = value + "%";
 
 
       if(ratio < 1){
 
-        loadingAnimation =
-          requestAnimationFrame(
-            animate
-          );
+        loadingAnimation = requestAnimationFrame(animate);
 
       }else{
 
-        loadingAnimation =
-          null;
+        loadingAnimation = null;
 
         /*
           Set iframe before hiding
           the loading screen.
         */
 
-        gameFrame.src =
-          GEOMETRY_URL;
+        gameFrame.src = GEOMETRY_URL;
+        gameFrame.title = "Geometry Dash Spiel";
+        gameFrame.style.display = "block";
 
-        gameFrame.style.display =
-          "block";
-
-        loading.style.transition =
-          "opacity .3s ease";
-
-        loading.style.opacity =
-          "0";
+        loading.style.transition = "opacity .3s ease";
+        loading.style.opacity = "0";
 
 
-        setTimeout(()=>{
+        setTimeout(() => {
 
-          loading.classList.remove(
-            "show"
-          );
+          loading.classList.remove("show");
+          loading.style.opacity = "";
 
-          loading.style.opacity =
-            "";
-
-          statusText.textContent =
-            "Geometry Dash aktiv";
-
-          statusDot.style.background =
-            "#32d74b";
+          statusText.textContent = "Geometry Dash aktiv";
+          statusDot.style.background = "#32d74b";
 
           applyFPSLimiter();
 
-        },300);
+        }, 300);
 
       }
 
     }
 
 
-    loadingAnimation =
-      requestAnimationFrame(
-        animate
-      );
+    loadingAnimation = requestAnimationFrame(animate);
 
   }
 
@@ -1517,21 +1572,13 @@ body.fullscreen-fallback{
 
     if(loadingAnimation){
 
-      cancelAnimationFrame(
-        loadingAnimation
-      );
-
-      loadingAnimation =
-        null;
+      cancelAnimationFrame(loadingAnimation);
+      loadingAnimation = null;
 
     }
 
-    loading.classList.remove(
-      "show"
-    );
-
-    loading.style.opacity =
-      "";
+    loading.classList.remove("show");
+    loading.style.opacity = "";
 
   }
 
@@ -1544,24 +1591,14 @@ body.fullscreen-fallback{
 
     if(currentGame === "classic"){
 
-      setGame(
-        "classic",
-        CLASSIC_URL,
-        "Two Ball Classic"
-      );
-
+      setGame("classic", CLASSIC_URL, "Two Ball Classic");
       return;
 
     }
 
     if(currentGame === "dark"){
 
-      setGame(
-        "dark",
-        DARK_URL,
-        "Two Ball Dark"
-      );
-
+      setGame("dark", DARK_URL, "Two Ball Dark");
       return;
 
     }
@@ -1579,107 +1616,67 @@ body.fullscreen-fallback{
      BUTTON EVENTS
   ================================== */
 
-  document
-    .getElementById("classicBtn")
-    .addEventListener(
-      "click",
-      () => {
+  document.getElementById("classicBtn").addEventListener("click", () => {
 
-        setGame(
-          "classic",
-          CLASSIC_URL,
-          "Two Ball Classic"
-        );
+    setGame("classic", CLASSIC_URL, "Two Ball Classic");
 
-      }
-    );
+  });
 
 
-  document
-    .getElementById("darkBtn")
-    .addEventListener(
-      "click",
-      () => {
+  document.getElementById("darkBtn").addEventListener("click", () => {
 
-        setGame(
-          "dark",
-          DARK_URL,
-          "Two Ball Dark"
-        );
+    setGame("dark", DARK_URL, "Two Ball Dark");
 
-      }
-    );
+  });
 
 
-  document
-    .getElementById("geometryBtn")
-    .addEventListener(
-      "click",
-      () => {
+  document.getElementById("geometryBtn").addEventListener("click", () => {
 
-        startGeometry();
+    startGeometry();
 
-      }
-    );
+  });
 
 
-  document
-    .getElementById("restartBtn")
-    .addEventListener(
-      "click",
-      () => {
+  document.getElementById("restartBtn").addEventListener("click", () => {
 
-        restartCurrentGame();
+    restartCurrentGame();
 
-      }
-    );
+  });
 
 
   /* ==================================
      FULLSCREEN
   ================================== */
 
-  const fullscreenButton =
-    document.getElementById(
-      "fullscreenBtn"
-    );
+  const fullscreenButton = document.getElementById("fullscreenBtn");
 
 
   function updateFullscreenText(){
 
-    fullscreenButton.textContent =
-      (
-        document.fullscreenElement ||
-        fullscreenFallback
-      )
-      ? "⛶ Full Screen verlassen"
-      : "⛶ Full Screen";
+    const active = !!(document.fullscreenElement || fullscreenFallback);
+
+    fullscreenButton.querySelector(".fs-label").textContent =
+      active ? "Full Screen verlassen" : "Full Screen";
+
+    fullscreenButton.setAttribute("aria-pressed", String(active));
 
   }
 
 
   async function enterFullscreen(){
 
-    /*
-      Normal Fullscreen API
-    */
-
     try{
 
       if(document.fullscreenElement){
 
         await document.exitFullscreen();
-
         return;
 
       }
 
-      if(
-        gameArea.requestFullscreen
-      ){
+      if(gameArea.requestFullscreen){
 
         await gameArea.requestFullscreen();
-
         return;
 
       }
@@ -1693,20 +1690,10 @@ body.fullscreen-fallback{
     }
 
 
-    /*
-      iPad fallback
-    */
+    gameArea.classList.add("fullscreen-fallback");
+    document.body.classList.add("fullscreen-fallback");
 
-    gameArea.classList.add(
-      "fullscreen-fallback"
-    );
-
-    document.body.classList.add(
-      "fullscreen-fallback"
-    );
-
-    fullscreenFallback =
-      true;
+    fullscreenFallback = true;
 
     updateFullscreenText();
 
@@ -1715,108 +1702,84 @@ body.fullscreen-fallback{
 
   function exitFallbackFullscreen(){
 
-    gameArea.classList.remove(
-      "fullscreen-fallback"
-    );
+    gameArea.classList.remove("fullscreen-fallback");
+    document.body.classList.remove("fullscreen-fallback");
 
-    document.body.classList.remove(
-      "fullscreen-fallback"
-    );
-
-    fullscreenFallback =
-      false;
+    fullscreenFallback = false;
 
     updateFullscreenText();
 
   }
 
 
-  fullscreenButton.addEventListener(
-    "click",
-    enterFullscreen
-  );
+  fullscreenButton.addEventListener("click", enterFullscreen);
 
 
-  document.addEventListener(
-    "fullscreenchange",
-    () => {
+  document.addEventListener("fullscreenchange", () => {
 
-      if(
-        !document.fullscreenElement &&
-        fullscreenFallback
-      ){
+    if(!document.fullscreenElement && fullscreenFallback){
 
-        exitFallbackFullscreen();
-
-      }
-
-      updateFullscreenText();
+      exitFallbackFullscreen();
 
     }
-  );
+
+    updateFullscreenText();
+
+  });
 
 
   /* ==================================
-     THEME
+     TUTORIAL (accessible modal)
   ================================== */
 
-  document
-    .getElementById("themeBtn")
-    .addEventListener(
-      "click",
-      () => {
+  function trapTutorialKey(event){
 
-        document.body.classList.toggle(
-          "light-theme"
-        );
+    if(event.key === "Escape"){
 
-      }
-    );
+      closeTutorialModal();
+      return;
 
+    }
 
-  /* ==================================
-     TUTORIAL
-  ================================== */
+    if(event.key === "Tab"){
 
-  const tutorial =
-    document.getElementById(
-      "tutorial"
-    );
+      /* Only one focusable element in the modal right now. */
+      event.preventDefault();
+      closeTutorial.focus();
 
-  if(
-    !localStorage.getItem(
-      "tutorialSeen"
-    )
-  ){
-
-    setTimeout(()=>{
-
-      tutorial.classList.add(
-        "show"
-      );
-
-    },500);
+    }
 
   }
 
+  function openTutorial(){
 
-  document
-    .getElementById("closeTutorial")
-    .addEventListener(
-      "click",
-      () => {
+    tutorial.classList.add("show");
+    tutorial.setAttribute("aria-hidden", "false");
 
-        tutorial.classList.remove(
-          "show"
-        );
+    closeTutorial.focus();
 
-        localStorage.setItem(
-          "tutorialSeen",
-          "true"
-        );
+    document.addEventListener("keydown", trapTutorialKey);
 
-      }
-    );
+  }
+
+  function closeTutorialModal(){
+
+    tutorial.classList.remove("show");
+    tutorial.setAttribute("aria-hidden", "true");
+
+    localStorage.setItem("tutorialSeen", "true");
+
+    document.removeEventListener("keydown", trapTutorialKey);
+
+  }
+
+  if(!localStorage.getItem("tutorialSeen")){
+
+    setTimeout(openTutorial, 500);
+
+  }
+
+  closeTutorial.addEventListener("click", closeTutorialModal);
 
 
   /* ==================================
@@ -1824,7 +1787,6 @@ body.fullscreen-fallback{
   ================================== */
 
   updateFPSUI(activeFPS);
-
   applyFPSLimiter();
 
 })();
