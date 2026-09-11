@@ -4,1793 +4,495 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#060608">
-<title>Two Ball 3D</title>
-
+<meta name="theme-color" content="#101113">
+<meta name="description" content="Two Ball Classic, Two Ball Dark und Geometry Dash in einem übersichtlichen Arcade-Player.">
+<title>Two Ball — Arcade</title>
 <style>
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
+:root{
+  color-scheme:dark;
+  --bg:#101113;
+  --surface:#191b1e;
+  --raised:#222529;
+  --text:#f0f0ec;
+  --muted:#a4a7ab;
+  --line:#34373b;
+  --accent:#ffbd69;
+  --accent-ink:#21180d;
+  --active:#30291f;
+  --green:#8dd5ae;
+  --radius:16px;
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
-
-html,
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
 body{
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  background:#060608;
-}
-
-body{
-  color:#f5f5f7;
+  background:var(--bg);
+  color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
-  user-select:none;
   overscroll-behavior:none;
-  transition:background .3s ease,color .3s ease;
 }
-
-button{
-  font:inherit;
-  color:inherit;
-  border:0;
-  outline:0;
-  cursor:pointer;
-  touch-action:manipulation;
-}
-
-/* ACCESSIBILITY HELPERS */
-
-.sr-only{
-  position:absolute;
-  width:1px;
-  height:1px;
-  padding:0;
-  margin:-1px;
-  overflow:hidden;
-  clip:rect(0,0,0,0);
-  white-space:nowrap;
-  border:0;
-}
-
-.skip-link{
-  position:absolute;
-  top:-40px;
-  left:10px;
-  z-index:999999;
-  padding:10px 16px;
-  border-radius:8px;
-  background:#4285f4;
-  color:#fff;
-  font-weight:700;
-  transition:top .15s ease;
-}
-
-.skip-link:focus{
-  top:10px;
-  width:auto;
-  height:auto;
-  margin:0;
-  overflow:visible;
-  clip:auto;
-  white-space:normal;
-}
-
-.btn:focus-visible,
-.modal-button:focus-visible,
-.skip-link:focus-visible,
-#fpsSlider:focus-visible{
-  outline:3px solid #4285f4;
-  outline-offset:2px;
-}
-
-@media (prefers-reduced-motion:reduce){
-  *,
-  *::before,
-  *::after{
-    animation-duration:.001ms !important;
-    animation-iteration-count:1 !important;
-    transition-duration:.001ms !important;
-    scroll-behavior:auto !important;
-  }
-}
-
-.app-wrap{
-  width:100%;
-  height:100vh;
-  height:100dvh;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  padding:
-    max(10px,env(safe-area-inset-top))
-    max(10px,env(safe-area-inset-right))
-    max(10px,env(safe-area-inset-bottom))
-    max(10px,env(safe-area-inset-left));
-}
-
-/* TOP BAR */
-
-.topbar{
-  position:relative;
-  z-index:100000;
-  flex:0 0 auto;
-
-  min-height:58px;
-  padding:10px 14px;
-
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-
-  border-radius:20px;
-
-  background:rgba(18,18,24,.72);
-  border:1px solid rgba(255,255,255,.08);
-
-  backdrop-filter:blur(25px);
-  -webkit-backdrop-filter:blur(25px);
-
-  box-shadow:
-    0 15px 45px rgba(0,0,0,.35);
-
-  transition:background .3s ease,border-color .3s ease;
-}
-
-.logo{
-  flex-shrink:0;
-  font-size:18px;
-  font-weight:800;
-  letter-spacing:-.5px;
-}
-
-.top-buttons{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-width:0;
-  overflow:visible;
-}
-
-.btn{
-  min-height:42px;
-  padding:9px 13px;
-
-  border-radius:10px;
-
-  color:#f5f5f7;
-  background:rgba(255,255,255,.06);
-
-  border:1px solid rgba(255,255,255,.08);
-
-  white-space:nowrap;
-
-  transition:
-    transform .12s ease,
-    background .2s ease,
-    border-color .2s ease;
-}
-
-.btn:hover{
-  background:rgba(255,255,255,.11);
-}
-
-.btn:active{
-  transform:scale(.96);
-}
-
-.btn.active{
-  background:rgba(66,133,244,.22);
-  border-color:#4285f4;
-}
-
-/* FPS */
-
-.fps-container{
-  position:relative;
-  z-index:100001;
-  flex-shrink:0;
-}
-
-.fps-menu{
-  position:absolute;
-
-  top:calc(100% + 9px);
-  right:0;
-
-  width:240px;
-
-  padding:16px;
-
-  border-radius:16px;
-
-  background:rgba(15,15,21,.98);
-  border:1px solid rgba(255,255,255,.12);
-
-  box-shadow:
-    0 20px 60px rgba(0,0,0,.65);
-
-  backdrop-filter:blur(25px);
-  -webkit-backdrop-filter:blur(25px);
-
-  display:none;
-}
-
-.fps-menu.open{
-  display:block;
-}
-
-.fps-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-
-  margin-bottom:14px;
-
-  font-weight:800;
-}
-
-.fps-number{
-  color:#9b7cff;
-  font-size:18px;
-}
-
-#fpsSlider{
-  width:100%;
-  height:28px;
-  accent-color:#7955ff;
-  touch-action:pan-x;
-}
-
-.fps-range{
-  display:flex;
-  justify-content:space-between;
-
-  margin-top:3px;
-
-  color:#888;
-  font-size:11px;
-}
-
-.fps-description{
-  margin-top:12px;
-
-  color:#9a9aa1;
-  font-size:11px;
-  line-height:1.5;
-}
-
-.fps-restart{
-  width:100%;
-  margin-top:13px;
-
-  padding:10px;
-
-  border-radius:10px;
-
-  background:#7955ff;
-  color:white;
-
-  font-weight:800;
-}
-
-.fps-status{
-  margin-top:8px;
-
-  text-align:center;
-
-  color:#888;
-  font-size:10px;
-}
-
-/* MAIN */
-
-.main{
-  position:relative;
-  z-index:1;
-
-  flex:1;
-  min-height:0;
-
-  display:flex;
-
-  overflow:hidden;
-
-  border-radius:22px;
-
-  background:#000;
-
-  border:1px solid rgba(255,255,255,.07);
-
-  box-shadow:
-    0 20px 60px rgba(0,0,0,.4);
-}
-
-.game-area{
-  position:relative;
-
-  width:100%;
-  height:100%;
-
-  min-width:0;
-  min-height:0;
-
-  overflow:hidden;
-
-  background:#000;
-}
-
-#gameFrame{
-  position:absolute;
-  inset:0;
-
-  width:100%;
-  height:100%;
-
-  border:0;
-
-  display:block;
-
-  background:#000;
-}
-
-/* LOADING */
-
-#geometryLoading{
-  position:absolute;
-  inset:0;
-
-  z-index:100;
-
-  display:none;
-
-  align-items:center;
-  justify-content:center;
-
-  overflow:hidden;
-
-  background:
-    radial-gradient(
-      circle at center,
-      rgba(100,70,255,.25),
-      transparent 42%
-    ),
-    #050509;
-}
-
-#geometryLoading.show{
-  display:flex;
-}
-
-.loading-content{
-  width:min(720px,90%);
-  text-align:center;
-
-  animation:loadingIn .65s cubic-bezier(.16,1,.3,1);
-}
-
-.gd-title{
-  font-family:
-    Impact,
-    Haettenschweiler,
-    "Arial Black",
-    sans-serif;
-
-  font-size:clamp(42px,8vw,100px);
-
-  font-style:italic;
-  font-weight:900;
-
-  letter-spacing:-4px;
-  line-height:.9;
-
-  color:#fff;
-
-  transform:skew(-6deg);
-
-  text-shadow:
-    4px 4px 0 #3d28b8,
-    0 0 18px rgba(110,80,255,.9),
-    0 0 50px rgba(110,80,255,.4);
-
-  animation:titlePulse 2s ease-in-out infinite;
-}
-
-.web-embed{
-  margin-top:22px;
-
-  font-family:
-    "Arial Black",
-    Impact,
-    sans-serif;
-
-  font-size:clamp(18px,3vw,32px);
-
-  font-weight:900;
-
-  letter-spacing:5px;
-
-  color:#fff;
-
-  text-shadow:
-    0 0 12px rgba(255,255,255,.8),
-    0 0 35px rgba(100,70,255,.8);
-}
-
-.loading-label{
-  margin-top:42px;
-
-  font-family:"Arial Black",Impact,sans-serif;
-
-  font-size:12px;
-  letter-spacing:5px;
-
-  color:rgba(255,255,255,.6);
-}
-
-.loading-dots{
-  display:inline-block;
-  width:26px;
-  text-align:left;
-
-  animation:dots 1s steps(4,end) infinite;
-}
-
-.progress{
-  width:min(500px,80vw);
-  height:8px;
-
-  margin:18px auto 0;
-
-  overflow:hidden;
-
-  border-radius:99px;
-
-  background:rgba(255,255,255,.1);
-
-  border:1px solid rgba(255,255,255,.1);
-}
-
-#progressBar{
-  width:0;
-  height:100%;
-
-  border-radius:99px;
-
-  background:linear-gradient(
-    90deg,
-    #4527d8,
-    #7955ff,
-    #b19aff
-  );
-
-  box-shadow:
-    0 0 15px #7655ff,
-    0 0 30px rgba(110,80,255,.8);
-}
-
-.percent{
-  margin-top:9px;
-
-  font-size:11px;
-  letter-spacing:3px;
-
-  color:rgba(255,255,255,.45);
-}
-
-.glow{
-  position:absolute;
-
-  width:300px;
-  height:300px;
-
-  border-radius:50%;
-
-  filter:blur(80px);
-
-  pointer-events:none;
-}
-
-.glow.one{
-  left:-100px;
-  top:-100px;
-
-  background:rgba(80,50,255,.25);
-
-  animation:glow1 7s ease-in-out infinite alternate;
-}
-
-.glow.two{
-  right:-120px;
-  bottom:-120px;
-
-  background:rgba(180,70,255,.18);
-
-  animation:glow2 8s ease-in-out infinite alternate;
-}
-
-/* CONTROLS
-   Was previously a hard black gradient sitting on top of
-   the game. Replaced with a subtle glass panel (same
-   language as the top bar) so it no longer looks like a
-   dark shadow burned into the bottom of the player. */
-
-.game-controls{
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-
-  z-index:50;
-
-  min-height:56px;
-
-  padding:8px 12px;
-
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-
-  background:rgba(12,12,17,.38);
-  border-top:1px solid rgba(255,255,255,.07);
-
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-
-  padding-bottom:max(8px,env(safe-area-inset-bottom));
-
-  transition:background .3s ease,border-color .3s ease;
-}
-
-.status{
-  display:flex;
-  align-items:center;
-  gap:7px;
-
-  color:#999;
-  font-size:11px;
-}
-
-.status-dot{
-  width:8px;
-  height:8px;
-
-  border-radius:50%;
-
-  background:#32d74b;
-
-  box-shadow:0 0 8px rgba(50,215,75,.7);
-}
-
-.controls-right{
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-
-.fullscreen{
-  font-size:13px;
-  font-weight:700;
-}
-
-/* DARK GAME */
-
-.creator{
-  position:absolute;
-  inset:0;
-
-  display:none;
-
-  background:#08080c;
-}
-
-.creator textarea{
-  width:100%;
-  height:100%;
-
-  resize:none;
-
-  padding:20px;
-
-  color:#32d74b;
-
-  background:#08080c;
-
-  font-family:
-    SFMono-Regular,
-    Consolas,
-    monospace;
-
-  font-size:13px;
-
-  user-select:text;
-}
-
-/* MODAL */
-
-.modal{
-  position:fixed;
-  inset:0;
-
-  z-index:200000;
-
-  display:none;
-
-  align-items:center;
-  justify-content:center;
-
-  padding:20px;
-
-  background:rgba(0,0,0,.65);
-
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-}
-
-.modal.show{
-  display:flex;
-}
-
-.modal-box{
-  width:min(390px,92vw);
-
-  padding:28px;
-
-  text-align:center;
-
-  border-radius:22px;
-
-  background:rgba(20,20,27,.97);
-
-  border:1px solid rgba(255,255,255,.1);
-
-  box-shadow:
-    0 25px 80px rgba(0,0,0,.65);
-}
-
-.modal-icon{
-  font-size:42px;
-  margin-bottom:12px;
-}
-
-.modal-box h2{
-  margin-bottom:8px;
-}
-
-.modal-box p{
-  color:#888;
-  line-height:1.5;
-}
-
-.modal-button{
-  width:100%;
-
-  margin-top:20px;
-
-  padding:12px;
-
-  border-radius:12px;
-
-  background:#4285f4;
-
-  font-weight:800;
-}
-
-/* FULLSCREEN */
-
-.game-area.fullscreen-fallback{
-  position:fixed!important;
-  inset:0!important;
-
-  z-index:150000!important;
-
-  width:100vw!important;
-  height:100vh!important;
-  height:100dvh!important;
-
-  border-radius:0!important;
-}
-
-body.fullscreen-fallback{
-  overflow:hidden!important;
-}
-
-/* LIGHT MODE
-   Same identity (purple/blue accents, glass panels),
-   just flipped for a bright surface with solid contrast. */
-
 body.light-theme{
-  background:#eef0f4;
-  color:#15151a;
+  color-scheme:light;
+  --bg:#eae9e5;
+  --surface:#f8f7f4;
+  --raised:#eeede8;
+  --text:#232629;
+  --muted:#62666a;
+  --line:#d5d4ce;
+  --accent:#995315;
+  --accent-ink:#fff;
+  --active:#f0e5d5;
+  --green:#28724e;
 }
-
-body.light-theme .topbar{
-  background:rgba(255,255,255,.78);
-  border-color:rgba(20,20,30,.08);
-  box-shadow:0 15px 45px rgba(20,20,40,.12);
+button,input{font:inherit}
+button,a,input{touch-action:manipulation}
+button{color:inherit;cursor:pointer}
+button{border:0}
+a{color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:4px;
 }
-
-body.light-theme .btn{
-  color:#15151a;
-  background:rgba(20,20,30,.05);
-  border-color:rgba(20,20,30,.1);
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+.icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon-library{position:absolute;width:0;height:0;overflow:hidden}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:20px;top:12px;z-index:100;padding:12px 16px;background:var(--accent);color:var(--accent-ink);border-radius:8px;transform:translateY(-160%)}
+.skip-link:focus{transform:translateY(0)}
+.app-wrap{
+  height:100vh;height:100dvh;
+  max-width:1920px;margin:auto;
+  padding:max(18px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;gap:18px;
 }
-
-body.light-theme .btn:hover{
-  background:rgba(20,20,30,.1);
+.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand-mark{position:relative;display:block;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--raised);overflow:hidden}
+.brand-mark::before,.brand-mark::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:var(--accent);top:8px;left:7px}
+.brand-mark::after{top:18px;left:18px;background:var(--text);box-shadow:0 0 0 3px var(--raised)}
+.brand-name{font-size:19px;line-height:1.2;font-weight:750;letter-spacing:-.8px}
+.brand-caption{margin-top:4px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.edition{font-size:10px;font-weight:650;letter-spacing:1.4px;color:var(--muted);margin-right:12px;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12px;font-weight:600;white-space:nowrap;transition:transform .18s var(--ease),background-color .18s,border-color .18s}
+.icon-btn{width:44px;padding:10px}
+.btn:active{transform:translateY(1px)}
+.btn[aria-expanded="true"],.btn[aria-pressed="true"]{background:var(--active);border-color:var(--accent)}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.settings-wrap{position:relative}
+.settings-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(320px,calc(100vw - 32px));padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px #0003;animation:panel-in .2s var(--ease)}
+.panel-eyebrow,.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.settings-panel h2{margin:8px 0 16px;font-size:17px;letter-spacing:-.4px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
+.setting-row input{width:19px;height:19px;accent-color:var(--accent);flex:none;cursor:pointer}
+.settings-panel p{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
+.settings-note{padding-top:12px;border-top:1px solid var(--line)}
+.main{min-height:0;flex:1;display:flex;flex-direction:column;gap:14px}
+.library-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:none}
+.game-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.game-tab{position:relative;min-height:44px;padding:10px 18px;display:flex;align-items:center;gap:9px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;white-space:nowrap;font-size:13px;font-weight:600;transition:background-color .18s,color .18s}
+.game-tab.active{background:var(--active);color:var(--text);border-color:var(--line)}
+.tab-index{font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.game-tab.active .tab-index{color:var(--accent)}
+.game-tab:focus-visible{outline-offset:-3px}
+.library-caption{font-size:11px;color:var(--muted);white-space:nowrap}
+.player-shell{flex:1;min-height:0;display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 12px 32px #0002}
+.game-area{width:100%;height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
+.player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);flex:none}
+.game-heading{display:flex;align-items:center;gap:10px;min-width:0}
+h1{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-badge{font-size:9px;font-weight:700;letter-spacing:1px;color:var(--accent);background:var(--active);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+.player-meta{font-size:10px;color:var(--muted);letter-spacing:.7px;white-space:nowrap}
+.game-viewport{position:relative;flex:1;min-height:0;background:#050608;isolation:isolate}
+#gameFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050608}
+.loading-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#111315;color:#f0f0ec;overflow:auto;padding:20px}
+.loading-content{width:min(360px,100%);text-align:center;animation:panel-in .35s var(--ease)}
+.loading-orbit{width:58px;height:58px;margin:0 auto 22px;border:1px solid #3b3e42;border-radius:50%;position:relative;animation:orbit 2.4s linear infinite}
+.loading-orbit::before,.loading-orbit::after{content:"";position:absolute;width:12px;height:12px;top:22px;left:-6px;border-radius:50%;background:#ffbd69}
+.loading-orbit::after{left:auto;right:-6px;background:#eee}
+.loading-content .eyebrow{color:#a4a7ab}
+.loading-title{font-size:clamp(22px,4vw,34px);letter-spacing:-1px;font-weight:700;margin:10px 0}
+.loading-copy{color:#a4a7ab;font-size:13px;line-height:1.7}
+.loading-track{height:2px;overflow:hidden;background:#34373b;margin:24px auto 0;width:160px}
+.loading-track::after{content:"";display:block;width:50%;height:100%;background:#ffbd69;animation:loading-sweep 1.4s ease-in-out infinite}
+.game-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface);flex:none}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;min-width:0}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.status-dot.ready{background:var(--green)}
+#statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.controls-right{display:flex;gap:8px;flex:none}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;font-size:10px;color:var(--muted);letter-spacing:.2px}
+.footer button{background:transparent;color:var(--muted);font-size:11px;min-height:28px;text-decoration:underline;text-underline-offset:4px}
+.load-notice{position:absolute;bottom:12px;left:12px;right:12px;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:12px;box-shadow:0 8px 24px #0003}
+.load-notice p{flex:1;line-height:1.5}
+.load-notice a{font-weight:600;white-space:nowrap}
+.modal{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:30px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px #0005}
+.modal::backdrop{background:#0009}
+.modal[open]{animation:panel-in .24s var(--ease)}
+.modal .brand-mark{margin-bottom:24px}
+.modal h2{font-size:27px;letter-spacing:-1px;margin:8px 0 12px}
+.modal p{font-size:14px;line-height:1.7;color:var(--muted)}
+.modal ul{list-style:none;margin:20px 0;font-size:13px}
+.modal li{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.6}
+.modal li span{color:var(--muted)}
+.modal .primary{width:100%;margin-top:8px}
+.game-area:fullscreen,.game-area.fullscreen-fallback{background:var(--surface);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.game-area.fullscreen-fallback{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;height:100dvh}
+.game-area:fullscreen .player-heading,.game-area.fullscreen-fallback .player-heading{display:none}
+body.page-hidden *,body.page-hidden *::before,body.page-hidden *::after{animation-play-state:paused!important}
+body.low-effects *,body.low-effects *::before,body.low-effects *::after{animation:none!important;transition:none!important}
+@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes loading-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(.primary):hover{background:var(--raised);border-color:var(--muted)}
+  .primary:hover{filter:brightness(1.08)}
+  .game-tab:not(.active):hover{background:var(--raised);color:var(--text)}
+  .footer button:hover{color:var(--text)}
 }
-
-body.light-theme .btn.active{
-  background:rgba(66,133,244,.16);
-  border-color:#4285f4;
+@media(max-width:900px){
+  .app-wrap{padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:14px}
+  .library-caption,.edition{display:none}
+  .game-tabs{flex:1}
+  .game-tab{flex:1;justify-content:center;padding:10px 12px}
 }
-
-body.light-theme .fps-menu{
-  background:rgba(255,255,255,.98);
-  border-color:rgba(20,20,30,.1);
-  box-shadow:0 20px 60px rgba(20,20,40,.18);
+@media(max-width:600px){
+  .app-wrap{gap:10px;padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .brand-name{font-size:17px}.brand-caption{font-size:8px}.brand{gap:9px}
+  .topbar{gap:8px}.top-actions{gap:5px}.settings-label{display:none}
+  #settingsBtn{width:44px;padding:10px}
+  .game-tab{font-size:11px;padding:10px 8px;gap:6px}.tab-index{font-size:9px}
+  .main{gap:10px}.player-heading{padding:10px 12px}.player-meta{display:none}
+  .game-controls{padding:8px;gap:8px}.btn{padding:10px}.controls-right{gap:6px}
+  .status{font-size:10px;gap:6px}.game-badge{font-size:8px}
+  .footer{display:none}.player-shell{border-radius:12px}
+  .load-notice{flex-wrap:wrap;gap:8px}.load-notice p{flex-basis:100%}
 }
-
-body.light-theme .fps-range,
-body.light-theme .fps-status{
-  color:#6b6b75;
+@media(max-height:500px) and (orientation:landscape){
+  .app-wrap{gap:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .topbar,.footer,.player-heading{display:none}.main{gap:6px}
+  .game-tabs{padding:2px}.game-tab{min-height:36px;padding:7px 14px}
+  .game-controls{padding:4px 8px}.game-controls .btn{min-height:36px;padding:6px 12px}
 }
-
-body.light-theme .fps-description{
-  color:#55555e;
-}
-
-body.light-theme .main{
-  border-color:rgba(20,20,30,.08);
-  box-shadow:0 20px 60px rgba(20,20,40,.1);
-}
-
-body.light-theme .game-controls{
-  background:rgba(255,255,255,.5);
-  border-top-color:rgba(20,20,30,.08);
-}
-
-body.light-theme .status{
-  color:#55555e;
-}
-
-body.light-theme .modal-box{
-  background:rgba(255,255,255,.98);
-  border-color:rgba(20,20,30,.08);
-}
-
-body.light-theme .modal-box p{
-  color:#666;
-}
-
-body.light-theme .skip-link{
-  color:#fff;
-}
-
-/* ANIMATIONS */
-
-@keyframes loadingIn{
-  from{
-    opacity:0;
-    transform:scale(.88) translateY(20px);
-  }
-
-  to{
-    opacity:1;
-    transform:scale(1) translateY(0);
-  }
-}
-
-@keyframes titlePulse{
-  0%,100%{
-    transform:skew(-6deg) scale(1);
-  }
-
-  50%{
-    transform:skew(-6deg) scale(1.025);
-  }
-}
-
-@keyframes dots{
-  0%{width:5px}
-  33%{width:12px}
-  66%{width:19px}
-  100%{width:26px}
-}
-
-@keyframes glow1{
-  from{
-    transform:translate(0,0);
-  }
-
-  to{
-    transform:translate(180px,120px);
-  }
-}
-
-@keyframes glow2{
-  from{
-    transform:translate(0,0);
-  }
-
-  to{
-    transform:translate(-160px,-100px);
-  }
-}
-
-/* IPAD */
-
-@media (max-width:900px){
-
-  .app-wrap{
-    gap:8px;
-  }
-
-  .topbar{
-    overflow:visible;
-    padding:8px 10px;
-  }
-
-  .top-buttons{
-    overflow-x:auto;
-    scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
-  }
-
-  .top-buttons::-webkit-scrollbar{
-    display:none;
-  }
-
-  .btn{
-    min-height:44px;
-    padding:10px 13px;
-  }
-
-  .main{
-    border-radius:18px;
-  }
-
-  .fps-menu{
-    position:fixed;
-
-    top:auto;
-    right:12px;
-    bottom:75px;
-  }
-
-  .game-controls{
-    min-height:60px;
-  }
-}
-
-@media (max-width:650px){
-
-  .topbar{
-    flex-direction:column;
-    align-items:stretch;
-  }
-
-  .top-buttons{
-    width:100%;
-  }
-
-  .logo{
-    text-align:center;
-  }
-
-  .game-controls{
-    min-height:55px;
-  }
-
-  /* Kept in the DOM (not display:none) so screen-reader
-     users on mobile still get status announcements;
-     it's just not shown visually. */
-  .status{
-    position:absolute;
-    width:1px;
-    height:1px;
-    padding:0;
-    margin:-1px;
-    overflow:hidden;
-    clip:rect(0,0,0,0);
-    white-space:nowrap;
-    border:0;
-  }
-
-  .controls-right{
-    width:100%;
-    justify-content:flex-end;
-  }
-
-  .gd-title{
-    font-size:40px;
-  }
-
-  .web-embed{
-    font-size:17px;
-    letter-spacing:3px;
-  }
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 </style>
-
 </head>
-
 <body>
-
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--surface)"/><circle cx="15" cy="17" r="3" fill="var(--surface)"/></symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+  <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
 <a href="#gameArea" class="skip-link">Zum Spielbereich springen</a>
-
 <div class="app-wrap">
-
-  <!-- TOP BAR -->
-
   <header class="topbar">
-
-    <div class="logo">
-      Two Ball 3D
+    <div class="brand" aria-label="Two Ball Arcade">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><div class="brand-name">two ball<span style="color:var(--accent)">.</span></div><div class="brand-caption">The arcade collection</div></div>
     </div>
-
-    <div class="top-buttons" role="group" aria-label="Spiel auswählen">
-
-      <button
-        type="button"
-        class="btn active"
-        id="classicBtn"
-        aria-pressed="true">
-        Two Ball Classic
-      </button>
-
-      <button
-        type="button"
-        class="btn"
-        id="darkBtn"
-        aria-pressed="false">
-        Two Ball Dark
-      </button>
-
-      <button
-        type="button"
-        class="btn"
-        id="geometryBtn"
-        aria-pressed="false">
-        Geometry Dash
-      </button>
-
-      <!-- FPS -->
-
-      <div class="fps-container">
-
-        <button
-          type="button"
-          class="btn"
-          id="fpsBtn"
-          aria-haspopup="true"
-          aria-expanded="false"
-          aria-controls="fpsMenu">
-          FPS <span id="fpsButtonNumber">60</span>
+    <div class="top-actions">
+      <span class="edition">Drei Spiele. Ein Player.</span>
+      <div class="settings-wrap">
+        <button type="button" class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
         </button>
-
-        <div
-          class="fps-menu"
-          id="fpsMenu"
-          role="group"
-          aria-label="FPS Einstellungen">
-
-          <div class="fps-header">
-            <label for="fpsSlider">FPS Limit</label>
-            <span
-              class="fps-number"
-              id="fpsNumber">
-              60
-            </span>
-          </div>
-
-          <input
-            type="range"
-            id="fpsSlider"
-            min="1"
-            max="100"
-            value="60"
-            step="1"
-            aria-label="FPS Limit einstellen">
-
-          <div class="fps-range" aria-hidden="true">
-            <span>1 FPS</span>
-            <span>100 FPS</span>
-          </div>
-
-          <div class="fps-description">
-            Wähle deine FPS und klicke auf „Restart FPS“. Da das Spiel
-            von einer fremden Seite eingebettet ist, wird die Bildrate
-            simuliert, indem der Player gezielt kurz ein- und
-            ausgeblendet wird – bei niedrigen Werten ruckelt das Spiel
-            dadurch spürbar.
-          </div>
-
-          <button
-            type="button"
-            class="fps-restart"
-            id="fpsRestart">
-            Restart FPS
-          </button>
-
-          <div
-            class="fps-status"
-            id="fpsStatus"
-            aria-live="polite">
-            Aktuell: 60 FPS
-          </div>
-
-        </div>
-
+        <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsTitle" hidden>
+          <div class="panel-eyebrow">Player-Einstellungen</div>
+          <h2 id="settingsTitle">Weniger Ablenkung.</h2>
+          <label class="setting-row" for="effectsToggle">Oberflächen-Effekte reduzieren<input id="effectsToggle" type="checkbox" aria-describedby="effectsDescription"></label>
+          <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche. Die Bewegungseinstellung deines Geräts wird immer berücksichtigt.</p>
+          <p class="settings-note">Das Spiel läuft ohne künstliche FPS-Begrenzung. Grafik und Bildrate steuerst du, falls verfügbar, direkt im Spiel.</p>
+        </section>
       </div>
-
-      <button
-        type="button"
-        class="btn"
-        id="themeBtn"
-        aria-pressed="false">
-        <span class="theme-icon" aria-hidden="true">☀️</span>
-        Design: <span class="theme-label">Hellmodus</span>
-      </button>
-
+      <button type="button" class="btn icon-btn" id="themeBtn" aria-label="Hellmodus einschalten" title="Hellmodus einschalten" aria-pressed="false"><svg class="icon" aria-hidden="true"><use id="themeIcon" href="#icon-sun"/></svg></button>
     </div>
-
   </header>
-
-  <!-- GAME -->
-
   <main class="main">
-
-    <div
-      class="game-area"
-      id="gameArea"
-      role="region"
-      aria-label="Spielbereich"
-      tabindex="-1">
-
-      <!-- LOADING -->
-
-      <div id="geometryLoading" role="status" aria-live="polite">
-
-        <div class="glow one"></div>
-        <div class="glow two"></div>
-
-        <div class="loading-content">
-
-          <div class="gd-title">
-            GEOMETRY DASH
-          </div>
-
-          <div class="web-embed">
-            WEB EMBED PRO
-          </div>
-
-          <div class="loading-label">
-            LOADING<span class="loading-dots" aria-hidden="true">...</span>
-          </div>
-
-          <div class="progress">
-            <div id="progressBar"></div>
-          </div>
-
-          <div
-            class="percent"
-            id="loadingPercent">
-            0%
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <!-- IFRAME -->
-
-      <iframe
-        id="gameFrame"
-        src="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"
-        title="Two Ball Classic Spiel"
-        allow="fullscreen; autoplay; pointer-lock"
-        allowfullscreen>
-      </iframe>
-
-
-      <!-- CREATOR -->
-
-      <div
-        class="creator"
-        id="creator">
-
-        <textarea
-          id="codeEditor"
-          placeholder="HTML-Code hier einfügen..."
-          spellcheck="false">
-        </textarea>
-
-      </div>
-
-
-      <!-- CONTROLS -->
-
-      <div class="game-controls">
-
-        <div class="status" role="status" aria-live="polite">
-
-          <span
-            class="status-dot"
-            id="statusDot"
-            aria-hidden="true">
-          </span>
-
-          <span id="statusText">
-            Two Ball Classic aktiv
-          </span>
-
-        </div>
-
-        <div class="controls-right" role="group" aria-label="Spielsteuerung">
-
-          <button
-            type="button"
-            class="btn"
-            id="restartBtn">
-            <span aria-hidden="true">↻</span> Restart
-          </button>
-
-          <button
-            type="button"
-            class="btn fullscreen"
-            id="fullscreenBtn"
-            aria-pressed="false">
-            <span aria-hidden="true">⛶</span>
-            <span class="fs-label">Full Screen</span>
-          </button>
-
-        </div>
-
-      </div>
-
+    <div class="library-bar">
+      <nav class="game-tabs" aria-label="Spiel auswählen">
+        <button type="button" class="game-tab active" id="classicBtn" data-game="classic" aria-pressed="true"><span class="tab-index" aria-hidden="true">01</span> Two Ball Classic</button>
+        <button type="button" class="game-tab" id="darkBtn" data-game="dark" aria-pressed="false"><span class="tab-index" aria-hidden="true">02</span> Two Ball Dark</button>
+        <button type="button" class="game-tab" id="geometryBtn" data-game="geometry" aria-pressed="false"><span class="tab-index" aria-hidden="true">03</span> Geometry Dash</button>
+      </nav>
+      <span class="library-caption">Spiel auswählen & loslegen</span>
     </div>
-
+    <div class="player-shell">
+      <section class="game-area" id="gameArea" aria-labelledby="gameTitle" tabindex="-1">
+        <div class="player-heading">
+          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 03</span><h1 id="gameTitle">Two Ball Classic</h1></div>
+          <span class="player-meta">ARCADE / WEB PLAYER</span>
+        </div>
+        <div class="game-viewport" id="gameViewport" aria-busy="true">
+          <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock" allowfullscreen></iframe>
+          <div class="loading-overlay" id="gameLoading">
+            <div class="loading-content">
+              <div class="loading-orbit" aria-hidden="true"></div>
+              <div class="eyebrow">Gleich geht’s los</div>
+              <div class="loading-title" id="loadingTitle">Two Ball Classic</div>
+              <p class="loading-copy">Der Player wird geladen.</p>
+              <div class="loading-track" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="load-notice" id="loadNotice" hidden>
+            <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
+            <a id="directGameLink" href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" target="_blank" rel="noopener noreferrer">Direkt öffnen ↗</a>
+            <button type="button" class="btn icon-btn" id="dismissNotice" aria-label="Ladehinweis schließen"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+          </div>
+          <noscript><p style="position:absolute;inset:0;z-index:4;padding:30px;background:#111315;color:#fff">Aktiviere JavaScript für den Player oder <a href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html">öffne Two Ball Classic direkt</a>.</p></noscript>
+        </div>
+        <div class="game-controls">
+          <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
+          <div class="controls-right" role="group" aria-label="Spielsteuerung">
+            <button type="button" class="btn" id="restartBtn" aria-label="Aktuelles Spiel neu starten"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg>Neustart</button>
+            <button type="button" class="btn" id="fullscreenBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg><span class="fs-label">Vollbild</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
-
+  <footer class="footer"><span>Dein nächster Highscore wartet.</span><button type="button" id="helpBtn">Über den Player</button></footer>
 </div>
-
-<!-- TUTORIAL -->
-
-<div
-  class="modal"
-  id="tutorial"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="tutorialTitle"
-  aria-describedby="tutorialDesc"
-  aria-hidden="true">
-
-  <div class="modal-box">
-
-    <div class="modal-icon" aria-hidden="true">
-      🎮
-    </div>
-
-    <h2 id="tutorialTitle">
-      Web Embed Pro
-    </h2>
-
-    <p id="tutorialDesc">
-      Wähle oben ein Spiel und starte es direkt
-      im eingebetteten Player.
-    </p>
-
-    <button
-      type="button"
-      class="modal-button"
-      id="closeTutorial">
-      Los geht's
-    </button>
-
-  </div>
-
-</div>
-
+<dialog class="modal" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialDesc">
+  <span class="brand-mark" aria-hidden="true"></span>
+  <div class="eyebrow">Willkommen in der Arcade</div>
+  <h2 id="tutorialTitle">Einfach spielen.</h2>
+  <p id="tutorialDesc">Wähle ein Spiel, klick in den Player und starte deine nächste Runde.</p>
+  <ul>
+    <li>Dein Spiel, dein Tempo.<br><span>Die Steuerung findest du im jeweiligen Spielmenü.</span></li>
+    <li>Mehr Platz für deine Runde.<br><span>Nutze Vollbild für eine größere Spielfläche.</span></li>
+    <li>Ohne künstliche Limits.<br><span>Die Spiele stammen von externen Anbietern. Verfügbarkeit, Ladezeit und FPS hängen vom Spiel und deinem Gerät ab.</span></li>
+  </ul>
+  <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht’s <span aria-hidden="true">→</span></button></form>
+</dialog>
 <script>
 (() => {
-
   "use strict";
 
-  /* ==================================
-     ELEMENTS
-  ================================== */
-
-  const gameFrame = document.getElementById("gameFrame");
   const gameArea = document.getElementById("gameArea");
-  const loading = document.getElementById("geometryLoading");
-  const progressBar = document.getElementById("progressBar");
-  const loadingPercent = document.getElementById("loadingPercent");
-  const fpsSlider = document.getElementById("fpsSlider");
-  const fpsNumber = document.getElementById("fpsNumber");
-  const fpsButtonNumber = document.getElementById("fpsButtonNumber");
-  const fpsBtn = document.getElementById("fpsBtn");
-  const fpsMenu = document.getElementById("fpsMenu");
-  const fpsStatus = document.getElementById("fpsStatus");
+  const gameViewport = document.getElementById("gameViewport");
+  const loading = document.getElementById("gameLoading");
+  const loadingTitle = document.getElementById("loadingTitle");
+  const gameTitle = document.getElementById("gameTitle");
+  const gameBadge = document.getElementById("gameBadge");
   const statusText = document.getElementById("statusText");
   const statusDot = document.getElementById("statusDot");
+  const loadNotice = document.getElementById("loadNotice");
+  const directGameLink = document.getElementById("directGameLink");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const effectsToggle = document.getElementById("effectsToggle");
   const themeBtn = document.getElementById("themeBtn");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
   const tutorial = document.getElementById("tutorial");
-  const closeTutorial = document.getElementById("closeTutorial");
-
-  /* ==================================
-     GAME URLS
-  ================================== */
-
-  const CLASSIC_URL =
-    "https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html";
-
-  const DARK_URL =
-    "https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html";
-
-  const GEOMETRY_URL =
-    "https://challengerush.com";
-
-
-  /* ==================================
-     STATE
-  ================================== */
-
+  const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
+  const games = {
+    classic:{name:"Two Ball Classic",badge:"01 / 03",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
+    dark:{name:"Two Ball Dark",badge:"02 / 03",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
+    geometry:{name:"Geometry Dash",badge:"03 / 03",url:"https://challengerush.com"}
+  };
+  let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
-  let selectedFPS = Number(localStorage.getItem("webEmbedFPS")) || 60;
-  let activeFPS = selectedFPS;
-  let loadingAnimation = null;
+  let loadTimer = null;
   let fullscreenFallback = false;
-  let fpsToggleTimer = null;
+  let fullscreenPending = false;
+  let helpReturnFocus = null;
 
-
-  /* ==================================
-     THEME (Design button -> light mode)
-  ================================== */
+  // Storage can be unavailable in private or restricted browsing contexts.
+  const preferences = {
+    get(key){try{return localStorage.getItem(key)}catch(error){return null}},
+    set(key,value){try{localStorage.setItem(key,value)}catch(error){/* Keep session preferences usable. */}}
+  };
 
   function applyTheme(isLight){
-
-    document.body.classList.toggle("light-theme", isLight);
+    document.body.classList.toggle("light-theme",isLight);
     document.documentElement.style.colorScheme = isLight ? "light" : "dark";
-
-    themeBtn.setAttribute("aria-pressed", String(isLight));
-    themeBtn.querySelector(".theme-icon").textContent = isLight ? "🌙" : "☀️";
-    themeBtn.querySelector(".theme-label").textContent =
-      isLight ? "Dunkelmodus" : "Hellmodus";
-
+    document.querySelector('meta[name="theme-color"]').content = isLight ? "#eae9e5" : "#101113";
+    const label = isLight ? "Dunkelmodus einschalten" : "Hellmodus einschalten";
+    themeBtn.setAttribute("aria-label",label);
+    themeBtn.setAttribute("title",label);
+    themeBtn.setAttribute("aria-pressed",String(isLight));
+    document.getElementById("themeIcon").setAttribute("href",isLight ? "#icon-moon" : "#icon-sun");
   }
-
-  applyTheme(localStorage.getItem("webEmbedTheme") === "light");
-
-  themeBtn.addEventListener("click", () => {
-
+  const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
+  const savedTheme = preferences.get("webEmbedTheme");
+  let themeIsExplicit = savedTheme === "light" || savedTheme === "dark";
+  applyTheme(themeIsExplicit ? savedTheme === "light" : systemTheme.matches);
+  systemTheme.addEventListener("change",event => {
+    if(!themeIsExplicit) applyTheme(event.matches);
+  });
+  themeBtn.addEventListener("click",() => {
     const isLight = !document.body.classList.contains("light-theme");
-
+    themeIsExplicit = true;
     applyTheme(isLight);
-
-    localStorage.setItem("webEmbedTheme", isLight ? "light" : "dark");
-
+    preferences.set("webEmbedTheme",isLight ? "light" : "dark");
   });
 
-
-  /* ==================================
-     FPS UI
-  ================================== */
-
-  function updateFPSUI(value) {
-
-    value = Math.max(1, Math.min(100, Number(value)));
-
-    selectedFPS = value;
-
-    fpsSlider.value = value;
-    fpsNumber.textContent = value;
-    fpsButtonNumber.textContent = value;
-
-    fpsStatus.textContent = "Aktuell: " + activeFPS + " FPS";
-
+  effectsToggle.checked = preferences.get("webEmbedLowEffects") === "true";
+  document.body.classList.toggle("low-effects",effectsToggle.checked);
+  effectsToggle.addEventListener("change",() => {
+    document.body.classList.toggle("low-effects",effectsToggle.checked);
+    preferences.set("webEmbedLowEffects",String(effectsToggle.checked));
+  });
+  function setSettingsOpen(open,restoreFocus = false){
+    settingsPanel.hidden = !open;
+    settingsBtn.setAttribute("aria-expanded",String(open));
+    if(restoreFocus) settingsBtn.focus();
   }
-
-  updateFPSUI(selectedFPS);
-
-
-  fpsSlider.addEventListener("input", (event) => {
-
-    const value = Number(event.target.value);
-
-    selectedFPS = value;
-
-    fpsNumber.textContent = value;
-    fpsButtonNumber.textContent = value;
-
-    fpsStatus.textContent = "Restart erforderlich";
-
+  settingsBtn.addEventListener("click",() => setSettingsOpen(settingsPanel.hidden));
+  document.addEventListener("click",event => {
+    if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
+  });
+  document.addEventListener("focusin",event => {
+    if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
   });
 
-
-  fpsBtn.addEventListener("click", (event) => {
-
-    event.stopPropagation();
-
-    const open = fpsMenu.classList.toggle("open");
-
-    fpsBtn.setAttribute("aria-expanded", String(open));
-
-  });
-
-
-  fpsMenu.addEventListener("click", event => event.stopPropagation());
-
-
-  document.addEventListener("click", () => {
-
-    fpsMenu.classList.remove("open");
-    fpsBtn.setAttribute("aria-expanded", "false");
-
-  });
-
-
-  document.addEventListener("keydown", (event) => {
-
-    if(event.key === "Escape" && fpsMenu.classList.contains("open")){
-
-      fpsMenu.classList.remove("open");
-      fpsBtn.setAttribute("aria-expanded", "false");
-      fpsBtn.focus();
-
-    }
-
-  });
-
-
-  /* ==================================
-     REAL FPS THROTTLE
-
-     A cross-origin iframe's internal game loop can't be
-     reached directly from this page (browser sandboxing /
-     same-origin policy — there is no legitimate API for
-     that, and there shouldn't be). What we *can* do is
-     exploit the fact that browsers stop rendering, and
-     throttle rAF, for iframes that aren't being displayed.
-
-     By switching the iframe's display on and off on a
-     timer, the embedded game genuinely gets starved of
-     frames at low FPS values — it's a real stutter, not
-     just a fake overlay like before. Exact behaviour can
-     vary a little between browsers/devices.
-  ================================== */
-
-  function clearFPSThrottle(){
-
-    if(fpsToggleTimer){
-
-      clearTimeout(fpsToggleTimer);
-      fpsToggleTimer = null;
-
-    }
-
-    gameFrame.style.display = "block";
-
+  function clearLoadTimer(){
+    window.clearTimeout(loadTimer);
+    loadTimer = null;
   }
-
-  function applyFPSLimiter(){
-
-    clearFPSThrottle();
-
-    if(activeFPS >= 60) return;
-
-    const period = 1000 / activeFPS;
-    const visibleTime = Math.max(16, Math.min(period * 0.25, 60));
-    const hiddenTime = Math.max(0, period - visibleTime);
-
-    function tick(){
-
-      gameFrame.style.display = "block";
-
-      fpsToggleTimer = setTimeout(() => {
-
-        gameFrame.style.display = "none";
-
-        fpsToggleTimer = setTimeout(tick, hiddenTime);
-
-      }, visibleTime);
-
-    }
-
-    tick();
-
-  }
-
-
-  /* ==================================
-     FPS RESTART
-  ================================== */
-
-  document.getElementById("fpsRestart").addEventListener("click", () => {
-
-    activeFPS = selectedFPS;
-
-    localStorage.setItem("webEmbedFPS", String(activeFPS));
-
-    fpsStatus.textContent = "Aktuell: " + activeFPS + " FPS";
-
-    fpsMenu.classList.remove("open");
-    fpsBtn.setAttribute("aria-expanded", "false");
-
-    restartCurrentGame();
-
-  });
-
-
-  /* ==================================
-     SET GAME
-  ================================== */
-
-  function setGame(game, url, name){
-
-    currentGame = game;
-
-    stopLoading();
-
-    gameFrame.style.display = "block";
-
-    document.getElementById("creator").style.display = "none";
-
-    gameFrame.src = url;
-    gameFrame.title = name + " Spiel";
-
-    statusText.textContent = name + " aktiv";
-    statusDot.style.background = "#32d74b";
-
-    setActiveButton(game);
-
-    applyFPSLimiter();
-
-  }
-
-
-  /* ==================================
-     BUTTON ACTIVE STATE
-  ================================== */
-
-  function setActiveButton(game){
-
-    const buttons = {
-      classic: document.getElementById("classicBtn"),
-      dark: document.getElementById("darkBtn"),
-      geometry: document.getElementById("geometryBtn")
-    };
-
-    Object.keys(buttons).forEach((key) => {
-
-      const isActive = key === game;
-
-      buttons[key].classList.toggle("active", isActive);
-      buttons[key].setAttribute("aria-pressed", String(isActive));
-
+  function setGame(key){
+    const game = games[key];
+    if(!game) return;
+    currentGame = key;
+    clearLoadTimer();
+    setSettingsOpen(false);
+    loadNotice.hidden = true;
+    loading.hidden = false;
+    loadingTitle.textContent = game.name;
+    gameTitle.textContent = game.name;
+    gameBadge.textContent = game.badge;
+    gameViewport.setAttribute("aria-busy","true");
+    statusText.textContent = game.name + " wird geladen …";
+    statusDot.classList.remove("ready");
+    directGameLink.href = game.url;
+    gameButtons.forEach(button => {
+      const active = button.dataset.game === key;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active));
     });
 
+    // A fresh frame isolates load events from previously selected games.
+    // Never toggle display or throttle the embedded game's render loop.
+    const nextFrame = document.createElement("iframe");
+    nextFrame.id = "gameFrame";
+    nextFrame.title = game.name + " Spiel";
+    nextFrame.setAttribute("allow","fullscreen; autoplay; pointer-lock");
+    nextFrame.setAttribute("allowfullscreen","");
+    nextFrame.addEventListener("load",() => {
+      if(gameFrame !== nextFrame) return;
+      clearLoadTimer();
+      loading.hidden = true;
+      loadNotice.hidden = true;
+      gameViewport.setAttribute("aria-busy","false");
+      // Cross-origin load does not prove that the game itself is ready.
+      statusText.textContent = game.name + " · Player geöffnet";
+      statusDot.classList.add("ready");
+    },{once:true});
+    nextFrame.src = game.url;
+    gameFrame.replaceWith(nextFrame);
+    gameFrame = nextFrame;
+    loadTimer = window.setTimeout(() => {
+      loadTimer = null;
+      if(gameFrame !== nextFrame) return;
+      loading.hidden = true;
+      loadNotice.hidden = false;
+      gameViewport.setAttribute("aria-busy","false");
+      statusText.textContent = "Warte auf " + game.name + " …";
+    },15000);
   }
-
-
-  /* ==================================
-     GEOMETRY DASH
-  ================================== */
-
-  function startGeometry(){
-
-    currentGame = "geometry";
-
-    setActiveButton("geometry");
-
-    gameFrame.style.display = "none";
-
-    loading.classList.add("show");
-    loading.style.opacity = "1";
-
-    progressBar.style.width = "0%";
-    loadingPercent.textContent = "0%";
-
-    statusText.textContent = "Geometry Dash wird geladen...";
-    statusDot.style.background = "#7955ff";
-
-
-    if(loadingAnimation){
-
-      cancelAnimationFrame(loadingAnimation);
-
-    }
-
-
-    /*
-      1–10 Sekunden.
-    */
-
-    const duration = Math.floor(Math.random() * 9000) + 1000;
-    const start = performance.now();
-
-
-    function animate(now){
-
-      const elapsed = now - start;
-      const ratio = Math.min(elapsed / duration, 1);
-      const value = Math.floor(ratio * 100);
-
-      progressBar.style.width = value + "%";
-      loadingPercent.textContent = value + "%";
-
-
-      if(ratio < 1){
-
-        loadingAnimation = requestAnimationFrame(animate);
-
-      }else{
-
-        loadingAnimation = null;
-
-        /*
-          Set iframe before hiding
-          the loading screen.
-        */
-
-        gameFrame.src = GEOMETRY_URL;
-        gameFrame.title = "Geometry Dash Spiel";
-        gameFrame.style.display = "block";
-
-        loading.style.transition = "opacity .3s ease";
-        loading.style.opacity = "0";
-
-
-        setTimeout(() => {
-
-          loading.classList.remove("show");
-          loading.style.opacity = "";
-
-          statusText.textContent = "Geometry Dash aktiv";
-          statusDot.style.background = "#32d74b";
-
-          applyFPSLimiter();
-
-        }, 300);
-
-      }
-
-    }
-
-
-    loadingAnimation = requestAnimationFrame(animate);
-
-  }
-
-
-  function stopLoading(){
-
-    if(loadingAnimation){
-
-      cancelAnimationFrame(loadingAnimation);
-      loadingAnimation = null;
-
-    }
-
-    loading.classList.remove("show");
-    loading.style.opacity = "";
-
-  }
-
-
-  /* ==================================
-     RESTART
-  ================================== */
-
-  function restartCurrentGame(){
-
-    if(currentGame === "classic"){
-
-      setGame("classic", CLASSIC_URL, "Two Ball Classic");
-      return;
-
-    }
-
-    if(currentGame === "dark"){
-
-      setGame("dark", DARK_URL, "Two Ball Dark");
-      return;
-
-    }
-
-    if(currentGame === "geometry"){
-
-      startGeometry();
-
-    }
-
-  }
-
-
-  /* ==================================
-     BUTTON EVENTS
-  ================================== */
-
-  document.getElementById("classicBtn").addEventListener("click", () => {
-
-    setGame("classic", CLASSIC_URL, "Two Ball Classic");
-
+  gameButtons.forEach(button => {
+    button.addEventListener("click",() => {
+      if(button.dataset.game !== currentGame) setGame(button.dataset.game);
+    });
+  });
+  document.getElementById("restartBtn").addEventListener("click",() => setGame(currentGame));
+  document.getElementById("dismissNotice").addEventListener("click",() => {
+    loadNotice.hidden = true;
+    document.getElementById("restartBtn").focus();
   });
 
-
-  document.getElementById("darkBtn").addEventListener("click", () => {
-
-    setGame("dark", DARK_URL, "Two Ball Dark");
-
-  });
-
-
-  document.getElementById("geometryBtn").addEventListener("click", () => {
-
-    startGeometry();
-
-  });
-
-
-  document.getElementById("restartBtn").addEventListener("click", () => {
-
-    restartCurrentGame();
-
-  });
-
-
-  /* ==================================
-     FULLSCREEN
-  ================================== */
-
-  const fullscreenButton = document.getElementById("fullscreenBtn");
-
-
-  function updateFullscreenText(){
-
-    const active = !!(document.fullscreenElement || fullscreenFallback);
-
-    fullscreenButton.querySelector(".fs-label").textContent =
-      active ? "Full Screen verlassen" : "Full Screen";
-
-    fullscreenButton.setAttribute("aria-pressed", String(active));
-
+  function updateFullscreen(){
+    const active = Boolean(document.fullscreenElement || fullscreenFallback);
+    fullscreenBtn.setAttribute("aria-pressed",String(active));
+    fullscreenBtn.querySelector(".fs-label").textContent = active ? "Beenden" : "Vollbild";
+    fullscreenBtn.setAttribute("aria-label",active ? "Vollbild verlassen" : "Vollbild einschalten");
   }
-
-
-  async function enterFullscreen(){
-
-    try{
-
-      if(document.fullscreenElement){
-
-        await document.exitFullscreen();
-        return;
-
-      }
-
-      if(gameArea.requestFullscreen){
-
-        await gameArea.requestFullscreen();
-        return;
-
-      }
-
-    }catch(error){
-
-      /*
-        iPad Safari fallback below.
-      */
-
-    }
-
-
-    gameArea.classList.add("fullscreen-fallback");
-    document.body.classList.add("fullscreen-fallback");
-
-    fullscreenFallback = true;
-
-    updateFullscreenText();
-
-  }
-
-
   function exitFallbackFullscreen(){
-
-    gameArea.classList.remove("fullscreen-fallback");
-    document.body.classList.remove("fullscreen-fallback");
-
     fullscreenFallback = false;
-
-    updateFullscreenText();
-
+    gameArea.classList.remove("fullscreen-fallback");
+    updateFullscreen();
+    fullscreenBtn.focus();
   }
-
-
-  fullscreenButton.addEventListener("click", enterFullscreen);
-
-
-  document.addEventListener("fullscreenchange", () => {
-
-    if(!document.fullscreenElement && fullscreenFallback){
-
+  async function toggleFullscreen(){
+    if(fullscreenPending) return;
+    setSettingsOpen(false);
+    if(fullscreenFallback){
       exitFallbackFullscreen();
-
-    }
-
-    updateFullscreenText();
-
-  });
-
-
-  /* ==================================
-     TUTORIAL (accessible modal)
-  ================================== */
-
-  function trapTutorialKey(event){
-
-    if(event.key === "Escape"){
-
-      closeTutorialModal();
       return;
-
     }
-
-    if(event.key === "Tab"){
-
-      /* Only one focusable element in the modal right now. */
-      event.preventDefault();
-      closeTutorial.focus();
-
+    fullscreenPending = true;
+    try{
+      if(document.fullscreenElement){
+        await document.exitFullscreen();
+      }else{
+        try{
+          if(!gameArea.requestFullscreen) throw new Error("Fullscreen unavailable");
+          await gameArea.requestFullscreen();
+        }catch(error){
+          // Use an in-page fullscreen layout when the browser declines the API.
+          fullscreenFallback = true;
+          gameArea.classList.add("fullscreen-fallback");
+        }
+      }
+    }catch(error){
+      statusText.textContent = "Vollbild konnte nicht beendet werden. Nutze die Browsersteuerung.";
+    }finally{
+      fullscreenPending = false;
+      updateFullscreen();
     }
-
   }
+  fullscreenBtn.addEventListener("click",toggleFullscreen);
+  document.addEventListener("fullscreenchange",updateFullscreen);
+  document.addEventListener("keydown",event => {
+    if(event.key !== "Escape") return;
+    if(!settingsPanel.hidden){
+      setSettingsOpen(false,true);
+      event.preventDefault();
+    }
+    if(fullscreenFallback) exitFallbackFullscreen();
+  });
 
   function openTutorial(){
-
-    tutorial.classList.add("show");
-    tutorial.setAttribute("aria-hidden", "false");
-
-    closeTutorial.focus();
-
-    document.addEventListener("keydown", trapTutorialKey);
-
+    if(tutorial.open || typeof tutorial.showModal !== "function") return;
+    setSettingsOpen(false);
+    helpReturnFocus = document.activeElement;
+    tutorial.showModal();
   }
-
-  function closeTutorialModal(){
-
-    tutorial.classList.remove("show");
-    tutorial.setAttribute("aria-hidden", "true");
-
-    localStorage.setItem("tutorialSeen", "true");
-
-    document.removeEventListener("keydown", trapTutorialKey);
-
+  tutorial.addEventListener("close",() => {
+    preferences.set("tutorialSeen","true");
+    const target = helpReturnFocus && helpReturnFocus !== document.body && helpReturnFocus.isConnected
+      ? helpReturnFocus : document.getElementById("classicBtn");
+    target.focus();
+  });
+  document.getElementById("helpBtn").addEventListener("click",openTutorial);
+  function updateVisibility(){
+    // Pause shell animations only; the external game manages its own lifecycle.
+    document.body.classList.toggle("page-hidden",document.hidden);
   }
-
-  if(!localStorage.getItem("tutorialSeen")){
-
-    setTimeout(openTutorial, 500);
-
-  }
-
-  closeTutorial.addEventListener("click", closeTutorialModal);
-
-
-  /* ==================================
-     INITIALIZE
-  ================================== */
-
-  updateFPSUI(activeFPS);
-  applyFPSLimiter();
-
+  document.addEventListener("visibilitychange",updateVisibility);
+  updateVisibility();
+  updateFullscreen();
+  setGame("classic");
+  if(!preferences.get("tutorialSeen")) openTutorial();
 })();
 </script>
-
 </body>
 </html>
