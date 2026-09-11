@@ -177,8 +177,53 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
   .game-tabs{padding:2px}.game-tab{min-height:36px;padding:7px 14px}
   .game-controls{padding:4px 8px}.game-controls .btn{min-height:36px;padding:6px 12px}
 }
+/* Theater keeps the browser chrome and game selector available. */
+body.theater-mode .app-wrap{
+  max-width:none;
+  padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  gap:8px;
+}
+body.theater-mode .main{gap:8px}
+body.theater-mode .footer,body.theater-mode .player-heading{display:none}
+body.theater-mode .player-shell{border-radius:10px;box-shadow:none}
+body.theater-mode .library-caption,body.theater-mode .edition{display:none}
+body.theater-mode .game-tabs{flex:1}
+body.theater-mode .game-tab{flex:1;justify-content:center}
+@media(max-height:500px) and (orientation:landscape){
+  body.theater-mode .app-wrap{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  body.theater-mode .main{gap:4px}
+}
+
+/* A small glass lens moves with the selection, not with the game renderer. */
+.game-tabs{position:relative;isolation:isolate}
+.game-tabs::before{
+  box-sizing:border-box;
+  content:"";position:absolute;left:4px;top:4px;height:calc(100% - 8px);
+  width:var(--glass-width,0px);transform:translateX(var(--glass-x,0px));
+  border-radius:9px;border:1px solid #ffffff38;
+  background:linear-gradient(135deg,#ffffff26,#ffffff06 45%,#ffbd6920),var(--active);
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #ffffff12,0 3px 12px #0002;
+  pointer-events:none;z-index:-1;opacity:0;
+  transition:transform .46s var(--ease),width .46s var(--ease),opacity .18s;
+}
+.game-tabs.glass-ready::before{opacity:1}
+.game-tabs.glass-ready .game-tab.active{background:transparent;border-color:transparent}
+body.light-theme .game-tabs::before{border-color:#ffffffb3;background:linear-gradient(135deg,#ffffffc9,#ffffff40 50%,#99531512),var(--active)}
+@supports(backdrop-filter:blur(8px)){
+  .game-tabs::before{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+}
+.game-swipe{
+  position:absolute;left:0;top:-20%;width:40%;height:140%;z-index:4;
+  pointer-events:none;opacity:0;border-radius:45%;
+  border:1px solid #ffffff40;
+  background:linear-gradient(105deg,transparent 5%,#ffffff04 30%,#ffffff21 47%,#ffbd691c 55%,#ffffff06 72%,transparent 95%);
+  box-shadow:inset 12px 0 32px #ffffff0a,inset -1px 0 0 #ffffff26;
+}
+.game-viewport{overflow:hidden}
+body.low-effects .game-swipe{display:none}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .game-swipe{display:none}
 }
 </style>
 </head>
@@ -189,14 +234,15 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
   <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
   <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
   <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+  <symbol id="icon-theater" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h12v6H6z"/></symbol>
   <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 </svg>
 <a href="#gameArea" class="skip-link">Zum Spielbereich springen</a>
 <div class="app-wrap">
   <header class="topbar">
-    <div class="brand" aria-label="Two Ball Arcade">
+    <div class="brand" aria-label="Two Ball">
       <span class="brand-mark" aria-hidden="true"></span>
-      <div><div class="brand-name">two ball<span style="color:var(--accent)">.</span></div><div class="brand-caption">The arcade collection</div></div>
+      <div class="brand-name">Two Ball</div>
     </div>
     <div class="top-actions">
       <span class="edition">Drei Spiele. Ein Player.</span>
@@ -354,6 +400,60 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
     if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
   });
 
+  const gameTabs = document.querySelector(".game-tabs");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const swipeSheet = document.createElement("div");
+  swipeSheet.className = "game-swipe";
+  swipeSheet.setAttribute("aria-hidden","true");
+  gameViewport.append(swipeSheet);
+  let swipeAnimation = null;
+  let theaterMode = false;
+
+  function syncGlassSelection(){
+    const active = gameButtons.find(button => button.dataset.game === currentGame);
+    if(!active || !active.offsetWidth) return;
+    const x = active.offsetLeft - 4;
+    const width = active.offsetWidth;
+    gameTabs.style.setProperty("--glass-x",x + "px");
+    gameTabs.style.setProperty("--glass-width",width + "px");
+    gameTabs.classList.add("glass-ready");
+  }
+  if(typeof ResizeObserver === "function"){
+    const tabResizeObserver = new ResizeObserver(syncGlassSelection);
+    tabResizeObserver.observe(gameTabs);
+    gameButtons.forEach(button => tabResizeObserver.observe(button));
+  }else{
+    window.addEventListener("resize",syncGlassSelection);
+  }
+  function stopSwipe(){
+    if(swipeAnimation) swipeAnimation.cancel();
+    swipeAnimation = null;
+  }
+  function animateGameSwitch(direction){
+    stopSwipe();
+    if(reducedMotion.matches || effectsToggle.checked || document.hidden || !swipeSheet.animate) return;
+    const start = direction > 0 ? "translateX(-130%) skewX(-12deg)" : "translateX(350%) skewX(12deg)";
+    const end = direction > 0 ? "translateX(350%) skewX(-12deg)" : "translateX(-130%) skewX(12deg)";
+    const animation = swipeSheet.animate([
+      {transform:start,opacity:0},
+      {opacity:.85,offset:.35},
+      {transform:end,opacity:0}
+    ],{duration:580,easing:"cubic-bezier(.2,.7,.2,1)"});
+    swipeAnimation = animation;
+    animation.onfinish = () => {
+      if(swipeAnimation === animation) stopSwipe();
+    };
+  }
+  reducedMotion.addEventListener("change",() => {
+    if(reducedMotion.matches) stopSwipe();
+  });
+  effectsToggle.addEventListener("change",() => {
+    if(effectsToggle.checked) stopSwipe();
+  });
+  document.addEventListener("visibilitychange",() => {
+    if(document.hidden) stopSwipe();
+  });
+
   function clearLoadTimer(){
     window.clearTimeout(loadTimer);
     loadTimer = null;
@@ -361,6 +461,9 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
   function setGame(key){
     const game = games[key];
     if(!game) return;
+    const previousIndex = gameButtons.findIndex(button => button.dataset.game === currentGame);
+    const nextIndex = gameButtons.findIndex(button => button.dataset.game === key);
+    const switching = key !== currentGame;
     currentGame = key;
     clearLoadTimer();
     setSettingsOpen(false);
@@ -378,9 +481,12 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
       button.classList.toggle("active",active);
       button.setAttribute("aria-pressed",String(active));
     });
+    syncGlassSelection();
+    if(switching) animateGameSwitch(nextIndex - previousIndex);
+    else stopSwipe();
 
+    // Navigate immediately. The decorative swipe never delays or hides the game.
     // A fresh frame isolates load events from previously selected games.
-    // Never toggle display or throttle the embedded game's render loop.
     const nextFrame = document.createElement("iframe");
     nextFrame.id = "gameFrame";
     nextFrame.title = game.name + " Spiel";
@@ -420,34 +526,50 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
   });
 
   function updateFullscreen(){
-    const active = Boolean(document.fullscreenElement || fullscreenFallback);
-    fullscreenBtn.setAttribute("aria-pressed",String(active));
-    fullscreenBtn.querySelector(".fs-label").textContent = active ? "Beenden" : "Vollbild";
-    fullscreenBtn.setAttribute("aria-label",active ? "Vollbild verlassen" : "Vollbild einschalten");
+    const fullscreen = Boolean(document.fullscreenElement || fullscreenFallback);
+    const label = fullscreen ? "Normal" : theaterMode ? "Vollbild" : "Kinomodus";
+    const current = fullscreen ? "Vollbild" : theaterMode ? "Kinomodus" : "Normalansicht";
+    const description = "Aktuell: " + current + ". " + label + " einschalten";
+    fullscreenBtn.setAttribute("aria-pressed",String(fullscreen || theaterMode));
+    fullscreenBtn.querySelector(".fs-label").textContent = label;
+    fullscreenBtn.setAttribute("aria-label",description);
+    fullscreenBtn.title = description;
+    fullscreenBtn.querySelector("use").setAttribute("href",fullscreen ? "#icon-close" : theaterMode ? "#icon-fullscreen" : "#icon-theater");
   }
-  function exitFallbackFullscreen(){
+  function restoreNormalView(){
     fullscreenFallback = false;
+    theaterMode = false;
     gameArea.classList.remove("fullscreen-fallback");
+    document.body.classList.remove("theater-mode");
     updateFullscreen();
-    fullscreenBtn.focus();
+    syncGlassSelection();
   }
   async function toggleFullscreen(){
     if(fullscreenPending) return;
     setSettingsOpen(false);
     if(fullscreenFallback){
-      exitFallbackFullscreen();
+      restoreNormalView();
+      fullscreenBtn.focus();
+      return;
+    }
+    if(!document.fullscreenElement && !theaterMode){
+      theaterMode = true;
+      document.body.classList.add("theater-mode");
+      updateFullscreen();
+      syncGlassSelection();
       return;
     }
     fullscreenPending = true;
     try{
       if(document.fullscreenElement){
         await document.exitFullscreen();
+        restoreNormalView();
       }else{
         try{
           if(!gameArea.requestFullscreen) throw new Error("Fullscreen unavailable");
           await gameArea.requestFullscreen();
         }catch(error){
-          // Use an in-page fullscreen layout when the browser declines the API.
+          // The third click also exits this fallback when native fullscreen is unavailable.
           fullscreenFallback = true;
           gameArea.classList.add("fullscreen-fallback");
         }
@@ -460,14 +582,21 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
     }
   }
   fullscreenBtn.addEventListener("click",toggleFullscreen);
-  document.addEventListener("fullscreenchange",updateFullscreen);
+  document.addEventListener("fullscreenchange",() => {
+    if(!document.fullscreenElement) restoreNormalView();
+    else updateFullscreen();
+  });
   document.addEventListener("keydown",event => {
     if(event.key !== "Escape") return;
     if(!settingsPanel.hidden){
       setSettingsOpen(false,true);
       event.preventDefault();
+      return;
     }
-    if(fullscreenFallback) exitFallbackFullscreen();
+    if(!fullscreenPending && !document.fullscreenElement && (fullscreenFallback || theaterMode)){
+      restoreNormalView();
+      fullscreenBtn.focus();
+    }
   });
 
   function openTutorial(){
