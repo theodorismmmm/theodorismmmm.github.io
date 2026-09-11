@@ -536,6 +536,66 @@ body.low-effects .game-swipe{display:none}
     fullscreenBtn.title = description;
     fullscreenBtn.querySelector("use").setAttribute("href",fullscreen ? "#icon-close" : theaterMode ? "#icon-fullscreen" : "#icon-theater");
   }
+  let focusAnimationFrame = null;
+  let resumeGameFocus = false;
+  const controls = document.querySelector(".controls-right");
+  const activateGameBtn = document.createElement("button");
+  activateGameBtn.type = "button";
+  activateGameBtn.className = "btn icon-btn";
+  activateGameBtn.id = "activateGameBtn";
+  activateGameBtn.setAttribute("aria-label","Spiel aktivieren – Tastaturfokus wiederherstellen");
+  activateGameBtn.title = "Spiel aktivieren – danach bei Bedarf direkt ins Spiel tippen";
+  const keyboardIcon = document.createElement("span");
+  keyboardIcon.textContent = "⌨";
+  keyboardIcon.setAttribute("aria-hidden","true");
+  activateGameBtn.append(keyboardIcon);
+  controls.prepend(activateGameBtn);
+
+  function cancelGameFocus(){
+    if(focusAnimationFrame !== null) cancelAnimationFrame(focusAnimationFrame);
+    focusAnimationFrame = null;
+  }
+  function focusGameFrame(frame){
+    if(frame !== gameFrame || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
+    // Only focus the browsing context. Its cross-origin canvas and key handlers
+    // belong to the game; do not synthesize or globally intercept keyboard input.
+    frame.focus({preventScroll:true});
+    try{
+      if(frame.contentWindow) frame.contentWindow.focus();
+    }catch(error){
+      // Some browsers require a direct tap inside the embedded game.
+    }
+  }
+  function requestGameFocus(){
+    cancelGameFocus();
+    const frame = gameFrame;
+    focusGameFrame(frame);
+    // One layout-frame retry handles view changes without a perpetual focus loop.
+    focusAnimationFrame = requestAnimationFrame(() => {
+      focusAnimationFrame = null;
+      const active = document.activeElement;
+      if(active === frame || active === document.body || active === gameArea) focusGameFrame(frame);
+    });
+  }
+  activateGameBtn.addEventListener("click",() => {
+    setSettingsOpen(false);
+    requestGameFocus();
+  });
+
+  // load does not bubble, so observe each replacement iframe in capture phase.
+  gameViewport.addEventListener("load",event => {
+    if(event.target !== gameFrame) return;
+    const active = document.activeElement;
+    const selectedButton = gameButtons.find(button => button.dataset.game === currentGame);
+    if(active === document.body || active === gameArea || active === gameFrame || active === selectedButton || active === activateGameBtn || active === document.getElementById("restartBtn")){
+      requestGameFocus();
+    }
+  },true);
+  // Do not steal focus back when the user chooses another control during a load.
+  document.addEventListener("focusin",event => {
+    if(event.target !== gameFrame && event.target !== gameArea) cancelGameFocus();
+  });
+
   function restoreNormalView(){
     fullscreenFallback = false;
     theaterMode = false;
@@ -549,7 +609,7 @@ body.low-effects .game-swipe{display:none}
     setSettingsOpen(false);
     if(fullscreenFallback){
       restoreNormalView();
-      fullscreenBtn.focus();
+      requestGameFocus();
       return;
     }
     if(!document.fullscreenElement && !theaterMode){
@@ -557,6 +617,7 @@ body.low-effects .game-swipe{display:none}
       document.body.classList.add("theater-mode");
       updateFullscreen();
       syncGlassSelection();
+      requestGameFocus();
       return;
     }
     fullscreenPending = true;
@@ -579,12 +640,14 @@ body.low-effects .game-swipe{display:none}
     }finally{
       fullscreenPending = false;
       updateFullscreen();
+      requestGameFocus();
     }
   }
   fullscreenBtn.addEventListener("click",toggleFullscreen);
   document.addEventListener("fullscreenchange",() => {
     if(!document.fullscreenElement) restoreNormalView();
     else updateFullscreen();
+    requestGameFocus();
   });
   document.addEventListener("keydown",event => {
     if(event.key !== "Escape") return;
@@ -595,28 +658,46 @@ body.low-effects .game-swipe{display:none}
     }
     if(!fullscreenPending && !document.fullscreenElement && (fullscreenFallback || theaterMode)){
       restoreNormalView();
-      fullscreenBtn.focus();
+      requestGameFocus();
     }
   });
 
   function openTutorial(){
     if(tutorial.open || typeof tutorial.showModal !== "function") return;
+    cancelGameFocus();
     setSettingsOpen(false);
     helpReturnFocus = document.activeElement;
     tutorial.showModal();
   }
   tutorial.addEventListener("close",() => {
     preferences.set("tutorialSeen","true");
-    const target = helpReturnFocus && helpReturnFocus !== document.body && helpReturnFocus.isConnected
-      ? helpReturnFocus : document.getElementById("classicBtn");
-    target.focus();
+    // Return to the explicit help opener; after first-visit help, enter the game.
+    if(helpReturnFocus === document.getElementById("helpBtn")) helpReturnFocus.focus();
+    else requestGameFocus();
   });
   document.getElementById("helpBtn").addEventListener("click",openTutorial);
   function updateVisibility(){
     // Pause shell animations only; the external game manages its own lifecycle.
     document.body.classList.toggle("page-hidden",document.hidden);
+    if(document.hidden){
+      resumeGameFocus = document.activeElement === gameFrame;
+      cancelGameFocus();
+    }else if(resumeGameFocus){
+      resumeGameFocus = false;
+      if(document.activeElement === gameFrame || document.activeElement === document.body) requestGameFocus();
+    }
   }
   document.addEventListener("visibilitychange",updateVisibility);
+  window.addEventListener("pagehide",() => {
+    resumeGameFocus = document.activeElement === gameFrame;
+    cancelGameFocus();
+  });
+  window.addEventListener("pageshow",event => {
+    if(event.persisted && resumeGameFocus){
+      resumeGameFocus = false;
+      if(document.activeElement === gameFrame || document.activeElement === document.body) requestGameFocus();
+    }
+  });
   updateVisibility();
   updateFullscreen();
   setGame("classic");
