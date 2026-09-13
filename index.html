@@ -270,6 +270,189 @@ body.low-effects .fix-input-btn::before{display:none}
 }
 /* ── end Liquid Glass ───────────────────────────────────────────────────── */
 
+/* ── Reset Memory button (danger glass) ─────────────────────────────────── */
+.reset-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding:10px 16px;
+  border-radius:22px;
+  border:1px solid rgba(255,80,80,.28);
+  background:
+    linear-gradient(160deg,rgba(255,100,80,.18) 0%,rgba(255,255,255,.04) 55%,rgba(255,60,60,.08) 100%),
+    rgba(255,255,255,.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255,160,140,.30),
+    inset 0 -1px 0 rgba(0,0,0,.18),
+    0 4px 18px rgba(0,0,0,.28),
+    0 1px 4px rgba(0,0,0,.18);
+  backdrop-filter:blur(18px) saturate(1.6);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);
+  color:rgba(255,180,170,.95);
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.2px;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:
+    transform .18s var(--ease),
+    box-shadow .22s var(--ease),
+    background .22s var(--ease),
+    border-color .22s var(--ease);
+  overflow:hidden;
+  isolation:isolate;
+}
+.reset-btn::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(130deg,rgba(255,120,100,.22) 0%,rgba(255,255,255,0) 48%);
+  pointer-events:none;
+  z-index:1;
+}
+.reset-btn::after{
+  content:"";
+  position:absolute;
+  left:-60%;top:-40%;width:60%;height:180%;
+  background:linear-gradient(105deg,transparent,rgba(255,160,140,.20) 50%,transparent);
+  transform:skewX(-18deg);
+  pointer-events:none;
+  z-index:2;
+  opacity:0;
+  transition:opacity .3s,left .5s var(--ease);
+}
+.reset-btn .rb-emoji{
+  font-size:15px;line-height:1;
+  position:relative;z-index:3;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
+}
+.reset-btn .rb-label{
+  position:relative;z-index:3;
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+@media(hover:hover) and (pointer:fine){
+  .reset-btn:hover{
+    border-color:rgba(255,100,80,.45);
+    background:
+      linear-gradient(160deg,rgba(255,120,90,.28) 0%,rgba(255,255,255,.07) 55%,rgba(255,60,60,.14) 100%),
+      rgba(255,255,255,.09);
+    box-shadow:
+      inset 0 1px 0 rgba(255,180,160,.42),
+      inset 0 -1px 0 rgba(0,0,0,.14),
+      0 6px 24px rgba(200,40,20,.22),
+      0 1px 6px rgba(0,0,0,.18);
+    transform:translateY(-1px);
+  }
+  .reset-btn:hover::after{opacity:1;left:120%;}
+}
+.reset-btn:active{
+  transform:translateY(1px) scale(.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255,140,120,.18),
+    inset 0 2px 8px rgba(0,0,0,.22),
+    0 2px 8px rgba(0,0,0,.22);
+}
+body.light-theme .reset-btn{
+  border-color:rgba(200,40,20,.18);
+  background:
+    linear-gradient(160deg,rgba(255,200,190,.70) 0%,rgba(255,255,255,.28) 55%,rgba(200,40,20,.08) 100%),
+    rgba(255,255,255,.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.90),
+    inset 0 -1px 0 rgba(0,0,0,.06),
+    0 4px 18px rgba(0,0,0,.10),
+    0 1px 4px rgba(0,0,0,.07);
+  color:rgba(180,30,10,.90);
+}
+@media(hover:hover) and (pointer:fine){
+  body.light-theme .reset-btn:hover{
+    background:
+      linear-gradient(160deg,rgba(255,210,200,.88) 0%,rgba(255,255,255,.40) 55%,rgba(200,40,20,.12) 100%),
+      rgba(255,255,255,.60);
+    border-color:rgba(200,40,20,.28);
+  }
+}
+body.low-effects .reset-btn::after,
+body.low-effects .reset-btn::before{display:none}
+@media(prefers-reduced-motion:reduce){
+  .reset-btn,.reset-btn::before,.reset-btn::after{transition:none!important;animation:none!important}
+}
+/* ── end Reset Memory button ─────────────────────────────────────────────── */
+
+/* ── Touch / click ripple ────────────────────────────────────────────────── */
+@keyframes ripple-expand{
+  from{transform:scale(0);opacity:.55}
+  to{transform:scale(2.8);opacity:0}
+}
+.ripple-host{position:relative;overflow:hidden}
+.ripple-wave{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  transform:scale(0);
+  animation:ripple-expand .52s cubic-bezier(.2,.7,.2,1) forwards;
+  background:rgba(255,255,255,.28);
+  z-index:99;
+}
+body.light-theme .ripple-wave{background:rgba(0,0,0,.10)}
+/* ── end ripple ──────────────────────────────────────────────────────────── */
+
+/* ── Reset confirm dialog ────────────────────────────────────────────────── */
+.reset-dialog{
+  position:fixed;inset:0;margin:auto;
+  width:min(360px,calc(100vw - 32px));
+  max-height:calc(100dvh - 40px);
+  overflow:auto;
+  padding:28px;
+  border-radius:20px;
+  border:1px solid rgba(255,80,60,.22);
+  background:
+    linear-gradient(160deg,rgba(255,100,80,.10) 0%,rgba(25,27,30,.98) 60%),
+    #191b1e;
+  backdrop-filter:blur(24px) saturate(1.5);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);
+  color:var(--text);
+  box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,80,60,.10);
+}
+.reset-dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+.reset-dialog[open]{animation:panel-in .22s var(--ease)}
+.reset-dialog-icon{font-size:32px;margin-bottom:14px;display:block;text-align:center}
+.reset-dialog h2{font-size:20px;letter-spacing:-.5px;margin-bottom:10px;text-align:center}
+.reset-dialog p{font-size:13px;color:var(--muted);line-height:1.7;text-align:center;margin-bottom:22px}
+.reset-dialog-actions{display:flex;gap:10px}
+.reset-dialog-actions .btn{flex:1;justify-content:center}
+.reset-confirm-btn{
+  flex:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;
+  min-height:44px;
+  padding:10px 16px;
+  border-radius:22px;
+  border:1px solid rgba(255,80,60,.35);
+  background:linear-gradient(160deg,rgba(255,80,60,.30) 0%,rgba(200,30,10,.18) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,160,140,.25),0 4px 14px rgba(200,30,10,.22);
+  color:rgba(255,200,190,.95);
+  font-size:13px;font-weight:650;
+  cursor:pointer;
+  transition:transform .15s var(--ease),box-shadow .18s,background .18s;
+  overflow:hidden;isolation:isolate;
+}
+.reset-confirm-btn:active{transform:scale(.97);}
+@media(hover:hover) and (pointer:fine){
+  .reset-confirm-btn:hover{
+    background:linear-gradient(160deg,rgba(255,90,70,.42) 0%,rgba(200,30,10,.28) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,180,160,.35),0 6px 20px rgba(200,30,10,.30);
+  }
+}
+body.light-theme .reset-dialog{
+  background:linear-gradient(160deg,rgba(255,200,190,.18) 0%,rgba(248,247,244,.98) 60%),#f8f7f4;
+  border-color:rgba(200,40,20,.18);
+}
+/* ── end reset dialog ────────────────────────────────────────────────────── */
+
 @keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes loading-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 @media(hover:hover) and (pointer:fine){
@@ -415,6 +598,7 @@ body.low-effects .game-swipe{display:none}
           </div>
           <noscript><p style="position:absolute;inset:0;z-index:4;padding:30px;background:#111315;color:#fff">Aktiviere JavaScript für den Player oder <a href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html">öffne Two Ball Classic direkt</a>.</p></noscript>
         </div>
+
         <div class="game-controls">
           <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
           <div class="controls-right" role="group" aria-label="Spielsteuerung">
@@ -427,6 +611,17 @@ body.low-effects .game-swipe{display:none}
   </main>
   <footer class="footer"><span>Dein nächster Highscore wartet.</span><button type="button" id="helpBtn">Über den Player</button></footer>
 </div>
+<!-- Reset Memory confirm dialog -->
+<dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogDesc">
+  <span class="reset-dialog-icon" aria-hidden="true">🗑️</span>
+  <h2 id="resetDialogTitle">Alles zurücksetzen?</h2>
+  <p id="resetDialogDesc">Alle gespeicherten Spielstände, Einstellungen und Fortschritte werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+  <div class="reset-dialog-actions">
+    <form method="dialog"><button type="submit" class="btn ripple-host" id="resetCancelBtn">Abbrechen</button></form>
+    <button type="button" class="reset-confirm-btn ripple-host" id="resetConfirmBtn">🗑 Jetzt löschen</button>
+  </div>
+</dialog>
+
 <dialog class="modal" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialDesc">
   <span class="brand-mark" aria-hidden="true"></span>
   <div class="eyebrow">Willkommen in der Arcade</div>
@@ -660,11 +855,21 @@ body.low-effects .game-swipe{display:none}
   const fixInputBtn = document.createElement("button");
   fixInputBtn.type = "button";
   fixInputBtn.id = "activateGameBtn";
-  fixInputBtn.className = "fix-input-btn";
+  fixInputBtn.className = "fix-input-btn ripple-host";
   fixInputBtn.setAttribute("aria-label","Eingabe reparieren – Tastaturfokus wiederherstellen");
   fixInputBtn.title = "Eingabe reparieren";
   fixInputBtn.innerHTML = '<span class="fi-emoji" aria-hidden="true">⌨</span><span class="fi-label">Fix Input</span>';
   controls.prepend(fixInputBtn);
+
+  // ── Reset Memory button ──────────────────────────────────────────────────
+  const resetMemBtn = document.createElement("button");
+  resetMemBtn.type = "button";
+  resetMemBtn.id = "resetMemBtn";
+  resetMemBtn.className = "reset-btn ripple-host";
+  resetMemBtn.setAttribute("aria-label","Spielspeicher zurücksetzen – Neustart");
+  resetMemBtn.title = "Spielspeicher zurücksetzen";
+  resetMemBtn.innerHTML = '<span class="rb-emoji" aria-hidden="true">🗑</span><span class="rb-label">Reset Memory</span>';
+  controls.prepend(resetMemBtn);
   // ── end button creation ─────────────────────────────────────────────────
 
   function cancelGameFocus(){
@@ -692,6 +897,88 @@ body.low-effects .game-swipe{display:none}
     setSettingsOpen(false);
     requestGameFocus();
   });
+
+  // ── Reset Memory logic ───────────────────────────────────────────────────
+  const resetDialog = document.getElementById("resetDialog");
+  const resetConfirmBtn = document.getElementById("resetConfirmBtn");
+
+  resetMemBtn.addEventListener("click",() => {
+    setSettingsOpen(false);
+    if(typeof resetDialog.showModal === "function") resetDialog.showModal();
+  });
+
+  resetConfirmBtn.addEventListener("click",() => {
+    // 1. Wipe all localStorage keys belonging to this player.
+    try{
+      const keysToRemove = [];
+      for(let i = 0; i < localStorage.length; i++){
+        keysToRemove.push(localStorage.key(i));
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+    }catch(e){}
+
+    // 2. Wipe sessionStorage.
+    try{ sessionStorage.clear(); }catch(e){}
+
+    // 3. Clear all cookies for this origin.
+    try{
+      document.cookie.split(";").forEach(c => {
+        const name = c.split("=")[0].trim();
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+      });
+    }catch(e){}
+
+    // 4. Clear all IndexedDB databases.
+    try{
+      if(indexedDB && indexedDB.databases){
+        indexedDB.databases().then(dbs => {
+          dbs.forEach(db => { try{ indexedDB.deleteDatabase(db.name); }catch(e){} });
+        }).catch(()=>{});
+      }
+    }catch(e){}
+
+    // 5. Close dialog, update status, reload the current game fresh.
+    resetDialog.close();
+    statusText.textContent = "Speicher gelöscht – Neustart …";
+    statusDot.classList.remove("ready");
+    window.setTimeout(() => setGame(currentGame), 320);
+  });
+  // ── end Reset Memory ─────────────────────────────────────────────────────
+
+  // ── Touch / click ripple ─────────────────────────────────────────────────
+  function spawnRipple(el, x, y){
+    if(document.body.classList.contains("low-effects")) return;
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const cx = x - rect.left;
+    const cy = y - rect.top;
+    const size = Math.max(rect.width, rect.height) * 2;
+    const wave = document.createElement("span");
+    wave.className = "ripple-wave";
+    wave.style.cssText = [
+      "width:" + size + "px",
+      "height:" + size + "px",
+      "left:" + (cx - size / 2) + "px",
+      "top:" + (cy - size / 2) + "px"
+    ].join(";");
+    el.appendChild(wave);
+    wave.addEventListener("animationend", () => wave.remove(), {once:true});
+  }
+
+  // Attach ripple to every .ripple-host — including dynamically created ones.
+  function attachRipple(el){
+    el.addEventListener("pointerdown", e => {
+      // Only primary pointer (left click / first touch).
+      if(e.isPrimary === false) return;
+      spawnRipple(el, e.clientX, e.clientY);
+    }, {passive:true});
+  }
+
+  // Ripple targets: all .btn, game tabs, fix-input, reset, confirm.
+  document.querySelectorAll(".btn, .game-tab, .fix-input-btn, .reset-btn, .reset-confirm-btn, .ripple-host").forEach(attachRipple);
+  // Also attach to dynamically created buttons.
+  [fixInputBtn, resetMemBtn, resetConfirmBtn].forEach(attachRipple);
+  // ── end ripple ───────────────────────────────────────────────────────────
 
   gameViewport.addEventListener("load",event => {
     if(event.target !== gameFrame) return;
