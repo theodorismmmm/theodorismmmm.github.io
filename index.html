@@ -110,9 +110,6 @@ h1{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-over
 #gameFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050608}
 .loading-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#111315;color:#f0f0ec;overflow:auto;padding:20px}
 .loading-content{width:min(360px,100%);text-align:center;animation:panel-in .35s var(--ease)}
-.loading-orbit{width:58px;height:58px;margin:0 auto 22px;border:1px solid #3b3e42;border-radius:50%;position:relative;animation:orbit 2.4s linear infinite}
-.loading-orbit::before,.loading-orbit::after{content:"";position:absolute;width:12px;height:12px;top:22px;left:-6px;border-radius:50%;background:#ffbd69}
-.loading-orbit::after{left:auto;right:-6px;background:#eee}
 .loading-content .eyebrow{color:#a4a7ab}
 .loading-title{font-size:clamp(22px,4vw,34px);letter-spacing:-1px;font-weight:700;margin:10px 0}
 .loading-copy{color:#a4a7ab;font-size:13px;line-height:1.7}
@@ -144,42 +141,137 @@ h1{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-over
 .game-area:fullscreen .player-heading,.game-area.fullscreen-fallback .player-heading{display:none}
 body.page-hidden *,body.page-hidden *::before,body.page-hidden *::after{animation-play-state:paused!important}
 body.low-effects *,body.low-effects *::before,body.low-effects *::after{animation:none!important;transition:none!important}
-@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes orbit{to{transform:rotate(360deg)}}
-@keyframes loading-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
-@keyframes input-bar-fill{0%{width:0%}100%{width:100%}}
-@keyframes input-overlay-in{from{opacity:0}to{opacity:1}}
-@keyframes input-overlay-out{from{opacity:1}to{opacity:0}}
-.input-error-overlay{
-  position:absolute;inset:0;z-index:10;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(10,11,13,.92);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  animation:input-overlay-in .3s var(--ease) both;
+
+/* ── Liquid Glass Fix-Input button ─────────────────────────────────────── */
+.fix-input-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding:10px 16px;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.18);
+  /* layered glass fill */
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 55%,rgba(255,189,105,.10) 100%),
+    rgba(255,255,255,.07);
+  /* soft inner glow on top edge */
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(0,0,0,.18),
+    0 4px 18px rgba(0,0,0,.28),
+    0 1px 4px rgba(0,0,0,.18);
+  backdrop-filter:blur(18px) saturate(1.6);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);
+  color:rgba(240,240,236,.92);
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.2px;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:
+    transform .18s var(--ease),
+    box-shadow .22s var(--ease),
+    background .22s var(--ease),
+    border-color .22s var(--ease);
+  overflow:hidden;
+  isolation:isolate;
+}
+/* specular sheen pseudo-element */
+.fix-input-btn::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(130deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 48%);
   pointer-events:none;
+  z-index:1;
+  transition:opacity .22s;
 }
-.input-error-overlay.hiding{
-  animation:input-overlay-out .4s var(--ease) both;
+.fix-input-btn::after{
+  content:"";
+  position:absolute;
+  left:-60%;
+  top:-40%;
+  width:60%;
+  height:180%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.18) 50%,transparent);
+  transform:skewX(-18deg);
+  pointer-events:none;
+  z-index:2;
+  opacity:0;
+  transition:opacity .3s,left .5s var(--ease);
 }
-.input-error-box{
-  display:flex;flex-direction:column;align-items:center;gap:18px;
-  text-align:center;
+.fix-input-btn .fi-emoji{
+  font-size:15px;
+  line-height:1;
+  position:relative;
+  z-index:3;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
 }
-.input-error-label{
-  font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;
-  color:var(--muted);
+.fix-input-btn .fi-label{
+  position:relative;
+  z-index:3;
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
 }
-.input-error-title{
-  font-size:clamp(16px,3vw,22px);font-weight:650;letter-spacing:-.5px;
-  color:var(--text);
+/* hover — brighten glass + run sheen */
+@media(hover:hover) and (pointer:fine){
+  .fix-input-btn:hover{
+    border-color:rgba(255,255,255,.30);
+    background:
+      linear-gradient(160deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.08) 55%,rgba(255,189,105,.16) 100%),
+      rgba(255,255,255,.10);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.50),
+      inset 0 -1px 0 rgba(0,0,0,.14),
+      0 6px 24px rgba(0,0,0,.32),
+      0 1px 6px rgba(0,0,0,.18);
+    transform:translateY(-1px);
+  }
+  .fix-input-btn:hover::after{
+    opacity:1;
+    left:120%;
+  }
 }
-.input-error-track{
-  width:160px;height:2px;background:var(--line);border-radius:2px;overflow:hidden;
+.fix-input-btn:active{
+  transform:translateY(1px) scale(.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 2px 8px rgba(0,0,0,.22),
+    0 2px 8px rgba(0,0,0,.22);
 }
-.input-error-bar{
-  height:100%;background:var(--accent);border-radius:2px;
-  animation:input-bar-fill 3s linear both;
+/* light theme adjustments */
+body.light-theme .fix-input-btn{
+  border-color:rgba(0,0,0,.10);
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.28) 55%,rgba(153,83,21,.08) 100%),
+    rgba(255,255,255,.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.90),
+    inset 0 -1px 0 rgba(0,0,0,.06),
+    0 4px 18px rgba(0,0,0,.10),
+    0 1px 4px rgba(0,0,0,.07);
+  color:rgba(35,38,41,.88);
 }
+@media(hover:hover) and (pointer:fine){
+  body.light-theme .fix-input-btn:hover{
+    background:
+      linear-gradient(160deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.40) 55%,rgba(153,83,21,.10) 100%),
+      rgba(255,255,255,.60);
+    border-color:rgba(0,0,0,.14);
+  }
+}
+/* reduced-motion / low-effects: keep it functional, drop the sheen */
+body.low-effects .fix-input-btn::after,
+body.low-effects .fix-input-btn::before{display:none}
+@media(prefers-reduced-motion:reduce){
+  .fix-input-btn,.fix-input-btn::before,.fix-input-btn::after{transition:none!important;animation:none!important}
+}
+/* ── end Liquid Glass ───────────────────────────────────────────────────── */
+
+@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes loading-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 @media(hover:hover) and (pointer:fine){
   .btn:not(.primary):hover{background:var(--raised);border-color:var(--muted)}
   .primary:hover{filter:brightness(1.08)}
@@ -210,7 +302,6 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
   .game-tabs{padding:2px}.game-tab{min-height:36px;padding:7px 14px}
   .game-controls{padding:4px 8px}.game-controls .btn{min-height:36px;padding:6px 12px}
 }
-/* Theater keeps the browser chrome and game selector available. */
 body.theater-mode .app-wrap{
   max-width:none;
   padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
@@ -226,8 +317,6 @@ body.theater-mode .game-tab{flex:1;justify-content:center}
   body.theater-mode .app-wrap{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
   body.theater-mode .main{gap:4px}
 }
-
-/* A small glass lens moves with the selection, not with the game renderer. */
 .game-tabs{position:relative;isolation:isolate}
 .game-tabs::before{
   box-sizing:border-box;
@@ -313,8 +402,7 @@ body.low-effects .game-swipe{display:none}
           <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock" allowfullscreen></iframe>
           <div class="loading-overlay" id="gameLoading">
             <div class="loading-content">
-              <div class="loading-orbit" aria-hidden="true"></div>
-              <div class="eyebrow">Gleich geht’s los</div>
+              <div class="eyebrow">Gleich geht's los</div>
               <div class="loading-title" id="loadingTitle">Two Ball Classic</div>
               <p class="loading-copy">Der Player wird geladen.</p>
               <div class="loading-track" aria-hidden="true"></div>
@@ -326,16 +414,6 @@ body.low-effects .game-swipe{display:none}
             <button type="button" class="btn icon-btn" id="dismissNotice" aria-label="Ladehinweis schließen"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
           </div>
           <noscript><p style="position:absolute;inset:0;z-index:4;padding:30px;background:#111315;color:#fff">Aktiviere JavaScript für den Player oder <a href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html">öffne Two Ball Classic direkt</a>.</p></noscript>
-          <!-- Input-Fehler-Overlay (wird per JS eingeblendet) -->
-          <div class="input-error-overlay" id="inputErrorOverlay" hidden aria-live="assertive" role="status">
-            <div class="input-error-box">
-              <div class="input-error-label">Eingabe</div>
-              <div class="input-error-title">Wir beheben einen Eingabefehler …</div>
-              <div class="input-error-track" aria-hidden="true">
-                <div class="input-error-bar" id="inputErrorBar"></div>
-              </div>
-            </div>
-          </div>
         </div>
         <div class="game-controls">
           <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
@@ -359,7 +437,7 @@ body.low-effects .game-swipe{display:none}
     <li>Mehr Platz für deine Runde.<br><span>Nutze Vollbild für eine größere Spielfläche.</span></li>
     <li>Ohne künstliche Limits.<br><span>Die Spiele stammen von externen Anbietern. Verfügbarkeit, Ladezeit und FPS hängen vom Spiel und deinem Gerät ab.</span></li>
   </ul>
-  <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht’s <span aria-hidden="true">→</span></button></form>
+  <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
 </dialog>
 <script>
 (() => {
@@ -394,10 +472,9 @@ body.low-effects .game-swipe{display:none}
   let fullscreenPending = false;
   let helpReturnFocus = null;
 
-  // Storage can be unavailable in private or restricted browsing contexts.
   const preferences = {
     get(key){try{return localStorage.getItem(key)}catch(error){return null}},
-    set(key,value){try{localStorage.setItem(key,value)}catch(error){/* Keep session preferences usable. */}}
+    set(key,value){try{localStorage.setItem(key,value)}catch(error){}}
   };
 
   function applyTheme(isLight){
@@ -527,9 +604,6 @@ body.low-effects .game-swipe{display:none}
     syncGlassSelection();
     if(switching) animateGameSwitch(nextIndex - previousIndex);
     else stopSwipe();
-
-    // Navigate immediately. The decorative swipe never delays or hides the game.
-    // A fresh frame isolates load events from previously selected games.
     const nextFrame = document.createElement("iframe");
     nextFrame.id = "gameFrame";
     nextFrame.title = game.name + " Spiel";
@@ -541,7 +615,6 @@ body.low-effects .game-swipe{display:none}
       loading.hidden = true;
       loadNotice.hidden = true;
       gameViewport.setAttribute("aria-busy","false");
-      // Cross-origin load does not prove that the game itself is ready.
       statusText.textContent = game.name + " · Player geöffnet";
       statusDot.classList.add("ready");
     },{once:true});
@@ -582,17 +655,17 @@ body.low-effects .game-swipe{display:none}
   let focusAnimationFrame = null;
   let resumeGameFocus = false;
   const controls = document.querySelector(".controls-right");
-  const activateGameBtn = document.createElement("button");
-  activateGameBtn.type = "button";
-  activateGameBtn.className = "btn icon-btn";
-  activateGameBtn.id = "activateGameBtn";
-  activateGameBtn.setAttribute("aria-label","Spiel aktivieren – Tastaturfokus wiederherstellen");
-  activateGameBtn.title = "Spiel aktivieren – danach bei Bedarf direkt ins Spiel tippen";
-  const keyboardIcon = document.createElement("span");
-  keyboardIcon.textContent = "⌨";
-  keyboardIcon.setAttribute("aria-hidden","true");
-  activateGameBtn.append(keyboardIcon);
-  controls.prepend(activateGameBtn);
+
+  // ── Liquid Glass "Fix Input" button ────────────────────────────────────
+  const fixInputBtn = document.createElement("button");
+  fixInputBtn.type = "button";
+  fixInputBtn.id = "activateGameBtn";
+  fixInputBtn.className = "fix-input-btn";
+  fixInputBtn.setAttribute("aria-label","Eingabe reparieren – Tastaturfokus wiederherstellen");
+  fixInputBtn.title = "Eingabe reparieren";
+  fixInputBtn.innerHTML = '<span class="fi-emoji" aria-hidden="true">⌨</span><span class="fi-label">Fix Input</span>';
+  controls.prepend(fixInputBtn);
+  // ── end button creation ─────────────────────────────────────────────────
 
   function cancelGameFocus(){
     if(focusAnimationFrame !== null) cancelAnimationFrame(focusAnimationFrame);
@@ -600,41 +673,34 @@ body.low-effects .game-swipe{display:none}
   }
   function focusGameFrame(frame){
     if(frame !== gameFrame || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
-    // Only focus the browsing context. Its cross-origin canvas and key handlers
-    // belong to the game; do not synthesize or globally intercept keyboard input.
     frame.focus({preventScroll:true});
     try{
       if(frame.contentWindow) frame.contentWindow.focus();
-    }catch(error){
-      // Some browsers require a direct tap inside the embedded game.
-    }
+    }catch(error){}
   }
   function requestGameFocus(){
     cancelGameFocus();
     const frame = gameFrame;
     focusGameFrame(frame);
-    // One layout-frame retry handles view changes without a perpetual focus loop.
     focusAnimationFrame = requestAnimationFrame(() => {
       focusAnimationFrame = null;
       const active = document.activeElement;
       if(active === frame || active === document.body || active === gameArea) focusGameFrame(frame);
     });
   }
-  activateGameBtn.addEventListener("click",() => {
+  fixInputBtn.addEventListener("click",() => {
     setSettingsOpen(false);
     requestGameFocus();
   });
 
-  // load does not bubble, so observe each replacement iframe in capture phase.
   gameViewport.addEventListener("load",event => {
     if(event.target !== gameFrame) return;
     const active = document.activeElement;
     const selectedButton = gameButtons.find(button => button.dataset.game === currentGame);
-    if(active === document.body || active === gameArea || active === gameFrame || active === selectedButton || active === activateGameBtn || active === document.getElementById("restartBtn")){
+    if(active === document.body || active === gameArea || active === gameFrame || active === selectedButton || active === fixInputBtn || active === document.getElementById("restartBtn")){
       requestGameFocus();
     }
   },true);
-  // Do not steal focus back when the user chooses another control during a load.
   document.addEventListener("focusin",event => {
     if(event.target !== gameFrame && event.target !== gameArea) cancelGameFocus();
   });
@@ -673,7 +739,6 @@ body.low-effects .game-swipe{display:none}
           if(!gameArea.requestFullscreen) throw new Error("Fullscreen unavailable");
           await gameArea.requestFullscreen();
         }catch(error){
-          // The third click also exits this fallback when native fullscreen is unavailable.
           fullscreenFallback = true;
           gameArea.classList.add("fullscreen-fallback");
         }
@@ -714,13 +779,11 @@ body.low-effects .game-swipe{display:none}
   }
   tutorial.addEventListener("close",() => {
     preferences.set("tutorialSeen","true");
-    // Return to the explicit help opener; after first-visit help, enter the game.
     if(helpReturnFocus === document.getElementById("helpBtn")) helpReturnFocus.focus();
     else requestGameFocus();
   });
   document.getElementById("helpBtn").addEventListener("click",openTutorial);
   function updateVisibility(){
-    // Pause shell animations only; the external game manages its own lifecycle.
     document.body.classList.toggle("page-hidden",document.hidden);
     if(document.hidden){
       resumeGameFocus = document.activeElement === gameFrame;
@@ -745,103 +808,6 @@ body.low-effects .game-swipe{display:none}
   updateFullscreen();
   setGame("classic");
   if(!preferences.get("tutorialSeen")) openTutorial();
-
-  // ── Input-Fehler-Erkennung ──────────────────────────────────────────────
-  // Detects when the game iframe stops responding to keyboard/pointer input
-  // and shows a minimalist German repair overlay for 3 seconds.
-  const inputErrorOverlay = document.getElementById("inputErrorOverlay");
-  const inputErrorBar     = document.getElementById("inputErrorBar");
-  const INPUT_TIMEOUT_MS  = 4000;  // silence threshold before flagging an error
-  const OVERLAY_DURATION  = 3000;  // how long the overlay is visible
-  let inputWatchTimer     = null;
-  let inputErrorActive    = false;
-  let lastInputTime       = Date.now();
-  let overlayHideTimer    = null;
-
-  function showInputErrorOverlay(){
-    if(inputErrorActive) return;
-    inputErrorActive = true;
-    // Reset and restart the progress bar animation.
-    inputErrorBar.style.animation = "none";
-    void inputErrorBar.offsetWidth; // force reflow
-    inputErrorBar.style.animation = "input-bar-fill " + (OVERLAY_DURATION / 1000) + "s linear both";
-    inputErrorOverlay.hidden = false;
-    inputErrorOverlay.classList.remove("hiding");
-    statusText.textContent = "Eingabefehler erkannt – wird behoben …";
-    statusDot.classList.remove("ready");
-    overlayHideTimer = window.setTimeout(hideInputErrorOverlay, OVERLAY_DURATION);
-  }
-
-  function hideInputErrorOverlay(){
-    window.clearTimeout(overlayHideTimer);
-    overlayHideTimer = null;
-    inputErrorOverlay.classList.add("hiding");
-    // Remove after fade-out animation (400 ms).
-    window.setTimeout(() => {
-      inputErrorOverlay.hidden = true;
-      inputErrorOverlay.classList.remove("hiding");
-      inputErrorActive = false;
-      statusText.textContent = games[currentGame].name + " · Eingabe wiederhergestellt";
-      statusDot.classList.add("ready");
-      // Restore focus to the game frame so input works immediately.
-      requestGameFocus();
-    }, 420);
-  }
-
-  // Track any input activity directed at the game viewport.
-  function recordInput(){
-    lastInputTime = Date.now();
-    // If the overlay is showing and the user interacts, dismiss it early.
-    if(inputErrorActive) hideInputErrorOverlay();
-  }
-
-  // Listen for pointer and keyboard events on the viewport wrapper.
-  // Cross-origin iframes block direct event access, so we watch the wrapper.
-  ["pointerdown","pointermove","keydown","keyup","touchstart"].forEach(type => {
-    gameViewport.addEventListener(type, recordInput, {passive:true, capture:true});
-  });
-
-  // Also record when the iframe itself receives focus (user clicked inside).
-  gameViewport.addEventListener("focus", recordInput, {capture:true});
-
-  // Periodically check whether input has gone silent while the game is active.
-  function startInputWatch(){
-    window.clearInterval(inputWatchTimer);
-    inputWatchTimer = window.setInterval(() => {
-      // Only flag an error when:
-      // – the game is loaded (loading overlay hidden)
-      // – the page is visible
-      // – the game frame has focus (user is actively playing)
-      // – no input has been seen for INPUT_TIMEOUT_MS
-      if(
-        loading.hidden &&
-        !document.hidden &&
-        (document.activeElement === gameFrame || document.activeElement === gameArea) &&
-        Date.now() - lastInputTime > INPUT_TIMEOUT_MS
-      ){
-        showInputErrorOverlay();
-      }
-    }, 1500);
-  }
-
-  // Restart the watch whenever a new game loads.
-  gameViewport.addEventListener("load", () => {
-    lastInputTime = Date.now();
-    startInputWatch();
-  }, true);
-
-  // Pause the watch when the page is hidden.
-  document.addEventListener("visibilitychange", () => {
-    if(document.hidden){
-      window.clearInterval(inputWatchTimer);
-    } else {
-      lastInputTime = Date.now();
-      startInputWatch();
-    }
-  });
-
-  startInputWatch();
-  // ── Ende Input-Fehler-Erkennung ─────────────────────────────────────────
 })();
 </script>
 </body>
