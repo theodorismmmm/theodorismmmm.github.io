@@ -147,6 +147,39 @@ body.low-effects *,body.low-effects *::before,body.low-effects *::after{animatio
 @keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes loading-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@keyframes input-bar-fill{0%{width:0%}100%{width:100%}}
+@keyframes input-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes input-overlay-out{from{opacity:1}to{opacity:0}}
+.input-error-overlay{
+  position:absolute;inset:0;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(10,11,13,.92);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:input-overlay-in .3s var(--ease) both;
+  pointer-events:none;
+}
+.input-error-overlay.hiding{
+  animation:input-overlay-out .4s var(--ease) both;
+}
+.input-error-box{
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+  text-align:center;
+}
+.input-error-label{
+  font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;
+  color:var(--muted);
+}
+.input-error-title{
+  font-size:clamp(16px,3vw,22px);font-weight:650;letter-spacing:-.5px;
+  color:var(--text);
+}
+.input-error-track{
+  width:160px;height:2px;background:var(--line);border-radius:2px;overflow:hidden;
+}
+.input-error-bar{
+  height:100%;background:var(--accent);border-radius:2px;
+  animation:input-bar-fill 3s linear both;
+}
 @media(hover:hover) and (pointer:fine){
   .btn:not(.primary):hover{background:var(--raised);border-color:var(--muted)}
   .primary:hover{filter:brightness(1.08)}
@@ -293,6 +326,16 @@ body.low-effects .game-swipe{display:none}
             <button type="button" class="btn icon-btn" id="dismissNotice" aria-label="Ladehinweis schließen"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
           </div>
           <noscript><p style="position:absolute;inset:0;z-index:4;padding:30px;background:#111315;color:#fff">Aktiviere JavaScript für den Player oder <a href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html">öffne Two Ball Classic direkt</a>.</p></noscript>
+          <!-- Input-Fehler-Overlay (wird per JS eingeblendet) -->
+          <div class="input-error-overlay" id="inputErrorOverlay" hidden aria-live="assertive" role="status">
+            <div class="input-error-box">
+              <div class="input-error-label">Eingabe</div>
+              <div class="input-error-title">Wir beheben einen Eingabefehler …</div>
+              <div class="input-error-track" aria-hidden="true">
+                <div class="input-error-bar" id="inputErrorBar"></div>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="game-controls">
           <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
@@ -702,6 +745,103 @@ body.low-effects .game-swipe{display:none}
   updateFullscreen();
   setGame("classic");
   if(!preferences.get("tutorialSeen")) openTutorial();
+
+  // ── Input-Fehler-Erkennung ──────────────────────────────────────────────
+  // Detects when the game iframe stops responding to keyboard/pointer input
+  // and shows a minimalist German repair overlay for 3 seconds.
+  const inputErrorOverlay = document.getElementById("inputErrorOverlay");
+  const inputErrorBar     = document.getElementById("inputErrorBar");
+  const INPUT_TIMEOUT_MS  = 4000;  // silence threshold before flagging an error
+  const OVERLAY_DURATION  = 3000;  // how long the overlay is visible
+  let inputWatchTimer     = null;
+  let inputErrorActive    = false;
+  let lastInputTime       = Date.now();
+  let overlayHideTimer    = null;
+
+  function showInputErrorOverlay(){
+    if(inputErrorActive) return;
+    inputErrorActive = true;
+    // Reset and restart the progress bar animation.
+    inputErrorBar.style.animation = "none";
+    void inputErrorBar.offsetWidth; // force reflow
+    inputErrorBar.style.animation = "input-bar-fill " + (OVERLAY_DURATION / 1000) + "s linear both";
+    inputErrorOverlay.hidden = false;
+    inputErrorOverlay.classList.remove("hiding");
+    statusText.textContent = "Eingabefehler erkannt – wird behoben …";
+    statusDot.classList.remove("ready");
+    overlayHideTimer = window.setTimeout(hideInputErrorOverlay, OVERLAY_DURATION);
+  }
+
+  function hideInputErrorOverlay(){
+    window.clearTimeout(overlayHideTimer);
+    overlayHideTimer = null;
+    inputErrorOverlay.classList.add("hiding");
+    // Remove after fade-out animation (400 ms).
+    window.setTimeout(() => {
+      inputErrorOverlay.hidden = true;
+      inputErrorOverlay.classList.remove("hiding");
+      inputErrorActive = false;
+      statusText.textContent = games[currentGame].name + " · Eingabe wiederhergestellt";
+      statusDot.classList.add("ready");
+      // Restore focus to the game frame so input works immediately.
+      requestGameFocus();
+    }, 420);
+  }
+
+  // Track any input activity directed at the game viewport.
+  function recordInput(){
+    lastInputTime = Date.now();
+    // If the overlay is showing and the user interacts, dismiss it early.
+    if(inputErrorActive) hideInputErrorOverlay();
+  }
+
+  // Listen for pointer and keyboard events on the viewport wrapper.
+  // Cross-origin iframes block direct event access, so we watch the wrapper.
+  ["pointerdown","pointermove","keydown","keyup","touchstart"].forEach(type => {
+    gameViewport.addEventListener(type, recordInput, {passive:true, capture:true});
+  });
+
+  // Also record when the iframe itself receives focus (user clicked inside).
+  gameViewport.addEventListener("focus", recordInput, {capture:true});
+
+  // Periodically check whether input has gone silent while the game is active.
+  function startInputWatch(){
+    window.clearInterval(inputWatchTimer);
+    inputWatchTimer = window.setInterval(() => {
+      // Only flag an error when:
+      // – the game is loaded (loading overlay hidden)
+      // – the page is visible
+      // – the game frame has focus (user is actively playing)
+      // – no input has been seen for INPUT_TIMEOUT_MS
+      if(
+        loading.hidden &&
+        !document.hidden &&
+        (document.activeElement === gameFrame || document.activeElement === gameArea) &&
+        Date.now() - lastInputTime > INPUT_TIMEOUT_MS
+      ){
+        showInputErrorOverlay();
+      }
+    }, 1500);
+  }
+
+  // Restart the watch whenever a new game loads.
+  gameViewport.addEventListener("load", () => {
+    lastInputTime = Date.now();
+    startInputWatch();
+  }, true);
+
+  // Pause the watch when the page is hidden.
+  document.addEventListener("visibilitychange", () => {
+    if(document.hidden){
+      window.clearInterval(inputWatchTimer);
+    } else {
+      lastInputTime = Date.now();
+      startInputWatch();
+    }
+  });
+
+  startInputWatch();
+  // ── Ende Input-Fehler-Erkennung ─────────────────────────────────────────
 })();
 </script>
 </body>
