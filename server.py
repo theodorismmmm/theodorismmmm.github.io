@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Arcade player plus a same-app proxy that injects adblock.js.
 
-The player is served on port 8000. Proxied TwoPlayerGames documents are served
-on port 8001 so the site's scripts are not same-origin with the player.
+The player is served on port 8000. /api/adfree on that same port rewrites
+TwoPlayerGames HTML. GitHub Pages calls the Vercel copy of that route.
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def allowed_document(value: str) -> bool:
 
 
 def proxy_href(origin: str, target: str) -> str:
-    return origin + "/adfree?url=" + urllib.parse.quote(target, safe="")
+    return origin + "/api/adfree?url=" + urllib.parse.quote(target, safe="")
 
 
 class _GuardRedirect(urllib.request.HTTPRedirectHandler):
@@ -260,17 +260,17 @@ def rewrite_document(page: str, base: str, origin: str) -> str:
 
 
 def request_origin(host_header: str) -> str:
-    host = (host_header or f"127.0.0.1:{PROXY_PORT}").strip()
+    host = (host_header or f"127.0.0.1:{PLAYER_PORT}").strip()
     if not re.fullmatch(r"[A-Za-z0-9.\-]+:\d{1,5}", host):
-        host = f"127.0.0.1:{PROXY_PORT}"
+        host = f"127.0.0.1:{PLAYER_PORT}"
     return "http://" + host
 
 
 def target_from_path(path: str, query: str) -> str | None:
-    if path == "/adfree":
+    if path in ("/adfree", "/api/adfree"):
         params = urllib.parse.parse_qs(query, keep_blank_values=False)
         values = params.get("url") or []
-        return values[0] if values else None
+        return values[0] if values else ""
     prefix = "/adfree/"
     if path.startswith(prefix):
         target = urllib.parse.unquote(path[len(prefix) :])
@@ -280,12 +280,50 @@ def target_from_path(path: str, query: str) -> str | None:
     return None
 
 
+def respond_proxy(handler) -> bool:
+    parsed = urllib.parse.urlparse(handler.path)
+    target = target_from_path(parsed.path, parsed.query)
+    if target is None:
+        return False
+    if not target or len(target) > 4000 or not allowed_document(target):
+        handler.send_error(400, "Only TwoPlayerGames documents can be opened here")
+        return True
+    try:
+        final_url, headers, body = fetch_upstream(target)
+    except Exception as error:
+        message = "Die Seite konnte nicht geladen werden."
+        payload = f"<!doctype html><meta charset=utf-8><title>Nicht geladen</title><p>{html.escape(message)}</p>".encode()
+        handler.send_response(502)
+        handler.send_header("Content-Type", "text/html; charset=utf-8")
+        handler.send_header("Content-Length", str(len(payload)))
+        handler.send_header("Cache-Control", "no-store")
+        handler.end_headers()
+        handler.wfile.write(payload)
+        print("[proxy] fetch failed", target, error)
+        return True
+    content_type = headers.get("Content-Type", "")
+    text = decode_html(body, content_type)
+    lowered = text.lstrip().lower()
+    if "html" not in content_type.lower() and not lowered.startswith("<!doctype html") and not lowered.startswith("<html"):
+        handler.send_error(415, "Only HTML documents are rewritten")
+        return True
+    origin = request_origin(handler.headers.get("Host", ""))
+    rewritten = rewrite_document(text, final_url, origin).encode("utf-8")
+    handler.send_response(200)
+    handler.send_header("Content-Type", "text/html; charset=utf-8")
+    handler.send_header("Content-Length", str(len(rewritten)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Referrer-Policy", "no-referrer")
+    handler.end_headers()
+    handler.wfile.write(rewritten)
+    return True
+
+
 class PlayerHandler(BaseHTTPRequestHandler):
     def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/adfree" or parsed.path.startswith("/adfree/") or parsed.path == "/adblock.js":
-            self.send_error(404, "Ad-free proxy is served on port 8001")
+        if respond_proxy(self):
             return
+        parsed = urllib.parse.urlparse(self.path)
         relative = urllib.parse.unquote(parsed.path).lstrip("/")
         if relative in ("", "."):
             relative = "index.html"
@@ -325,41 +363,9 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
-        target = target_from_path(parsed.path, parsed.query)
-        if target is None:
-            self.send_error(404)
+        if respond_proxy(self):
             return
-        if len(target) > 4000 or not allowed_document(target):
-            self.send_error(400, "Only TwoPlayerGames documents can be opened here")
-            return
-        try:
-            final_url, headers, body = fetch_upstream(target)
-        except Exception as error:
-            message = "Die Seite konnte nicht geladen werden."
-            payload = f"<!doctype html><meta charset=utf-8><title>Nicht geladen</title><p>{html.escape(message)}</p>".encode()
-            self.send_response(502)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(payload)
-            print("[proxy] fetch failed", target, error)
-            return
-        content_type = headers.get("Content-Type", "")
-        text = decode_html(body, content_type)
-        lowered = text.lstrip().lower()
-        if "html" not in content_type.lower() and not lowered.startswith("<!doctype html") and not lowered.startswith("<html"):
-            self.send_error(415, "Only HTML documents are rewritten")
-            return
-        origin = request_origin(self.headers.get("Host", ""))
-        rewritten = rewrite_document(text, final_url, origin).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(rewritten)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.end_headers()
-        self.wfile.write(rewritten)
+        self.send_error(404)
 
     def log_message(self, fmt: str, *args):
         print("[proxy]", fmt % args)
@@ -370,7 +376,7 @@ def serve():
     proxy = ThreadingHTTPServer(("0.0.0.0", PROXY_PORT), ProxyHandler)
     threading.Thread(target=proxy.serve_forever, name="adfree-proxy", daemon=True).start()
     print(f"Player:  http://127.0.0.1:{PLAYER_PORT}")
-    print(f"Ad-free: http://127.0.0.1:{PROXY_PORT}/adfree?url=https://www.twoplayergames.org/")
+    print(f"Ad-free: http://127.0.0.1:{PLAYER_PORT}/api/adfree?url=https://www.twoplayergames.org/")
     try:
         player.serve_forever()
     except KeyboardInterrupt:

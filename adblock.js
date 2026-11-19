@@ -73,13 +73,17 @@
   function shouldProxyDocument(value) {
     const url = typeof value === "string" ? asUrl(value) : value;
     if (!url || !isSiteDocument(url)) return false;
-    if (url.pathname === "/adfree" || url.pathname.startsWith("/adfree/")) return false;
+    if (url.pathname === "/adfree" || url.pathname.startsWith("/adfree/") || url.pathname === "/api/adfree") return false;
     return true;
   }
 
   function toProxy(value) {
     const url = typeof value === "string" ? asUrl(value) : value;
-    return location.origin + "/adfree?url=" + encodeURIComponent(url.href);
+    const page = new URL(location.href);
+    page.hash = "";
+    page.search = "";
+    page.searchParams.set("url", url.href);
+    return page.href;
   }
 
   function isHashOnly(url) {
