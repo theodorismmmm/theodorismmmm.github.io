@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101113">
-<meta name="description" content="Two Ball Classic, Two Ball Dark und Geometry Dash in einem übersichtlichen Arcade-Player.">
+<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash und Two Player Games ohne Werbung. Kinomodus ist immer an.">
 <title>Two Ball — Arcade</title>
 <style>
 :root{
@@ -532,7 +532,7 @@ body.low-effects .game-swipe{display:none}
 }
 </style>
 </head>
-<body>
+<body class="theater-mode">
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--surface)"/><circle cx="15" cy="17" r="3" fill="var(--surface)"/></symbol>
   <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
@@ -550,7 +550,7 @@ body.low-effects .game-swipe{display:none}
       <div class="brand-name">Two Ball</div>
     </div>
     <div class="top-actions">
-      <span class="edition">Drei Spiele. Ein Player.</span>
+      <span class="edition">Vier Spiele. Ein Player.</span>
       <div class="settings-wrap">
         <button type="button" class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
@@ -572,13 +572,14 @@ body.low-effects .game-swipe{display:none}
         <button type="button" class="game-tab active" id="classicBtn" data-game="classic" aria-pressed="true"><span class="tab-index" aria-hidden="true">01</span> Two Ball Classic</button>
         <button type="button" class="game-tab" id="darkBtn" data-game="dark" aria-pressed="false"><span class="tab-index" aria-hidden="true">02</span> Two Ball Dark</button>
         <button type="button" class="game-tab" id="geometryBtn" data-game="geometry" aria-pressed="false"><span class="tab-index" aria-hidden="true">03</span> Geometry Dash</button>
+        <button type="button" class="game-tab" id="catalogBtn" data-game="catalog" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Two player games ad free</button>
       </nav>
       <span class="library-caption">Spiel auswählen & loslegen</span>
     </div>
     <div class="player-shell">
       <section class="game-area" id="gameArea" aria-labelledby="gameTitle" tabindex="-1">
         <div class="player-heading">
-          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 03</span><h1 id="gameTitle">Two Ball Classic</h1></div>
+          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 04</span><h1 id="gameTitle">Two Ball Classic</h1></div>
           <span class="player-meta">ARCADE / WEB PLAYER</span>
         </div>
         <div class="game-viewport" id="gameViewport" aria-busy="true">
@@ -629,7 +630,7 @@ body.low-effects .game-swipe{display:none}
   <p id="tutorialDesc">Wähle ein Spiel, klick in den Player und starte deine nächste Runde.</p>
   <ul>
     <li>Dein Spiel, dein Tempo.<br><span>Die Steuerung findest du im jeweiligen Spielmenü.</span></li>
-    <li>Mehr Platz für deine Runde.<br><span>Nutze Vollbild für eine größere Spielfläche.</span></li>
+    <li>Kinomodus ist immer an.<br><span>Vollbild vergrößert die Fläche noch einmal. Zurück geht es in den Kinomodus.</span></li>
     <li>Ohne künstliche Limits.<br><span>Die Spiele stammen von externen Anbietern. Verfügbarkeit, Ladezeit und FPS hängen vom Spiel und deinem Gerät ab.</span></li>
   </ul>
   <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
@@ -655,10 +656,17 @@ body.low-effects .game-swipe{display:none}
   const fullscreenBtn = document.getElementById("fullscreenBtn");
   const tutorial = document.getElementById("tutorial");
   const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
+  const PROXY_PORT = "8001";
+  function adfreePage(target){
+    const proto = location.protocol === "https:" ? "https:" : "http:";
+    const host = location.hostname || "127.0.0.1";
+    return proto + "//" + host + ":" + PROXY_PORT + "/adfree?url=" + encodeURIComponent(target);
+  }
   const games = {
-    classic:{name:"Two Ball Classic",badge:"01 / 03",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
-    dark:{name:"Two Ball Dark",badge:"02 / 03",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
-    geometry:{name:"Geometry Dash",badge:"03 / 03",url:"https://challengerush.com"}
+    classic:{name:"Two Ball Classic",badge:"01 / 04",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
+    dark:{name:"Two Ball Dark",badge:"02 / 04",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
+    geometry:{name:"Geometry Dash",badge:"03 / 04",url:"https://challengerush.com"},
+    catalog:{name:"Two player games ad free",badge:"04 / 04",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"}
   };
   let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
@@ -722,7 +730,7 @@ body.low-effects .game-swipe{display:none}
   swipeSheet.setAttribute("aria-hidden","true");
   gameViewport.append(swipeSheet);
   let swipeAnimation = null;
-  let theaterMode = false;
+  document.body.classList.add("theater-mode");
 
   function syncGlassSelection(){
     const active = gameButtons.find(button => button.dataset.game === currentGame);
@@ -790,7 +798,7 @@ body.low-effects .game-swipe{display:none}
     gameViewport.setAttribute("aria-busy","true");
     statusText.textContent = game.name + " wird geladen …";
     statusDot.classList.remove("ready");
-    directGameLink.href = game.url;
+    directGameLink.href = game.direct || game.url;
     gameButtons.forEach(button => {
       const active = button.dataset.game === key;
       button.classList.toggle("active",active);
@@ -838,14 +846,14 @@ body.low-effects .game-swipe{display:none}
 
   function updateFullscreen(){
     const fullscreen = Boolean(document.fullscreenElement || fullscreenFallback);
-    const label = fullscreen ? "Normal" : theaterMode ? "Vollbild" : "Kinomodus";
-    const current = fullscreen ? "Vollbild" : theaterMode ? "Kinomodus" : "Normalansicht";
+    const label = fullscreen ? "Kinomodus" : "Vollbild";
+    const current = fullscreen ? "Vollbild" : "Kinomodus";
     const description = "Aktuell: " + current + ". " + label + " einschalten";
-    fullscreenBtn.setAttribute("aria-pressed",String(fullscreen || theaterMode));
+    fullscreenBtn.setAttribute("aria-pressed",String(fullscreen));
     fullscreenBtn.querySelector(".fs-label").textContent = label;
     fullscreenBtn.setAttribute("aria-label",description);
     fullscreenBtn.title = description;
-    fullscreenBtn.querySelector("use").setAttribute("href",fullscreen ? "#icon-close" : theaterMode ? "#icon-fullscreen" : "#icon-theater");
+    fullscreenBtn.querySelector("use").setAttribute("href",fullscreen ? "#icon-theater" : "#icon-fullscreen");
   }
   let focusAnimationFrame = null;
   let resumeGameFocus = false;
@@ -992,11 +1000,10 @@ body.low-effects .game-swipe{display:none}
     if(event.target !== gameFrame && event.target !== gameArea) cancelGameFocus();
   });
 
-  function restoreNormalView(){
+  function exitFullscreenOnly(){
     fullscreenFallback = false;
-    theaterMode = false;
     gameArea.classList.remove("fullscreen-fallback");
-    document.body.classList.remove("theater-mode");
+    document.body.classList.add("theater-mode");
     updateFullscreen();
     syncGlassSelection();
   }
@@ -1004,15 +1011,7 @@ body.low-effects .game-swipe{display:none}
     if(fullscreenPending) return;
     setSettingsOpen(false);
     if(fullscreenFallback){
-      restoreNormalView();
-      requestGameFocus();
-      return;
-    }
-    if(!document.fullscreenElement && !theaterMode){
-      theaterMode = true;
-      document.body.classList.add("theater-mode");
-      updateFullscreen();
-      syncGlassSelection();
+      exitFullscreenOnly();
       requestGameFocus();
       return;
     }
@@ -1020,7 +1019,7 @@ body.low-effects .game-swipe{display:none}
     try{
       if(document.fullscreenElement){
         await document.exitFullscreen();
-        restoreNormalView();
+        exitFullscreenOnly();
       }else{
         try{
           if(!gameArea.requestFullscreen) throw new Error("Fullscreen unavailable");
@@ -1040,7 +1039,7 @@ body.low-effects .game-swipe{display:none}
   }
   fullscreenBtn.addEventListener("click",toggleFullscreen);
   document.addEventListener("fullscreenchange",() => {
-    if(!document.fullscreenElement) restoreNormalView();
+    if(!document.fullscreenElement) exitFullscreenOnly();
     else updateFullscreen();
     requestGameFocus();
   });
@@ -1051,8 +1050,8 @@ body.low-effects .game-swipe{display:none}
       event.preventDefault();
       return;
     }
-    if(!fullscreenPending && !document.fullscreenElement && (fullscreenFallback || theaterMode)){
-      restoreNormalView();
+    if(!fullscreenPending && !document.fullscreenElement && fullscreenFallback){
+      exitFullscreenOnly();
       requestGameFocus();
     }
   });
