@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>ad free yt</title>
+<style>
+:root{color-scheme:dark;--bg:#101113;--surface:#191b1e;--text:#f0f0ec;--muted:#a4a7ab;--line:#34373b;--accent:#ffbd69}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;min-height:0}
+header{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line);background:var(--surface);flex:none}
+form{display:flex;gap:8px;flex:1;min-width:0}
+input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:#101113;color:var(--text);padding:0 14px;font:inherit;font-size:14px}
+button{height:42px;border:0;border-radius:10px;background:var(--accent);color:#21180d;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+.browse{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.result{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:12px;padding:8px;height:auto}
+.result img{width:168px;height:94px;object-fit:cover;border-radius:8px;background:#050608;flex:none}
+.result span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.result strong{font-size:14px;line-height:1.35}
+.result em{font-style:normal;color:var(--muted);font-size:12px}
+.watch{flex:1;min-height:0;display:none;flex-direction:column;background:#000}
+.watch.open{display:flex}
+.watch .bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#191b1e;flex:none}
+.watch .bar b{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.watch video{flex:1;width:100%;min-height:0;background:#000}
+body.watching .browse{display:none}
+@media(max-width:640px){
+  .result{align-items:flex-start}
+  .result img{width:120px;height:68px}
+}
+</style>
+</head>
+<body>
+<header>
+  <form id="form">
+    <input id="q" name="q" placeholder="Videos suchen oder YouTube-Link einfügen" autocomplete="off" enterkeyhint="search">
+    <button type="submit">Suchen</button>
+  </form>
+</header>
+<div class="browse" id="browse">
+  <p class="hint" id="hint">Suche nach einem Video. Die Wiedergabe startet ohne YouTube-Werbung.</p>
+  <div id="results"></div>
+</div>
+<section class="watch" id="watch">
+  <div class="bar"><button type="button" id="back">Zurück</button><b id="watchTitle">ad free yt</b></div>
+  <video id="screen" controls playsinline></video>
+  <audio id="sound"></audio>
+</section>
+<script>
+(() => {
+  "use strict";
+  const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
+  const form = document.getElementById("form");
+  const input = document.getElementById("q");
+  const results = document.getElementById("results");
+  const hint = document.getElementById("hint");
+  const watch = document.getElementById("watch");
+  const watchTitle = document.getElementById("watchTitle");
+  const screen = document.getElementById("screen");
+  const sound = document.getElementById("sound");
+
+  function api(query) {
+    const host = location.hostname || "";
+    const same = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
+    const origin = same ? location.origin : PAGES_PROXY;
+    return origin + "/api/yt?" + query;
+  }
+
+  function videoId(value) {
+    const text = value.trim();
+    if (/^[\w-]{11}$/.test(text)) return text;
+    try {
+      const url = new URL(text);
+      if (url.hostname === "youtu.be") return url.pathname.slice(1, 12);
+      const id = url.searchParams.get("v");
+      if (id && /^[\w-]{11}$/.test(id)) return id;
+      const parts = url.pathname.split("/");
+      const index = parts.findIndex(part => part === "shorts" || part === "embed" || part === "live");
+      if (index >= 0 && /^[\w-]{11}$/.test(parts[index + 1] || "")) return parts[index + 1];
+    } catch (error) {}
+    return "";
+  }
+
+  function mediaUrl(target) {
+    return api("file=" + encodeURIComponent(target));
+  }
+
+  function syncSound() {
+    if (Math.abs(sound.currentTime - screen.currentTime) > 0.35) sound.currentTime = screen.currentTime;
+  }
+
+  screen.addEventListener("play", () => {
+    syncSound();
+    sound.play().catch(() => {});
+  });
+  screen.addEventListener("pause", () => sound.pause());
+  screen.addEventListener("seeking", syncSound);
+  screen.addEventListener("ratechange", () => { sound.playbackRate = screen.playbackRate; });
+  screen.addEventListener("volumechange", () => {
+    sound.volume = screen.volume;
+    sound.muted = screen.muted;
+  });
+
+  async function openVideo(id, title) {
+    watchTitle.textContent = title || "ad free yt";
+    watch.classList.add("open");
+    document.body.classList.add("watching");
+    screen.pause();
+    sound.pause();
+    screen.removeAttribute("src");
+    sound.removeAttribute("src");
+    screen.load();
+    try {
+      const response = await fetch(api("stream=" + encodeURIComponent(id)));
+      const data = await response.json();
+      if (!response.ok || !data.video || !data.audio) throw new Error(data.error || "unavailable");
+      watchTitle.textContent = data.title || title || "ad free yt";
+      screen.src = mediaUrl(data.video);
+      sound.src = mediaUrl(data.audio);
+      await screen.play();
+    } catch (error) {
+      watchTitle.textContent = "Wiedergabe nicht möglich";
+    }
+  }
+
+  function showResults(items) {
+    results.replaceChildren();
+    hint.textContent = items.length ? items.length + " Videos ohne Werbeplätze." : "Keine Videos gefunden.";
+    items.forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "result";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = item.thumbnail || "https://i.ytimg.com/vi/" + item.id + "/hqdefault.jpg";
+      const copy = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const meta = document.createElement("em");
+      meta.textContent = [item.author, item.length].filter(Boolean).join(" · ");
+      copy.append(title, meta);
+      button.append(img, copy);
+      button.addEventListener("click", () => openVideo(item.id, item.title));
+      results.append(button);
+    });
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const value = input.value;
+    const id = videoId(value);
+    if (id) {
+      openVideo(id, "ad free yt");
+      return;
+    }
+    hint.textContent = "Suche läuft …";
+    results.replaceChildren();
+    try {
+      const response = await fetch(api("search=" + encodeURIComponent(value)));
+      const data = await response.json();
+      showResults(Array.isArray(data.results) ? data.results : []);
+    } catch (error) {
+      hint.textContent = "Die Suche konnte nicht geladen werden.";
+    }
+  });
+
+  document.getElementById("back").addEventListener("click", () => {
+    screen.pause();
+    sound.pause();
+    screen.removeAttribute("src");
+    sound.removeAttribute("src");
+    screen.load();
+    watch.classList.remove("open");
+    document.body.classList.remove("watching");
+  });
+})();
+</script>
+</body>
+</html>

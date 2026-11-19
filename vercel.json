@@ -1,0 +1,13 @@
+{
+  "headers": [
+    {
+      "source": "/yt.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://theodorismmmm.github.io https://*.github.io http://localhost:8000 http://127.0.0.1:8000 http://localhost:8001 http://127.0.0.1:8001"
+        }
+      ]
+    }
+  ]
+}
