@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101113">
-<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash und Two Player Games ohne Werbung. Kinomodus ist immer an.">
+<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash, Two Player Games und YouTube ohne Werbung. Kinomodus ist immer an.">
 <title>Two Ball — Arcade</title>
 <style>
 :root{
@@ -116,6 +116,7 @@ h1{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-over
 .loading-track{height:2px;overflow:hidden;background:#34373b;margin:24px auto 0;width:160px}
 .loading-track::after{content:"";display:block;width:50%;height:100%;background:#ffbd69;animation:loading-sweep 1.4s ease-in-out infinite}
 .game-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface);flex:none}
+.game-area.catalog-focus:fullscreen .game-controls,.game-area.catalog-focus.fullscreen-fallback .game-controls{display:none}
 .status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;min-width:0}
 .status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
 .status-dot.ready{background:var(--green)}
@@ -550,7 +551,7 @@ body.low-effects .game-swipe{display:none}
       <div class="brand-name">Two Ball</div>
     </div>
     <div class="top-actions">
-      <span class="edition">Vier Spiele. Ein Player.</span>
+      <span class="edition">Fünf Bereiche. Ein Player.</span>
       <div class="settings-wrap">
         <button type="button" class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
@@ -573,17 +574,18 @@ body.low-effects .game-swipe{display:none}
         <button type="button" class="game-tab" id="darkBtn" data-game="dark" aria-pressed="false"><span class="tab-index" aria-hidden="true">02</span> Two Ball Dark</button>
         <button type="button" class="game-tab" id="geometryBtn" data-game="geometry" aria-pressed="false"><span class="tab-index" aria-hidden="true">03</span> Geometry Dash</button>
         <button type="button" class="game-tab" id="catalogBtn" data-game="catalog" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Two player games ad free</button>
+        <button type="button" class="game-tab" id="youtubeBtn" data-game="youtube" aria-pressed="false"><span class="tab-index" aria-hidden="true">05</span> ad free yt</button>
       </nav>
       <span class="library-caption">Spiel auswählen & loslegen</span>
     </div>
     <div class="player-shell">
       <section class="game-area" id="gameArea" aria-labelledby="gameTitle" tabindex="-1">
         <div class="player-heading">
-          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 04</span><h1 id="gameTitle">Two Ball Classic</h1></div>
+          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 05</span><h1 id="gameTitle">Two Ball Classic</h1></div>
           <span class="player-meta">ARCADE / WEB PLAYER</span>
         </div>
         <div class="game-viewport" id="gameViewport" aria-busy="true">
-          <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock" allowfullscreen></iframe>
+          <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture" allowfullscreen></iframe>
           <div class="loading-overlay" id="gameLoading">
             <div class="loading-content">
               <div class="eyebrow">Gleich geht's los</div>
@@ -657,17 +659,20 @@ body.low-effects .game-swipe{display:none}
   const tutorial = document.getElementById("tutorial");
   const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
-  function adfreePage(target){
+  function playerOrigin(){
     const host = location.hostname || "";
     const sameOriginProxy = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
-    const origin = sameOriginProxy ? location.origin : PAGES_PROXY;
-    return origin + "/api/adfree?url=" + encodeURIComponent(target);
+    return sameOriginProxy ? location.origin : PAGES_PROXY;
+  }
+  function adfreePage(target){
+    return playerOrigin() + "/api/adfree?url=" + encodeURIComponent(target);
   }
   const games = {
-    classic:{name:"Two Ball Classic",badge:"01 / 04",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
-    dark:{name:"Two Ball Dark",badge:"02 / 04",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
-    geometry:{name:"Geometry Dash",badge:"03 / 04",url:"https://challengerush.com"},
-    catalog:{name:"Two player games ad free",badge:"04 / 04",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"}
+    classic:{name:"Two Ball Classic",badge:"01 / 05",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
+    dark:{name:"Two Ball Dark",badge:"02 / 05",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
+    geometry:{name:"Geometry Dash",badge:"03 / 05",url:"https://challengerush.com"},
+    catalog:{name:"Two player games ad free",badge:"04 / 05",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"},
+    youtube:{name:"ad free yt",badge:"05 / 05",url:playerOrigin() + "/yt.html",direct:"https://www.youtube.com/"}
   };
   let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
@@ -789,6 +794,7 @@ body.low-effects .game-swipe{display:none}
     const nextIndex = gameButtons.findIndex(button => button.dataset.game === key);
     const switching = key !== currentGame;
     currentGame = key;
+    gameArea.classList.toggle("catalog-focus", key === "catalog");
     clearLoadTimer();
     setSettingsOpen(false);
     loadNotice.hidden = true;
@@ -811,7 +817,7 @@ body.low-effects .game-swipe{display:none}
     const nextFrame = document.createElement("iframe");
     nextFrame.id = "gameFrame";
     nextFrame.title = game.name + " Spiel";
-    nextFrame.setAttribute("allow","fullscreen; autoplay; pointer-lock");
+    nextFrame.setAttribute("allow","fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture");
     nextFrame.setAttribute("allowfullscreen","");
     nextFrame.addEventListener("load",() => {
       if(gameFrame !== nextFrame) return;

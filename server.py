@@ -7,8 +7,11 @@ TwoPlayerGames HTML. GitHub Pages calls the Vercel copy of that route.
 
 from __future__ import annotations
 
+import base64
 import html
+import json
 import re
+import subprocess
 import threading
 import urllib.error
 import urllib.parse
@@ -319,8 +322,151 @@ def respond_proxy(handler) -> bool:
     return True
 
 
+def read_body(handler, limit: int = 2_000_000) -> bytes:
+    length = int(handler.headers.get("Content-Length") or 0)
+    if length > limit:
+        raise ValueError("Request is too large")
+    return handler.rfile.read(length) if length else b""
+
+
+def allowed_media(value: str) -> bool:
+    parsed = urllib.parse.urlparse(value)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port not in (None, 443):
+        return False
+    if host != "googlevideo.com" and not host.endswith(".googlevideo.com"):
+        return False
+    return parsed.path == "/videoplayback" or parsed.path.startswith("/api/manifest/")
+
+
+def bounded_range(header: str) -> str:
+    match = re.fullmatch(r"bytes=(\d+)-(\d*)", header or "")
+    start = int(match.group(1)) if match else 0
+    end = int(match.group(2)) if match and match.group(2) else start + 2_000_000 - 1
+    end = min(end, start + 2_000_000 - 1)
+    return f"bytes={start}-{end}"
+
+
+def respond_media(handler, target: str) -> None:
+    if not target or len(target) > 8000 or not allowed_media(target):
+        handler.send_error(400, "Only video files can be opened here")
+        return
+    request = urllib.request.Request(
+        target,
+        headers={"User-Agent": USER_AGENT, "Range": bounded_range(handler.headers.get("Range", ""))},
+        method="HEAD" if handler.command == "HEAD" else "GET",
+    )
+    try:
+        upstream = urllib.request.urlopen(request, timeout=30)
+    except urllib.error.HTTPError as error:
+        if error.code == 206:
+            upstream = error
+        else:
+            handler.send_error(502, "Video konnte nicht geladen werden")
+            return
+    except Exception as error:
+        print("[yt-media]", error)
+        handler.send_error(502, "Video konnte nicht geladen werden")
+        return
+    status = upstream.status
+    info = upstream.headers
+    length = int(info.get("Content-Length") or 0)
+    if status == 200 and length > 2_000_000:
+        upstream.close()
+        handler.send_error(502, "Video konnte nicht geladen werden")
+        return
+    handler.send_response(status)
+    for name in ("Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"):
+        value = info.get(name)
+        if value:
+            handler.send_header(name, value)
+    handler.send_header("Cache-Control", "no-store")
+    handler.end_headers()
+    if handler.command == "HEAD":
+        upstream.close()
+        return
+    try:
+        while True:
+            chunk = upstream.read(64 * 1024)
+            if not chunk:
+                break
+            handler.wfile.write(chunk)
+    finally:
+        upstream.close()
+
+
+def respond_yt(handler) -> None:
+    parsed = urllib.parse.urlparse(handler.path)
+    params = urllib.parse.parse_qs(parsed.query)
+    media = (params.get("file") or [""])[0]
+    if media:
+        respond_media(handler, media)
+        return
+    search = (params.get("search") or [""])[0]
+    stream = (params.get("stream") or [""])[0]
+    target = (params.get("url") or [""])[0]
+    try:
+        body = read_body(handler) if handler.command == "POST" else b""
+    except ValueError:
+        handler.send_error(413, "Request is too large")
+        return
+    payload = {
+        "method": handler.command,
+        "target": target,
+        "search": search,
+        "stream": stream,
+        "bodyBase64": "" if not body else base64.b64encode(body).decode("ascii"),
+        "contentType": handler.headers.get("Content-Type", ""),
+        "origin": request_origin(handler.headers.get("Host", "")),
+        "timeoutMs": 20000,
+    }
+    try:
+        completed = subprocess.run(
+            ["node", str(ROOT / "lib" / "yt-cli.mjs")],
+            input=json.dumps(payload).encode("utf-8"),
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        if completed.returncode != 0:
+            print("[yt]", completed.stderr.decode("utf-8", "replace")[:500])
+        result = json.loads(completed.stdout.decode("utf-8") or "{}")
+    except Exception as error:
+        print("[yt]", error)
+        handler.send_error(502, "YouTube konnte nicht geladen werden")
+        return
+    data = base64.b64decode(result.get("bodyBase64") or "")
+    origin = handler.headers.get("Origin", "")
+    handler.send_response(int(result.get("status") or 502))
+    handler.send_header("Content-Type", result.get("contentType") or "text/plain; charset=utf-8")
+    handler.send_header("Content-Length", str(len(data)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Referrer-Policy", "no-referrer")
+    handler.send_header(
+        "Content-Security-Policy",
+        "frame-ancestors 'self' https://theodorismmmm.github.io https://*.github.io "
+        "http://localhost:8000 http://127.0.0.1:8000 http://localhost:8001 http://127.0.0.1:8001",
+    )
+    if origin and re.fullmatch(r"https?://([A-Za-z0-9.-]+\.)?(github\.io|vercel\.app|localhost|127\.0\.0\.1)(:\d+)?", origin):
+        handler.send_header("Access-Control-Allow-Origin", origin)
+        handler.send_header("Vary", "Origin")
+    handler.end_headers()
+    handler.wfile.write(data)
+
+
 class PlayerHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_POST(self):
+        if urllib.parse.urlparse(self.path).path == "/api/yt":
+            respond_yt(self)
+            return
+        self.send_error(404)
+
     def do_GET(self):
+        if urllib.parse.urlparse(self.path).path == "/api/yt":
+            respond_yt(self)
+            return
         if respond_proxy(self):
             return
         parsed = urllib.parse.urlparse(self.path)
@@ -352,6 +498,8 @@ class PlayerHandler(BaseHTTPRequestHandler):
 
 
 class ProxyHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/adblock.js":
