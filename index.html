@@ -656,11 +656,12 @@ body.low-effects .game-swipe{display:none}
   const fullscreenBtn = document.getElementById("fullscreenBtn");
   const tutorial = document.getElementById("tutorial");
   const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
-  const PROXY_PORT = "8001";
+  const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
   function adfreePage(target){
-    const proto = location.protocol === "https:" ? "https:" : "http:";
-    const host = location.hostname || "127.0.0.1";
-    return proto + "//" + host + ":" + PROXY_PORT + "/adfree?url=" + encodeURIComponent(target);
+    const host = location.hostname || "";
+    const sameOriginProxy = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
+    const origin = sameOriginProxy ? location.origin : PAGES_PROXY;
+    return origin + "/api/adfree?url=" + encodeURIComponent(target);
   }
   const games = {
     classic:{name:"Two Ball Classic",badge:"01 / 04",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
