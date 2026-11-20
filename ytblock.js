@@ -228,6 +228,13 @@
       if (event.destination.sameDocument) return;
       let url;
       try { url = new URL(event.destination.url); } catch (error) { return; }
+      if (/accounts\.google\.com|ServiceLogin|\/signin/i.test(url.href)) {
+        event.preventDefault();
+        failedId = "";
+        wantPlay = true;
+        playFromOrigin(true).catch(() => {});
+        return;
+      }
       if (!isYoutube(url)) return;
       event.preventDefault();
       location.href = sameSitePath(url);
@@ -259,7 +266,10 @@
   const mediaSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
   const mediaSrcObject = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "srcObject");
   const takenOver = new WeakSet();
-  function lockMedia(element) {
+  function assignSrc(element, value) {
+    takenOver.delete(element);
+    if (mediaSrc && mediaSrc.set) mediaSrc.set.call(element, value);
+    else element.src = value;
     takenOver.add(element);
   }
   if (mediaSrc && mediaSrc.set) {
@@ -285,15 +295,81 @@
     });
   }
 
-  async function playFromOrigin() {
+  const playbackStyle = document.createElement("style");
+  playbackStyle.textContent = "html[data-yt-play='playing'] ytd-enforcement-message-view-model,html[data-yt-play='playing'] .ytp-error{display:none !important}";
+  document.documentElement.appendChild(playbackStyle);
+
+  function visibleVideo() {
+    const videos = Array.prototype.filter.call(document.querySelectorAll("video"), video => video.isConnected);
+    videos.sort((a, b) => {
+      const aBox = a.getBoundingClientRect();
+      const bBox = b.getBoundingClientRect();
+      return (bBox.width * bBox.height) - (aBox.width * aBox.height);
+    });
+    return videos[0] || null;
+  }
+
+  function signInTarget(node) {
+    const control = node && node.closest ? node.closest("a[href], button, yt-button-shape, ytd-button-renderer") : null;
+    if (!control) return null;
+    const href = control.href || control.getAttribute("href") || "";
+    const label = (control.getAttribute("aria-label") || control.innerText || "").replace(/\s+/g, " ").trim();
+    if (/accounts\.google\.com|ServiceLogin|\/signin/i.test(href) || /^(sign in|anmelden)$/i.test(label)) return control;
+    return null;
+  }
+
+  let audio = null;
+  let audioFor = "";
+  let failedId = "";
+  let wantPlay = true;
+  let heardGesture = false;
+  let pendingPlay = false;
+
+  function holdPlayback(video) {
+    if (video.dataset.ytBound) return;
+    video.dataset.ytBound = "1";
+    video.addEventListener("pause", () => {
+      if (wantPlay) video.play().catch(() => {});
+    });
+    video.addEventListener("volumechange", () => {
+      if (!heardGesture && !video.muted) video.muted = true;
+    });
+  }
+
+  function syncAudio(video) {
+    if (!audio || audio.paused) return;
+    if (Math.abs((audio.currentTime || 0) - (video.currentTime || 0)) > 0.35) audio.currentTime = video.currentTime;
+  }
+
+  function startSound(video) {
+    if (!audio || audioFor !== pageVideoId()) return;
+    audio.muted = !heardGesture || video.muted;
+    if (video.paused || !wantPlay) {
+      audio.pause();
+      return;
+    }
+    audio.play().catch(() => {});
+    syncAudio(video);
+  }
+
+  async function playFromOrigin(force) {
     if (!origFetch) return false;
     const id = pageVideoId();
-    const video = document.querySelector("video");
+    const video = visibleVideo();
     if (!id || !video) {
       document.documentElement.dataset.ytPlay = id ? "no-video" : "no-id";
       return false;
     }
-    if (video.videoWidth > 0 || (video.currentSrc || "").indexOf("/api/yt?play=") !== -1) return true;
+    const owned = (video.currentSrc || "").indexOf("/api/yt?play=" + id) !== -1;
+    if (owned) {
+      document.documentElement.dataset.ytPlay = "playing";
+      holdPlayback(video);
+      if (!heardGesture && !video.muted) video.muted = true;
+      if (wantPlay && video.paused) video.play().catch(() => {});
+      startSound(video);
+      return true;
+    }
+    if (!force && failedId === id) return false;
     document.documentElement.dataset.ytPlay = "probe";
     let probe;
     try {
@@ -304,48 +380,87 @@
     }
     const type = probe.headers.get("content-type") || "";
     if (!probe.ok || type.indexOf("video") === -1) {
+      failedId = id;
       document.documentElement.dataset.ytPlay = "unavailable";
       return false;
     }
-    const audio = document.createElement("audio");
-    audio.preload = "auto";
-    audio.setAttribute("aria-hidden", "true");
-    audio.style.display = "none";
-    document.documentElement.appendChild(audio);
-    if (mediaSrc && mediaSrc.set) mediaSrc.set.call(audio, localPlay(id, "audio"));
-    else audio.src = localPlay(id, "audio");
-    if (mediaSrc && mediaSrc.set) mediaSrc.set.call(video, localPlay(id));
-    else video.src = localPlay(id);
-    lockMedia(video);
+    failedId = "";
+    const muxed = (probe.headers.get("x-yt-muxed") || "") === "1";
+    if (audio && (muxed || audioFor !== id)) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio = null;
+      audioFor = "";
+    }
+    assignSrc(video, localPlay(id));
+    holdPlayback(video);
+    if (!muxed) {
+      if (!audio) {
+        audio = document.createElement("audio");
+        audio.preload = "auto";
+        audio.setAttribute("aria-hidden", "true");
+        audio.style.display = "none";
+        document.documentElement.appendChild(audio);
+        video.addEventListener("play", () => startSound(video));
+        video.addEventListener("pause", () => { if (audio) audio.pause(); });
+        video.addEventListener("seeked", () => syncAudio(video));
+        video.addEventListener("timeupdate", () => syncAudio(video));
+      }
+      assignSrc(audio, localPlay(id, "audio"));
+      audio.muted = true;
+      audioFor = id;
+    }
     video.muted = true;
-    audio.muted = true;
-    const align = () => {
-      if (Math.abs((audio.currentTime || 0) - (video.currentTime || 0)) > 0.35) audio.currentTime = video.currentTime;
-    };
-    const unmute = () => {
-      video.muted = false;
-      audio.muted = false;
-      audio.play().catch(() => {});
-    };
-    video.addEventListener("play", () => { audio.play().catch(() => {}); });
-    video.addEventListener("pause", () => audio.pause());
-    video.addEventListener("seeked", align);
-    video.addEventListener("timeupdate", align);
-    document.addEventListener("pointerdown", unmute, { once: true });
-    video.play().catch(() => {});
+    if (wantPlay) video.play().catch(() => {});
     document.documentElement.dataset.ytPlay = "playing";
     return true;
   }
-  let attempts = 0;
-  let pendingPlay = false;
-  const playTimer = window.setInterval(() => {
+
+  document.addEventListener("pointerdown", event => {
+    heardGesture = true;
+    if (event.target && event.target.closest && event.target.closest(".ytp-play-button, .ytp-large-play-button")) return;
+    const video = visibleVideo();
+    if (!video || (video.currentSrc || "").indexOf("/api/yt?play=") === -1) return;
+    video.muted = false;
+    startSound(video);
+    if (wantPlay && video.paused) video.play().catch(() => {});
+  }, true);
+
+  document.addEventListener("click", event => {
+    if (signInTarget(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      failedId = "";
+      wantPlay = true;
+      playFromOrigin(true).then(() => {
+        const current = visibleVideo();
+        if (!current || !heardGesture) return;
+        current.muted = false;
+        startSound(current);
+        if (wantPlay && current.paused) current.play().catch(() => {});
+      }).catch(() => {});
+      return;
+    }
+    const playButton = event.target && event.target.closest ? event.target.closest(".ytp-play-button, .ytp-large-play-button") : null;
+    const video = visibleVideo();
+    if (!playButton || !video || (video.currentSrc || "").indexOf("/api/yt?play=") === -1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!video.paused) {
+      wantPlay = false;
+      video.pause();
+      return;
+    }
+    wantPlay = true;
+    video.muted = false;
+    startSound(video);
+    video.play().catch(() => {});
+  }, true);
+
+  window.setInterval(() => {
     if (pendingPlay) return;
-    attempts += 1;
     pendingPlay = true;
-    playFromOrigin().then(done => {
-      pendingPlay = false;
-      if (done || attempts > 6) window.clearInterval(playTimer);
-    }).catch(() => { pendingPlay = false; });
+    playFromOrigin(false).catch(() => {}).then(() => { pendingPlay = false; });
   }, 1000);
 
   const AD_SPEED = 16;

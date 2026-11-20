@@ -522,6 +522,8 @@ def respond_yt(handler) -> None:
     if result.get("contentRange"):
         handler.send_header("Content-Range", result["contentRange"])
         handler.send_header("Accept-Ranges", "bytes")
+    if result.get("muxed"):
+        handler.send_header("X-Yt-Muxed", "1")
     handler.send_header("Cache-Control", "no-store")
     handler.send_header("Referrer-Policy", "no-referrer")
     handler.send_header(
