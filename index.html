@@ -790,7 +790,6 @@ body.low-effects .game-swipe{display:none}
   function setGame(key){
     const game = games[key];
     if(!game) return;
-    hideYtEmbed();
     const previousIndex = gameButtons.findIndex(button => button.dataset.game === currentGame);
     const nextIndex = gameButtons.findIndex(button => button.dataset.game === key);
     const switching = key !== currentGame;
@@ -1100,80 +1099,6 @@ body.low-effects .game-swipe{display:none}
   });
   updateVisibility();
   updateFullscreen();
-
-  const ytEmbed = document.createElement("iframe");
-  ytEmbed.id = "ytEmbedPlayer";
-  ytEmbed.title = "YouTube";
-  ytEmbed.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  ytEmbed.allowFullscreen = true;
-  ytEmbed.referrerPolicy = "strict-origin-when-cross-origin";
-  ytEmbed.hidden = true;
-  ytEmbed.style.cssText = "position:absolute;border:0;z-index:4;background:#000";
-  gameViewport.appendChild(ytEmbed);
-  let ytEmbedId = "";
-  let ytEmbedState = -1;
-  let ytEmbedMuted = true;
-  function ytEmbedCommand(func, args){
-    if(ytEmbed.hidden || !ytEmbed.contentWindow) return;
-    ytEmbed.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args || []}), "*");
-  }
-  function hideYtEmbed(){
-    ytEmbed.hidden = true;
-    ytEmbed.removeAttribute("src");
-    ytEmbedId = "";
-  }
-  function placeYtEmbed(data){
-    if(currentGame !== "youtube" || !data.id || !/^[\w-]{11}$/.test(data.id) || data.width < 40 || data.height < 40){
-      hideYtEmbed();
-      return;
-    }
-    ytEmbed.style.pointerEvents = data.shorts ? "none" : "auto";
-    ytEmbed.style.top = Math.round(data.top) + "px";
-    ytEmbed.style.left = Math.round(data.left) + "px";
-    ytEmbed.style.width = Math.round(data.width) + "px";
-    ytEmbed.style.height = Math.round(data.height) + "px";
-    ytEmbed.hidden = false;
-    if(ytEmbedId !== data.id){
-      ytEmbedId = data.id;
-      ytEmbedMuted = true;
-      ytEmbedState = -1;
-      const url = new URL("https://www.youtube.com/embed/" + data.id);
-      url.searchParams.set("autoplay","1");
-      url.searchParams.set("mute","1");
-      url.searchParams.set("playsinline","1");
-      url.searchParams.set("rel","0");
-      url.searchParams.set("modestbranding","1");
-      url.searchParams.set("enablejsapi","1");
-      url.searchParams.set("origin", location.origin);
-      url.searchParams.set("widget_referrer", location.origin + "/");
-      ytEmbed.src = url.href;
-    }
-    if(data.action === "toggle"){
-      if(ytEmbedMuted || ytEmbedState !== 1){
-        ytEmbedCommand("unMute");
-        ytEmbedCommand("playVideo");
-        ytEmbedMuted = false;
-      }else{
-        ytEmbedCommand("pauseVideo");
-      }
-    }
-  }
-  window.addEventListener("message", event => {
-    if(event.origin !== playerOrigin()) return;
-    const data = event.data;
-    if(!data || data.source !== "arcade-yt") return;
-    placeYtEmbed(data);
-  });
-  window.addEventListener("message", event => {
-    if(!event.origin || event.origin.indexOf("youtube.com") === -1) return;
-    let data = event.data;
-    if(typeof data === "string"){
-      try{ data = JSON.parse(data); }catch(error){ return; }
-    }
-    if(!data || data.event !== "infoDelivery" || !data.info) return;
-    if(typeof data.info.playerState === "number") ytEmbedState = data.info.playerState;
-    if(typeof data.info.muted === "boolean") ytEmbedMuted = data.info.muted;
-  });
 
   setGame("classic");
   if(!preferences.get("tutorialSeen")) openTutorial();
