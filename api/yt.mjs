@@ -183,6 +183,7 @@ export default async function handler(req, res) {
     res.setHeader("Content-Range", result.contentRange);
     res.setHeader("Accept-Ranges", "bytes");
   }
+  if (result.muxed) res.setHeader("X-Yt-Muxed", "1");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
