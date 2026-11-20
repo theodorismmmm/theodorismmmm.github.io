@@ -169,7 +169,7 @@ export default async function handler(req, res) {
     search,
     stream,
     play,
-    range: play ? boundedRange(header(req, "range")) : "",
+    range: boundedRange(header(req, "range")),
     bodyBase64,
     contentType: header(req, "content-type"),
     headers: { ...forwarded, track: requestUrl.searchParams.get("track") || "video" },
