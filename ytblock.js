@@ -58,7 +58,7 @@
   function shouldProxy(value) {
     const url = typeof value === "string" ? asUrl(value) : value;
     if (!url || url.pathname === "/api/yt") return false;
-    if (isMedia(url)) return playableMedia(url);
+    if (isMedia(url)) return false;
     if (!isYoutube(url)) return false;
     if (url.pathname.includes("/videoplayback")) return false;
     return true;
@@ -230,7 +230,7 @@
       try { url = new URL(event.destination.url); } catch (error) { return; }
       if (/accounts\.google\.com|ServiceLogin|\/signin/i.test(url.href)) {
         event.preventDefault();
-        toggleEmbed();
+        startDirect();
         return;
       }
       if (!isYoutube(url)) return;
@@ -250,13 +250,31 @@
   }
 
   const playbackStyle = document.createElement("style");
-  playbackStyle.textContent = "#yt-embed-player{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;background:#000}html[data-yt-embed='shorts'] #yt-embed-player{pointer-events:none}html[data-yt-embed] ytd-enforcement-message-view-model,html[data-yt-embed] .ytp-error,html[data-yt-embed] .ytp-cued-thumbnail-overlay{display:none !important}html[data-yt-embed] #shorts-player video,html[data-yt-embed] #movie_player video{opacity:0 !important}";
+  playbackStyle.textContent = "#yt-direct-player{position:absolute;inset:0;width:100%;height:100%;z-index:30;background:#000;object-fit:contain}html[data-yt-direct='shorts'] #yt-direct-player{pointer-events:none}html[data-yt-direct] .html5-video-container video:not(#yt-direct-player){opacity:0 !important}html[data-yt-direct] .ytp-cued-thumbnail-overlay,html[data-yt-direct] .ytp-large-play-button,html[data-yt-direct] ytd-enforcement-message-view-model,html[data-yt-direct='watch'] .ytp-chrome-bottom,html[data-yt-direct='watch'] .ytp-chrome-top,html[data-yt-direct='watch'] .ytp-gradient-bottom{display:none !important}";
   document.documentElement.appendChild(playbackStyle);
 
-  let embedId = "";
-  let embedReady = false;
-  let embedState = -1;
-  let embedMuted = true;
+  const STREAM_CLIENTS = [
+    { clientName: "ANDROID", clientVersion: "21.26.364", androidSdkVersion: 30, osName: "Android", osVersion: "11", hl: "en", gl: "US" },
+    { clientName: "ANDROID_VR", clientVersion: "1.62.27", deviceMake: "Oculus", deviceModel: "Quest 3", osName: "Android", osVersion: "12L", androidSdkVersion: 32, hl: "en", gl: "US" }
+  ];
+  const BRIDGE_HTML = "<!doctype html><title></title><script>" +
+    "window.addEventListener('message',function(event){" +
+    "var data=event.data||{};" +
+    "if(data.source!=='arcade-play'||!/^[-\\w]{11}$/.test(data.id||'')||!data.client)return;" +
+    "var body=JSON.stringify({context:{client:data.client},videoId:data.id,contentCheckOk:true,racyCheckOk:true});" +
+    "fetch('https://youtubei.googleapis.com/youtubei/v1/player?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8&prettyPrint=false',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body})" +
+    ".then(function(res){return res.json();}).then(function(json){" +
+    "var streaming=json.streamingData||{};" +
+    "var formats=(streaming.formats||[]).concat(streaming.adaptiveFormats||[]);" +
+    "var muxed=formats.filter(function(item){return item.url&&item.mimeType&&item.mimeType.indexOf('video/mp4')===0&&item.mimeType.indexOf('mp4a')!==-1;})" +
+    ".sort(function(a,b){return (b.height||0)-(a.height||0);})[0];" +
+    "parent.postMessage({source:'arcade-stream',token:data.token,id:data.id,status:(json.playabilityStatus&&json.playabilityStatus.status)||'',url:muxed?muxed.url:''},'*');" +
+    "}).catch(function(){parent.postMessage({source:'arcade-stream',token:data.token,id:data.id,status:'error',url:''},'*');});" +
+    "});</script>";
+
+  let wantSound = false;
+  let playToken = 0;
+  const failedUntil = new Map();
 
   function shortsPage() {
     return location.pathname === "/shorts" || location.pathname.indexOf("/shorts/") === 0;
@@ -276,92 +294,170 @@
     return visible[0] || null;
   }
 
-  function embedSrc(id) {
-    const url = new URL("https://www.youtube.com/embed/" + id);
-    url.searchParams.set("autoplay", "1");
-    url.searchParams.set("mute", "1");
-    url.searchParams.set("playsinline", "1");
-    url.searchParams.set("rel", "0");
-    url.searchParams.set("modestbranding", "1");
-    url.searchParams.set("enablejsapi", "1");
-    url.searchParams.set("origin", location.origin);
-    url.searchParams.set("widget_referrer", location.origin + "/");
-    return url.href;
+  function mountHost() {
+    return playerHost();
   }
 
-  function embedFrame() {
-    return document.getElementById("yt-embed-player");
+  function bridgeFrame() {
+    let frame = document.getElementById("yt-direct-bridge");
+    if (frame) return frame;
+    frame = document.createElement("iframe");
+    frame.id = "yt-direct-bridge";
+    frame.sandbox = "allow-scripts";
+    frame.title = "";
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+    frame.srcdoc = BRIDGE_HTML;
+    frame.addEventListener("load", () => { frame.dataset.ready = "1"; });
+    document.documentElement.appendChild(frame);
+    return frame;
   }
 
-  function embedCommand(func, args) {
-    const frame = embedFrame();
-    if (!frame || !frame.contentWindow) return;
-    frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+  function requestStream(id, client) {
+    const frame = bridgeFrame();
+    const token = id + ":" + client.clientName + ":" + Math.random().toString(36).slice(2);
+    return new Promise(resolve => {
+      const timer = window.setTimeout(() => finish({ url: "", status: "timeout" }), 12000);
+      function finish(data) {
+        window.clearTimeout(timer);
+        window.removeEventListener("message", onMessage);
+        resolve(data || { url: "", status: "error" });
+      }
+      function onMessage(event) {
+        if (event.source !== frame.contentWindow) return;
+        const data = event.data;
+        if (!data || data.source !== "arcade-stream" || data.token !== token) return;
+        finish(data);
+      }
+      window.addEventListener("message", onMessage);
+      const send = () => {
+        if (!frame.contentWindow) return;
+        frame.contentWindow.postMessage({ source: "arcade-play", id: id, token: token, client: client }, "*");
+      };
+      if (frame.dataset.ready === "1") send();
+      else frame.addEventListener("load", send, { once: true });
+    });
   }
 
-  function listenEmbed() {
-    const frame = embedFrame();
-    if (!frame || !frame.contentWindow) return;
-    frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "yt-embed-player", channel: "widget" }), "*");
+  function directVideo() {
+    let video = document.getElementById("yt-direct-player");
+    if (video) return video;
+    video = document.createElement("video");
+    video.id = "yt-direct-player";
+    video.autoplay = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.preload = "auto";
+    video.controls = false;
+    return video;
   }
 
-  function postArcade(extra) {
-    if (!window.parent || window.parent === window) return false;
-    const host = playerHost();
-    const box = host ? host.getBoundingClientRect() : null;
-    window.parent.postMessage({
-      source: "arcade-yt",
-      id: pageVideoId(),
-      shorts: shortsPage(),
-      top: box ? box.top : 0,
-      left: box ? box.left : 0,
-      width: box ? box.width : 0,
-      height: box ? box.height : 0,
-      action: extra || ""
-    }, "*");
-    return true;
+  function urlVariants(url) {
+    const variants = [url];
+    try {
+      const parsed = new URL(url);
+      if (parsed.searchParams.has("n")) {
+        parsed.searchParams.delete("n");
+        variants.push(parsed.href);
+      }
+    } catch (error) {}
+    return variants;
   }
 
-  function showEmbed() {
+  function startVideo(video, url) {
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = ok => {
+        if (settled) return;
+        settled = true;
+        video.removeEventListener("error", onError);
+        video.removeEventListener("timeupdate", onTime);
+        resolve(ok);
+      };
+      const onError = () => finish(false);
+      const onTime = () => {
+        if (video.videoWidth > 0 && video.currentTime > 0) finish(true);
+      };
+      video.hidden = false;
+      video.muted = true;
+      video.addEventListener("error", onError);
+      video.addEventListener("timeupdate", onTime);
+      video.src = url;
+      const pending = video.play();
+      if (pending && pending.catch) pending.catch(() => {});
+      window.setTimeout(() => finish(video.videoWidth > 0 && !video.error), 7000);
+    });
+  }
+
+  async function playCurrent() {
     const id = pageVideoId();
-    const host = playerHost();
+    const host = mountHost();
     if (!id || !host) return;
-    document.documentElement.dataset.ytEmbed = shortsPage() ? "shorts" : "watch";
-    if (postArcade("")) return;
+    const video = directVideo();
+    const mode = shortsPage() ? "shorts" : "watch";
+    video.controls = mode === "watch";
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
-    let frame = embedFrame();
-    if (!frame) {
-      frame = document.createElement("iframe");
-      frame.id = "yt-embed-player";
-      frame.title = "YouTube";
-      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.addEventListener("load", listenEmbed);
-    }
-    if (frame.parentElement !== host) host.appendChild(frame);
-    if (frame.src.indexOf("/embed/" + id + "?") !== -1) {
-      embedId = id;
-      listenEmbed();
+    if (video.parentElement !== host) host.appendChild(video);
+    if (video.dataset.ytId === id && !video.hidden && !video.error && video.videoWidth > 0) {
+      document.documentElement.dataset.ytDirect = mode;
       return;
     }
-    embedId = id;
-    embedState = -1;
-    embedMuted = true;
-    embedReady = false;
-    frame.src = embedSrc(id);
+    if (video.dataset.ytPending === id) return;
+    const blocked = failedUntil.get(id) || 0;
+    if (blocked > Date.now()) return;
+    document.documentElement.dataset.ytDirect = mode;
+    const token = ++playToken;
+    video.dataset.ytPending = id;
+    video.dataset.ytId = id;
+    let played = false;
+    for (const client of STREAM_CLIENTS) {
+      if (token !== playToken) return;
+      const data = await requestStream(id, client);
+      if (token !== playToken || !data.url) continue;
+      for (const variant of urlVariants(data.url)) {
+        if (token !== playToken) return;
+        played = await startVideo(video, variant);
+        if (played) break;
+      }
+      if (played) break;
+    }
+    if (token !== playToken) return;
+    delete video.dataset.ytPending;
+    if (!played) {
+      failedUntil.set(id, Date.now() + 20000);
+      video.hidden = true;
+      video.removeAttribute("src");
+      if (pageVideoId() === id) delete document.documentElement.dataset.ytDirect;
+      return;
+    }
+    failedUntil.delete(id);
+    video.hidden = false;
+    if (wantSound) {
+      video.muted = false;
+      const pending = video.play();
+      if (pending && pending.catch) pending.catch(() => {});
+    }
   }
 
-  function toggleEmbed() {
-    if (postArcade("toggle")) return;
-    showEmbed();
-    if (embedMuted || embedState !== 1) {
-      embedCommand("unMute");
-      embedCommand("playVideo");
-      embedMuted = false;
+  function startDirect() {
+    const video = document.getElementById("yt-direct-player");
+    wantSound = true;
+    if (!video || video.hidden) {
+      failedUntil.delete(pageVideoId());
+      const pending = document.getElementById("yt-direct-player");
+      if (pending) delete pending.dataset.ytPending;
+      playCurrent();
       return;
     }
-    embedCommand("pauseVideo");
+    if (video.muted || video.paused) {
+      video.muted = false;
+      const pending = video.play();
+      if (pending && pending.catch) pending.catch(() => {});
+      return;
+    }
+    video.pause();
   }
 
   function signInTarget(node) {
@@ -373,43 +469,30 @@
     return null;
   }
 
-  window.addEventListener("message", event => {
-    if (!event.origin || event.origin.indexOf("youtube.com") === -1) return;
-    let data = event.data;
-    if (typeof data === "string") {
-      try { data = JSON.parse(data); } catch (error) { return; }
-    }
-    if (!data) return;
-    if (data.event === "onReady") embedReady = true;
-    if (data.event !== "infoDelivery" || !data.info) return;
-    if (typeof data.info.playerState === "number") embedState = data.info.playerState;
-    if (typeof data.info.muted === "boolean") embedMuted = data.info.muted;
-  });
-
   document.addEventListener("click", event => {
     if (signInTarget(event.target)) {
       event.preventDefault();
       event.stopPropagation();
-      toggleEmbed();
+      startDirect();
       return;
     }
     if (!shortsPage()) return;
-    if (event.target && event.target.closest && event.target.closest("a, button, input, textarea, yt-button-shape, ytd-button-renderer, ytd-toggle-button-renderer")) return;
+    const interactive = event.target && event.target.closest ? event.target.closest("a, button, input, textarea, yt-button-shape, ytd-button-renderer, ytd-toggle-button-renderer") : null;
+    if (interactive) return;
     const player = event.target && event.target.closest ? event.target.closest("#shorts-player") : null;
-    const hostedOutside = window.parent && window.parent !== window;
-    if (!player || (!embedFrame() && !hostedOutside)) return;
+    if (!player || !document.getElementById("yt-direct-player")) return;
     event.preventDefault();
     event.stopPropagation();
-    toggleEmbed();
+    startDirect();
   }, true);
 
-  window.setInterval(showEmbed, 400);
-  showEmbed();
+  window.setInterval(playCurrent, 700);
+  playCurrent();
 
   const AD_SPEED = 16;
   window.setInterval(() => {
     document.querySelectorAll(".ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, .ytp-ad-skip-button-slot button, .ytp-ad-overlay-close-button").forEach(button => button.click());
-    document.querySelectorAll(".ad-showing video").forEach(video => {
+    document.querySelectorAll(".ad-showing video:not(#yt-direct-player)").forEach(video => {
       video.dataset.ytRushed = "1";
       if (video.playbackRate < AD_SPEED) video.playbackRate = AD_SPEED;
       if (Number.isFinite(video.duration) && video.duration > 0) video.currentTime = Math.max(0, video.duration - 0.05);
