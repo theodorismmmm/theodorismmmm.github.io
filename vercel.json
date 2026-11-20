@@ -1,4 +1,29 @@
 {
+  "rewrites": [
+    { "source": "/shorts", "destination": "/api/yt?ytpath=/shorts" },
+    { "source": "/shorts/:path*", "destination": "/api/yt?ytpath=/shorts/:path*" },
+    { "source": "/watch", "destination": "/api/yt?ytpath=/watch" },
+    { "source": "/results", "destination": "/api/yt?ytpath=/results" },
+    { "source": "/playlist", "destination": "/api/yt?ytpath=/playlist" },
+    { "source": "/embed/:path*", "destination": "/api/yt?ytpath=/embed/:path*" },
+    { "source": "/youtubei/:path*", "destination": "/api/yt?ytpath=/youtubei/:path*" },
+    { "source": "/s/:path*", "destination": "/api/yt?ytpath=/s/:path*" },
+    { "source": "/generate_204", "destination": "/api/yt?ytpath=/generate_204" },
+    { "source": "/get_video_info", "destination": "/api/yt?ytpath=/get_video_info" },
+    { "source": "/live/:path*", "destination": "/api/yt?ytpath=/live/:path*" },
+    { "source": "/clip/:path*", "destination": "/api/yt?ytpath=/clip/:path*" },
+    { "source": "/feed/:path*", "destination": "/api/yt?ytpath=/feed/:path*" },
+    { "source": "/channel/:path*", "destination": "/api/yt?ytpath=/channel/:path*" },
+    { "source": "/c/:path*", "destination": "/api/yt?ytpath=/c/:path*" },
+    { "source": "/user/:path*", "destination": "/api/yt?ytpath=/user/:path*" },
+    { "source": "/hashtag/:path*", "destination": "/api/yt?ytpath=/hashtag/:path*" },
+    { "source": "/post/:path*", "destination": "/api/yt?ytpath=/post/:path*" },
+    { "source": "/@:path*", "destination": "/api/yt?ytpath=/@:path*" },
+    { "source": "/api/stats/:path*", "destination": "/api/yt?ytpath=/api/stats/:path*" },
+    { "source": "/api/timedtext", "destination": "/api/yt?ytpath=/api/timedtext" },
+    { "source": "/api/player", "destination": "/api/yt?ytpath=/api/player" },
+    { "source": "/api/lounge/:path*", "destination": "/api/yt?ytpath=/api/lounge/:path*" }
+  ],
   "headers": [
     {
       "source": "/yt.html",

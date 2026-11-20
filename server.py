@@ -348,7 +348,8 @@ def bounded_range(header: str) -> str:
 
 
 def respond_media(handler, target: str) -> None:
-    if not target or len(target) > 8000 or not allowed_media(target):
+    if not target or len(target) > 12000 or not allowed_media(target):
+        print("[yt-media] rejected", len(target or ""), allowed_media(target) if target else False)
         handler.send_error(400, "Only video files can be opened here")
         return
     request = urllib.request.Request(
@@ -362,6 +363,7 @@ def respond_media(handler, target: str) -> None:
         if error.code == 206:
             upstream = error
         else:
+            print("[yt-media]", error.code, error.reason)
             handler.send_error(502, "Video konnte nicht geladen werden")
             return
     except Exception as error:
@@ -395,28 +397,103 @@ def respond_media(handler, target: str) -> None:
         upstream.close()
 
 
+def raw_param(query: str, name: str) -> str:
+    prefix = name + "="
+    for part in query.split("&"):
+        if part.startswith(prefix):
+            return urllib.parse.unquote(part[len(prefix):])
+    return ""
+
+
+def is_youtube_path(path: str) -> bool:
+    if path in ("/api/yt", "/api/adfree") or path.startswith("/api/yt/") or path.startswith("/api/adfree/"):
+        return False
+    if path.startswith("/@"):
+        return True
+    roots = (
+        "/watch",
+        "/shorts",
+        "/results",
+        "/playlist",
+        "/embed",
+        "/youtubei/",
+        "/s/",
+        "/generate_204",
+        "/get_video_info",
+        "/live",
+        "/clip/",
+        "/feed/",
+        "/channel/",
+        "/c/",
+        "/user/",
+        "/hashtag/",
+        "/post/",
+        "/opensearch",
+        "/redirect",
+        "/attribution_link",
+        "/source/",
+        "/premium",
+        "/account",
+        "/signin",
+        "/reporthistory",
+        "/api/stats",
+        "/api/timedtext",
+        "/api/player",
+        "/api/lounge",
+    )
+    for root in roots:
+        if root.endswith("/"):
+            if path.startswith(root):
+                return True
+        elif path == root or path.startswith(root + "/"):
+            return True
+    return False
+
+
 def respond_yt(handler) -> None:
     parsed = urllib.parse.urlparse(handler.path)
     params = urllib.parse.parse_qs(parsed.query)
-    media = (params.get("file") or [""])[0]
-    if media:
+    media = raw_param(parsed.query, "file")
+    if media and parsed.path == "/api/yt":
         respond_media(handler, media)
         return
     search = (params.get("search") or [""])[0]
     stream = (params.get("stream") or [""])[0]
-    target = (params.get("url") or [""])[0]
+    play = (params.get("play") or [""])[0]
+    if is_youtube_path(parsed.path):
+        search = ""
+        stream = ""
+        play = ""
+        target = "https://www.youtube.com" + parsed.path + (("?" + parsed.query) if parsed.query else "")
+    else:
+        target = raw_param(parsed.query, "url")
     try:
         body = read_body(handler) if handler.command == "POST" else b""
     except ValueError:
         handler.send_error(413, "Request is too large")
         return
+    forwarded = {}
+    for name in (
+        "x-youtube-client-name",
+        "x-youtube-client-version",
+        "x-youtube-bootstrap-logged-in",
+        "x-youtube-client-form-factor",
+        "x-goog-visitor-id",
+        "content-encoding",
+    ):
+        value = handler.headers.get(name, "")
+        if value and len(value) <= 8000:
+            forwarded[name] = value
     payload = {
         "method": handler.command,
         "target": target,
         "search": search,
         "stream": stream,
+        "play": play,
+        "range": bounded_range(handler.headers.get("Range", "")),
         "bodyBase64": "" if not body else base64.b64encode(body).decode("ascii"),
         "contentType": handler.headers.get("Content-Type", ""),
+        "headers": {**forwarded, "track": (params.get("track") or ["video"])[0]},
         "origin": request_origin(handler.headers.get("Host", "")),
         "timeoutMs": 20000,
     }
@@ -431,6 +508,8 @@ def respond_yt(handler) -> None:
         if completed.returncode != 0:
             print("[yt]", completed.stderr.decode("utf-8", "replace")[:500])
         result = json.loads(completed.stdout.decode("utf-8") or "{}")
+        if result.get("error"):
+            print("[yt]", result.get("status"), result.get("error"))
     except Exception as error:
         print("[yt]", error)
         handler.send_error(502, "YouTube konnte nicht geladen werden")
@@ -440,6 +519,9 @@ def respond_yt(handler) -> None:
     handler.send_response(int(result.get("status") or 502))
     handler.send_header("Content-Type", result.get("contentType") or "text/plain; charset=utf-8")
     handler.send_header("Content-Length", str(len(data)))
+    if result.get("contentRange"):
+        handler.send_header("Content-Range", result["contentRange"])
+        handler.send_header("Accept-Ranges", "bytes")
     handler.send_header("Cache-Control", "no-store")
     handler.send_header("Referrer-Policy", "no-referrer")
     handler.send_header(
@@ -458,13 +540,15 @@ class PlayerHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def do_POST(self):
-        if urllib.parse.urlparse(self.path).path == "/api/yt":
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/yt" or is_youtube_path(path):
             respond_yt(self)
             return
         self.send_error(404)
 
     def do_GET(self):
-        if urllib.parse.urlparse(self.path).path == "/api/yt":
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/yt" or is_youtube_path(path):
             respond_yt(self)
             return
         if respond_proxy(self):

@@ -134,9 +134,20 @@ export default async function handler(req, res) {
     res.end();
     return;
   }
-  const search = requestUrl.searchParams.get("search") || "";
-  const stream = requestUrl.searchParams.get("stream") || "";
-  const target = requestUrl.searchParams.get("url") || "";
+  const ytpath = requestUrl.searchParams.get("ytpath") || "";
+  let search = requestUrl.searchParams.get("search") || "";
+  let stream = requestUrl.searchParams.get("stream") || "";
+  let play = requestUrl.searchParams.get("play") || "";
+  let target = requestUrl.searchParams.get("url") || "";
+  if (ytpath.startsWith("/") && !ytpath.startsWith("//") && !ytpath.includes("\\") && ytpath.length < 2000) {
+    const rest = new URLSearchParams(requestUrl.searchParams);
+    for (const key of ["ytpath", "url", "file", "play", "stream", "search"]) rest.delete(key);
+    const qs = rest.toString();
+    search = "";
+    stream = "";
+    play = "";
+    target = "https://www.youtube.com" + ytpath + (qs ? "?" + qs : "");
+  }
   let bodyBase64 = "";
   if (req.method === "POST") {
     const body = await readBody(req, 2_000_000);
@@ -147,19 +158,31 @@ export default async function handler(req, res) {
     res.end("Method not allowed");
     return;
   }
+  const forwarded = {};
+  for (const name of ["x-youtube-client-name", "x-youtube-client-version", "x-youtube-bootstrap-logged-in", "x-youtube-client-form-factor", "x-goog-visitor-id", "content-encoding"]) {
+    const value = header(req, name);
+    if (value && value.length <= 8000) forwarded[name] = value;
+  }
   const result = await handleYt({
     method: req.method,
     target,
     search,
     stream,
+    play,
+    range: boundedRange(header(req, "range")),
     bodyBase64,
     contentType: header(req, "content-type"),
+    headers: { ...forwarded, track: requestUrl.searchParams.get("track") || "video" },
     origin,
     timeoutMs: 9000
   });
   const payload = Buffer.from(result.bodyBase64, "base64");
   res.statusCode = result.status;
   res.setHeader("Content-Type", result.contentType);
+  if (result.contentRange) {
+    res.setHeader("Content-Range", result.contentRange);
+    res.setHeader("Accept-Ranges", "bytes");
+  }
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Content-Security-Policy", `frame-ancestors ${FRAME_ANCESTORS}`);
