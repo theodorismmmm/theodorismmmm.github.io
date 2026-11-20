@@ -341,6 +341,17 @@
     if (Math.abs((audio.currentTime || 0) - (video.currentTime || 0)) > 0.35) audio.currentTime = video.currentTime;
   }
 
+  function startSound(video) {
+    if (!audio || audioFor !== pageVideoId()) return;
+    audio.muted = !heardGesture || video.muted;
+    if (video.paused || !wantPlay) {
+      audio.pause();
+      return;
+    }
+    audio.play().catch(() => {});
+    syncAudio(video);
+  }
+
   async function playFromOrigin(force) {
     if (!origFetch) return false;
     const id = pageVideoId();
@@ -355,7 +366,7 @@
       holdPlayback(video);
       if (!heardGesture && !video.muted) video.muted = true;
       if (wantPlay && video.paused) video.play().catch(() => {});
-      if (audio && audioFor === id) syncAudio(video);
+      startSound(video);
       return true;
     }
     if (!force && failedId === id) return false;
@@ -390,13 +401,13 @@
         audio.setAttribute("aria-hidden", "true");
         audio.style.display = "none";
         document.documentElement.appendChild(audio);
-        video.addEventListener("play", () => { if (audio && audioFor === pageVideoId()) audio.play().catch(() => {}); });
+        video.addEventListener("play", () => startSound(video));
         video.addEventListener("pause", () => { if (audio) audio.pause(); });
         video.addEventListener("seeked", () => syncAudio(video));
         video.addEventListener("timeupdate", () => syncAudio(video));
       }
       assignSrc(audio, localPlay(id, "audio"));
-      audio.muted = video.muted;
+      audio.muted = true;
       audioFor = id;
     }
     video.muted = true;
@@ -411,7 +422,7 @@
     const video = visibleVideo();
     if (!video || (video.currentSrc || "").indexOf("/api/yt?play=") === -1) return;
     video.muted = false;
-    if (audio) audio.muted = false;
+    startSound(video);
     if (wantPlay && video.paused) video.play().catch(() => {});
   }, true);
 
@@ -421,7 +432,13 @@
       event.stopPropagation();
       failedId = "";
       wantPlay = true;
-      playFromOrigin(true).catch(() => {});
+      playFromOrigin(true).then(() => {
+        const current = visibleVideo();
+        if (!current || !heardGesture) return;
+        current.muted = false;
+        startSound(current);
+        if (wantPlay && current.paused) current.play().catch(() => {});
+      }).catch(() => {});
       return;
     }
     const playButton = event.target && event.target.closest ? event.target.closest(".ytp-play-button, .ytp-large-play-button") : null;
@@ -436,7 +453,7 @@
     }
     wantPlay = true;
     video.muted = false;
-    if (audio) audio.muted = false;
+    startSound(video);
     video.play().catch(() => {});
   }, true);
 
