@@ -704,6 +704,7 @@ body.low-effects .game-swipe{display:none}
   };
   let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
+  let geometryDashOpened = false;
   let loadTimer = null;
   let loadingTimer = null;
   let loadingStartedAt = 0;
@@ -902,8 +903,10 @@ body.low-effects .game-swipe{display:none}
     clearYtPrank();
     setSettingsOpen(false);
     loadNotice.hidden = true;
-    const loadingDuration = game.loadingDuration || 3000;
-    const minimumLoadingDuration = game.loadingDuration || 500;
+    const firstGeometryLoad = key === "geometry" && !geometryDashOpened;
+    if(key === "geometry") geometryDashOpened = true;
+    const loadingDuration = firstGeometryLoad ? game.loadingDuration || 3000 : 3000;
+    const minimumLoadingDuration = firstGeometryLoad ? game.loadingDuration || 500 : 500;
     showGameLoading(loadingDuration);
     gameTitle.textContent = game.name;
     gameBadge.textContent = game.badge;
