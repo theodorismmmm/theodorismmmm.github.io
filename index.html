@@ -698,7 +698,7 @@ body.low-effects .game-swipe{display:none}
   const games = {
     classic:{name:"Two Ball Classic",badge:"01 / 05",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
     dark:{name:"Two Ball Dark",badge:"02 / 05",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
-    geometry:{name:"Geometry Dash",badge:"03 / 05",url:"https://challengerush.com"},
+    geometry:{name:"Geometry Dash",badge:"03 / 05",url:"https://challengerush.com",loadingDuration:10000},
     catalog:{name:"Two player games ad free",badge:"04 / 05",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"},
     youtube:{name:"ad free yt",badge:"05 / 05",url:"about:blank",direct:"https://www.youtube.com/shorts"}
   };
@@ -863,24 +863,24 @@ body.low-effects .game-swipe{display:none}
     window.clearTimeout(loadingTimer);
     loadingTimer = null;
   }
-  function showGameLoading(){
+  function showGameLoading(duration){
     window.clearTimeout(loadingTimer);
     loading.hidden = false;
     loadingStartedAt = Date.now();
     loadingTimer = window.setTimeout(() => {
       loading.hidden = true;
       loadingTimer = null;
-    },3000);
+    },duration);
   }
-  function finishGameLoading(){
+  function finishGameLoading(minimumDuration){
     const elapsed = Date.now() - loadingStartedAt;
     window.clearTimeout(loadingTimer);
     loadingTimer = null;
-    if(elapsed >= 3000){
+    if(elapsed >= minimumDuration){
       loading.hidden = true;
       return;
     }
-    const remaining = Math.max(0,500 - elapsed);
+    const remaining = minimumDuration - elapsed;
     if(remaining === 0){
       loading.hidden = true;
       return;
@@ -902,7 +902,9 @@ body.low-effects .game-swipe{display:none}
     clearYtPrank();
     setSettingsOpen(false);
     loadNotice.hidden = true;
-    showGameLoading();
+    const loadingDuration = game.loadingDuration || 3000;
+    const minimumLoadingDuration = game.loadingDuration || 500;
+    showGameLoading(loadingDuration);
     gameTitle.textContent = game.name;
     gameBadge.textContent = game.badge;
     gameViewport.setAttribute("aria-busy","true");
@@ -933,7 +935,7 @@ body.low-effects .game-swipe{display:none}
     nextFrame.addEventListener("load",() => {
       if(gameFrame !== nextFrame) return;
       clearLoadTimer();
-      finishGameLoading();
+      finishGameLoading(minimumLoadingDuration);
       loadNotice.hidden = true;
       gameViewport.setAttribute("aria-busy","false");
       statusText.textContent = game.name + " · Player geöffnet";
