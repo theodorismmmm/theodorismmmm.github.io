@@ -108,13 +108,8 @@ h1{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-over
 .player-meta{font-size:10px;color:var(--muted);letter-spacing:.7px;white-space:nowrap}
 .game-viewport{position:relative;flex:1;min-height:0;background:#050608;isolation:isolate}
 #gameFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050608}
-.loading-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#111315;color:#f0f0ec;overflow:auto;padding:20px}
-.loading-content{width:min(360px,100%);text-align:center;animation:panel-in .35s var(--ease)}
-.loading-content .eyebrow{color:#a4a7ab}
-.loading-title{font-size:clamp(22px,4vw,34px);letter-spacing:-1px;font-weight:700;margin:10px 0}
-.loading-copy{color:#a4a7ab;font-size:13px;line-height:1.7}
-.loading-track{height:2px;overflow:hidden;background:#34373b;margin:24px auto 0;width:160px}
-.loading-track::after{content:"";display:block;width:50%;height:100%;background:#ffbd69;animation:loading-sweep 1.4s ease-in-out infinite}
+.loading-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#f0f0ec}
+.loader{width:50px;aspect-ratio:1;border-radius:50%;border:8px solid #000;animation:l20-1 .8s infinite linear alternate,l20-2 1.6s infinite linear}
 .game-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface);flex:none}
 .game-area.catalog-focus:fullscreen .game-controls,.game-area.catalog-focus.fullscreen-fallback .game-controls{display:none}
 .status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;min-width:0}
@@ -455,7 +450,21 @@ body.light-theme .reset-dialog{
 /* ── end reset dialog ────────────────────────────────────────────────────── */
 
 @keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes loading-sweep{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+@keyframes l20-1{
+  0%{clip-path:polygon(50% 50%,0 0,50% 0%,50% 0%,50% 0%,50% 0%,50% 0%)}
+  12.5%{clip-path:polygon(50% 50%,0 0,50% 0%,100% 0%,100% 0%,100% 0%,100% 0%)}
+  25%{clip-path:polygon(50% 50%,0 0,50% 0%,100% 0%,100% 100%,100% 100%,100% 100%)}
+  50%{clip-path:polygon(50% 50%,0 0,50% 0%,100% 0%,100% 100%,50% 100%,0 100%)}
+  62.5%{clip-path:polygon(50% 50%,100% 0,100% 0%,100% 0%,100% 100%,50% 100%,0 100%)}
+  75%{clip-path:polygon(50% 50%,100% 100%,100% 100%,100% 100%,100% 100%,50% 100%,0 100%)}
+  100%{clip-path:polygon(50% 50%,50% 100%,50% 100%,50% 100%,50% 100%,50% 100%,0 100%)}
+}
+@keyframes l20-2{
+  0%{transform:scaleY(1) rotate(0deg)}
+  49.99%{transform:scaleY(1) rotate(135deg)}
+  50%{transform:scaleY(-1) rotate(0deg)}
+  100%{transform:scaleY(-1) rotate(-135deg)}
+}
 @keyframes yt-glitch{
   0%,100%{transform:translate(0,0);filter:none}
   20%{transform:translate(-6px,2px);filter:hue-rotate(90deg) contrast(1.4)}
@@ -604,12 +613,7 @@ body.low-effects .game-swipe{display:none}
         <div class="game-viewport" id="gameViewport" aria-busy="true">
           <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture" allowfullscreen></iframe>
           <div class="loading-overlay" id="gameLoading">
-            <div class="loading-content">
-              <div class="eyebrow">Gleich geht's los</div>
-              <div class="loading-title" id="loadingTitle">Two Ball Classic</div>
-              <p class="loading-copy">Der Player wird geladen.</p>
-              <div class="loading-track" aria-hidden="true"></div>
-            </div>
+            <div class="loader" role="status" aria-label="Spiel wird geladen"></div>
           </div>
           <div class="load-notice" id="loadNotice" hidden>
             <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
@@ -668,7 +672,6 @@ body.low-effects .game-swipe{display:none}
   const gameArea = document.getElementById("gameArea");
   const gameViewport = document.getElementById("gameViewport");
   const loading = document.getElementById("gameLoading");
-  const loadingTitle = document.getElementById("loadingTitle");
   const gameTitle = document.getElementById("gameTitle");
   const gameBadge = document.getElementById("gameBadge");
   const statusText = document.getElementById("statusText");
@@ -702,6 +705,8 @@ body.low-effects .game-swipe{display:none}
   let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
   let loadTimer = null;
+  let loadingTimer = null;
+  let loadingStartedAt = 0;
   let ytPrankTimers = [];
   let fullscreenFallback = false;
   let fullscreenPending = false;
@@ -855,6 +860,35 @@ body.low-effects .game-swipe{display:none}
   function clearLoadTimer(){
     window.clearTimeout(loadTimer);
     loadTimer = null;
+    window.clearTimeout(loadingTimer);
+    loadingTimer = null;
+  }
+  function showGameLoading(){
+    window.clearTimeout(loadingTimer);
+    loading.hidden = false;
+    loadingStartedAt = Date.now();
+    loadingTimer = window.setTimeout(() => {
+      loading.hidden = true;
+      loadingTimer = null;
+    },3000);
+  }
+  function finishGameLoading(){
+    const elapsed = Date.now() - loadingStartedAt;
+    window.clearTimeout(loadingTimer);
+    loadingTimer = null;
+    if(elapsed >= 3000){
+      loading.hidden = true;
+      return;
+    }
+    const remaining = Math.max(0,500 - elapsed);
+    if(remaining === 0){
+      loading.hidden = true;
+      return;
+    }
+    loadingTimer = window.setTimeout(() => {
+      loading.hidden = true;
+      loadingTimer = null;
+    },remaining);
   }
   function setGame(key){
     const game = games[key];
@@ -868,8 +902,7 @@ body.low-effects .game-swipe{display:none}
     clearYtPrank();
     setSettingsOpen(false);
     loadNotice.hidden = true;
-    loading.hidden = false;
-    loadingTitle.textContent = game.name;
+    showGameLoading();
     gameTitle.textContent = game.name;
     gameBadge.textContent = game.badge;
     gameViewport.setAttribute("aria-busy","true");
@@ -900,7 +933,7 @@ body.low-effects .game-swipe{display:none}
     nextFrame.addEventListener("load",() => {
       if(gameFrame !== nextFrame) return;
       clearLoadTimer();
-      loading.hidden = true;
+      finishGameLoading();
       loadNotice.hidden = true;
       gameViewport.setAttribute("aria-busy","false");
       statusText.textContent = game.name + " · Player geöffnet";
