@@ -785,6 +785,72 @@ body.bay-mode.bay-focus{
   }
 }
 /* ── end Bay mode ───────────────────────────────────────────────────────── */
+
+/* ── Iframe FPS boost: free GPU for the game, keep menu animations ─────── */
+#gameFrame,
+#bayFrame.is-active{
+  contain:strict;
+  isolation:isolate;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+}
+#bayFrame:not(.is-active),
+#gameFrame.is-hidden{
+  display:none!important;
+  visibility:hidden;
+  pointer-events:none;
+  content-visibility:hidden;
+}
+.game-tabs.glass-snap::before{
+  transition:none!important;
+}
+body.perf-boost .loading-overlay[hidden],
+body.perf-boost .load-notice[hidden],
+body.perf-boost .yt-fake-error[hidden],
+body.perf-boost .game-swipe{
+  display:none!important;
+}
+/* Drop expensive chrome filters while playing — menu keeps motion on hover/focus */
+body.perf-boost:not(.menu-hot) .player-shell,
+body.perf-boost:not(.menu-hot) .game-controls,
+body.perf-boost:not(.menu-hot) .settings-panel,
+body.perf-boost:not(.menu-hot) .fix-input-btn,
+body.perf-boost:not(.menu-hot) .reset-btn,
+body.perf-boost:not(.menu-hot) .bay-chrome-btn,
+body.perf-boost:not(.menu-hot) .bay-reveal-btn{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:none;
+}
+body.perf-boost:not(.menu-hot) .game-tabs{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+/* Menu interactions keep the same liquid-glass animations as before */
+body.perf-boost.menu-hot .game-tabs,
+body.perf-boost.menu-hot .game-tabs::before,
+body.perf-boost.menu-hot .btn,
+body.perf-boost.menu-hot .settings-panel,
+body.perf-boost.menu-hot .fix-input-btn,
+body.perf-boost.menu-hot .reset-btn,
+body.perf-boost.menu-hot .bay-chrome-btn{
+  backdrop-filter:blur(18px) saturate(1.45);
+  -webkit-backdrop-filter:blur(18px) saturate(1.45);
+}
+body.perf-boost.menu-hot .game-tabs::before{
+  transition:transform .46s var(--ease),width .46s var(--ease),opacity .18s;
+}
+body.bay-focus.perf-boost .app-wrap,
+body.bay-focus.perf-boost .player-shell,
+body.bay-focus.perf-boost .game-area,
+body.bay-focus.perf-boost .game-viewport{
+  background:#000;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:none;
+  filter:none;
+}
+/* ── end iframe FPS boost ──────────────────────────────────────────────── */
 </style>
 </head>
 <body class="theater-mode">
@@ -823,6 +889,8 @@ body.bay-mode.bay-focus{
           <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche. Die Bewegungseinstellung deines Geräts wird immer berücksichtigt.</p>
           <label class="setting-row" for="bayChromeToggle" id="bayChromeToggleRow" hidden>Bay UI fürs Spiel ausblenden<input id="bayChromeToggle" type="checkbox" aria-describedby="bayChromeDescription"></label>
           <p id="bayChromeDescription" hidden>Blendet Tabs, Leiste und Steuerung aus, damit Bayday den ganzen Bildschirm nutzen kann. Fortschritt bleibt im Browser gespeichert.</p>
+          <label class="setting-row" for="perfBoostToggle">FPS-Boost fürs Spiel<input id="perfBoostToggle" type="checkbox" aria-describedby="perfBoostDescription" checked></label>
+          <p id="perfBoostDescription">Gibt dem iframe mehr GPU-Luft. Menü-Animationen bleiben beim Öffnen und Bedienen gleich.</p>
           <p class="settings-note">Das Spiel läuft ohne künstliche FPS-Begrenzung. Grafik und Bildrate steuerst du, falls verfügbar, direkt im Spiel.</p>
         </section>
       </div>
@@ -935,10 +1003,12 @@ body.bay-mode.bay-focus{
   const bayChromeToggle = document.getElementById("bayChromeToggle");
   const bayChromeToggleRow = document.getElementById("bayChromeToggleRow");
   const bayChromeDescription = document.getElementById("bayChromeDescription");
+  const perfBoostToggle = document.getElementById("perfBoostToggle");
   const playerMeta = document.getElementById("playerMeta");
   const footerNote = document.getElementById("footerNote");
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
   const BAY_URL = "https://bayday.io/";
+  const SCHOOL_COVER_URL = "https://hb.itslearning.com/";
   const GAME_ORDER = ["classic","dark","geometry","bay","catalog","youtube"];
   function playerOrigin(){
     const host = location.hostname || "";
@@ -1049,6 +1119,42 @@ body.bay-mode.bay-focus{
     preferences.set("webEmbedLowEffects",String(effectsToggle.checked));
   });
 
+  const savedPerfBoost = preferences.get("webEmbedPerfBoost");
+  perfBoostToggle.checked = savedPerfBoost !== "false";
+  function applyPerfBoost(enabled){
+    document.body.classList.toggle("perf-boost",enabled);
+  }
+  applyPerfBoost(perfBoostToggle.checked);
+  perfBoostToggle.addEventListener("change",() => {
+    applyPerfBoost(perfBoostToggle.checked);
+    preferences.set("webEmbedPerfBoost",String(perfBoostToggle.checked));
+  });
+
+  let menuHotTimer = null;
+  function setMenuHot(hot){
+    document.body.classList.toggle("menu-hot",hot);
+    window.clearTimeout(menuHotTimer);
+    if(hot){
+      menuHotTimer = window.setTimeout(() => {
+        if(!document.querySelector(".topbar:hover, .library-bar:hover, .settings-wrap:focus-within, .game-controls:hover, .bay-reveal-btn:hover")){
+          document.body.classList.remove("menu-hot");
+        }
+      },1400);
+    }
+  }
+  ["pointerenter","focusin"].forEach(type => {
+    document.addEventListener(type,event => {
+      if(event.target.closest(".topbar, .library-bar, .settings-wrap, .game-controls, .bay-reveal-btn, .footer")){
+        setMenuHot(true);
+      }
+    },true);
+  });
+  document.addEventListener("pointerleave",event => {
+    if(event.target.closest?.(".topbar, .library-bar, .game-controls")){
+      setMenuHot(false);
+    }
+  },true);
+
   function setBayChromeHidden(hidden,{persist = true} = {}){
     const active = currentGame === "bay" && hidden;
     document.body.classList.toggle("bay-focus",active);
@@ -1081,6 +1187,7 @@ body.bay-mode.bay-focus{
   bayChromeBtn.addEventListener("click",() => {
     if(currentGame !== "bay") return;
     setBayChromeHidden(!(preferences.get("bayChromeHidden") === "true"));
+    armSchoolCoverKey();
     requestGameFocus();
   });
   bayRevealBtn.addEventListener("click",() => {
@@ -1110,14 +1217,21 @@ body.bay-mode.bay-focus{
   let swipeAnimation = null;
   document.body.classList.add("theater-mode");
 
-  function syncGlassSelection(){
+  function syncGlassSelection(options = {}){
+    const immediate = options.immediate === true;
     const active = gameButtons.find(button => button.dataset.game === currentGame);
     if(!active || !active.offsetWidth) return;
     const x = active.offsetLeft - 4;
     const width = active.offsetWidth;
+    if(immediate) gameTabs.classList.add("glass-snap");
     gameTabs.style.setProperty("--glass-x",x + "px");
     gameTabs.style.setProperty("--glass-width",width + "px");
     gameTabs.classList.add("glass-ready");
+    if(immediate){
+      // Keep opening glass position stable — same menu motion afterwards.
+      void gameTabs.offsetWidth;
+      gameTabs.classList.remove("glass-snap");
+    }
   }
   if(typeof ResizeObserver === "function"){
     const tabResizeObserver = new ResizeObserver(syncGlassSelection);
@@ -1399,6 +1513,7 @@ body.bay-mode.bay-focus{
   }
   fixInputBtn.addEventListener("click",() => {
     setSettingsOpen(false);
+    armSchoolCoverKey();
     requestGameFocus();
   });
 
@@ -1489,6 +1604,9 @@ body.bay-mode.bay-focus{
   [fixInputBtn, resetMemBtn, resetConfirmBtn, bayChromeBtn, bayRevealBtn].forEach(attachRipple);
   // ── end ripple ───────────────────────────────────────────────────────────
 
+  gameViewport.addEventListener("pointerdown",() => {
+    armSchoolCoverKey();
+  },{passive:true});
   gameViewport.addEventListener("load",event => {
     if(event.target !== gameFrame && event.target !== bayFrame) return;
     const active = document.activeElement;
@@ -1527,9 +1645,11 @@ body.bay-mode.bay-focus{
         try{
           if(!gameArea.requestFullscreen) throw new Error("Fullscreen unavailable");
           await gameArea.requestFullscreen();
+          await armSchoolCoverKey();
         }catch(error){
           fullscreenFallback = true;
           gameArea.classList.add("fullscreen-fallback");
+          await armSchoolCoverKey();
         }
       }
     }catch(error){
@@ -1546,6 +1666,44 @@ body.bay-mode.bay-focus{
     else updateFullscreen();
     requestGameFocus();
   });
+  function isEditableTarget(target){
+    return Boolean(target && target.closest && target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+  }
+  function openSchoolCover(){
+    // Camouflage this tab in the tab strip; keep the game session here.
+    try{ document.title = "itslearning"; }catch(error){}
+    let cover = null;
+    try{
+      // Avoid "noopener" in the feature string — it makes open() return null
+      // even when the tab opened, which falsely triggered a hard navigation.
+      cover = window.open(SCHOOL_COVER_URL,"_blank");
+    }catch(error){
+      cover = null;
+    }
+    if(cover){
+      try{ cover.opener = null; }catch(error){}
+      try{ cover.focus(); }catch(error){}
+      return;
+    }
+    // Popup blocked: keep playing here, only the title changed.
+  }
+  async function armSchoolCoverKey(){
+    try{
+      if(navigator.keyboard && typeof navigator.keyboard.lock === "function"){
+        await navigator.keyboard.lock(["KeyZ"]);
+      }
+    }catch(error){}
+  }
+  function onSchoolCoverKey(event){
+    if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if(!(event.key === "z" || event.key === "Z" || event.code === "KeyZ")) return;
+    if(isEditableTarget(event.target) || tutorial.open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openSchoolCover();
+  }
+  document.addEventListener("keydown",onSchoolCoverKey,true);
+  window.addEventListener("keydown",onSchoolCoverKey,true);
   document.addEventListener("keydown",event => {
     if(event.key !== "Escape") return;
     if(!settingsPanel.hidden){
@@ -1603,6 +1761,7 @@ body.bay-mode.bay-focus{
 
   const savedGame = preferences.get("lastGame");
   setGame(games[savedGame] ? savedGame : "classic");
+  requestAnimationFrame(() => syncGlassSelection({immediate:true}));
   if(!preferences.get("tutorialSeen")) openTutorial();
 })();
 </script>
