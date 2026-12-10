@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101113">
-<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash, Two Player Games und YouTube ohne Werbung. Kinomodus ist immer an.">
+<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash, Bayday, Two Player Games und YouTube ohne Werbung. Kinomodus ist immer an.">
 <title>Two Ball — Arcade</title>
 <style>
 :root{
@@ -22,6 +22,10 @@
   --green:#8dd5ae;
   --radius:16px;
   --ease:cubic-bezier(.2,.8,.2,1);
+  --btn-radius:9px;
+  --glass-fill:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,189,105,.08));
+  --glass-border:rgba(255,255,255,.18);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 28px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden}
@@ -557,6 +561,230 @@ body.low-effects .game-swipe{display:none}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .game-swipe{display:none}
 }
+
+/* ── Bay mode: black / white squared liquid glass ───────────────────────── */
+body.bay-mode{
+  color-scheme:dark;
+  --bg:#050506;
+  --surface:rgba(14,14,16,.72);
+  --raised:rgba(255,255,255,.06);
+  --text:#f5f5f5;
+  --muted:#9a9a9e;
+  --line:rgba(255,255,255,.14);
+  --accent:#ffffff;
+  --accent-ink:#0a0a0b;
+  --active:rgba(255,255,255,.12);
+  --green:#d8d8d8;
+  --radius:12px;
+  --btn-radius:8px;
+  --glass-fill:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 46%,rgba(255,255,255,.08));
+  --glass-border:rgba(255,255,255,.22);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.35),0 10px 36px rgba(0,0,0,.45);
+}
+body.bay-mode,body.bay-mode.light-theme{
+  background:
+    radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.08),transparent 55%),
+    linear-gradient(180deg,#111114 0%,#050506 48%,#000 100%);
+}
+body.bay-mode .brand-mark{
+  border-radius:8px;
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.2);
+}
+body.bay-mode .brand-mark::before{background:#fff}
+body.bay-mode .brand-mark::after{background:#111;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+body.bay-mode .btn,
+body.bay-mode .game-tab,
+body.bay-mode .fix-input-btn,
+body.bay-mode .reset-btn,
+body.bay-mode .reset-confirm-btn,
+body.bay-mode .bay-chrome-btn,
+body.bay-mode .bay-reveal-btn{
+  border-radius:var(--btn-radius);
+}
+body.bay-mode .btn,
+body.bay-mode .settings-panel,
+body.bay-mode .game-tabs,
+body.bay-mode .player-shell,
+body.bay-mode .game-controls,
+body.bay-mode .load-notice,
+body.bay-mode .modal,
+body.bay-mode .reset-dialog{
+  border:1px solid var(--glass-border);
+  background:var(--glass-fill),rgba(10,10,12,.55);
+  box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(22px) saturate(1.45);
+  -webkit-backdrop-filter:blur(22px) saturate(1.45);
+}
+body.bay-mode .game-tabs{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),
+    rgba(8,8,10,.45);
+  border-radius:10px;
+  padding:5px;
+}
+body.bay-mode .game-tabs::before{
+  border-radius:7px;
+  border-color:rgba(255,255,255,.34);
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 48%,rgba(255,255,255,.16)),
+    rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(0,0,0,.35);
+}
+body.bay-mode .game-tab{
+  color:rgba(245,245,245,.58);
+  border-radius:7px;
+}
+body.bay-mode .game-tab.active,
+body.bay-mode .game-tabs.glass-ready .game-tab.active{
+  color:#fff;
+}
+body.bay-mode .game-tab.active .tab-index{color:#fff}
+body.bay-mode .primary{
+  background:linear-gradient(160deg,#fff,#d8d8d8);
+  border-color:#fff;
+  color:#0a0a0b;
+}
+body.bay-mode .fix-input-btn,
+body.bay-mode .reset-btn,
+body.bay-mode .bay-chrome-btn{
+  border-radius:var(--btn-radius);
+  border-color:var(--glass-border);
+  background:var(--glass-fill),rgba(255,255,255,.05);
+  box-shadow:var(--glass-shadow);
+  color:#f5f5f5;
+}
+body.bay-mode .fix-input-btn::before,
+body.bay-mode .reset-btn::before,
+body.bay-mode .bay-chrome-btn::before{
+  background:linear-gradient(130deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 50%);
+}
+body.bay-mode .reset-btn,
+body.bay-mode .reset-confirm-btn{
+  border-color:rgba(255,255,255,.24);
+  color:#fff;
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),
+    rgba(0,0,0,.35);
+}
+body.bay-mode .player-shell{
+  border-radius:12px;
+  overflow:hidden;
+}
+body.bay-mode .game-area,
+body.bay-mode .game-viewport,
+body.bay-mode #gameFrame,
+body.bay-mode #bayFrame{
+  background:#000;
+}
+body.bay-mode .status-dot,
+body.bay-mode .status-dot.ready{background:#fff}
+body.bay-mode .edition,
+body.bay-mode .library-caption,
+body.bay-mode .player-meta{color:rgba(255,255,255,.45);letter-spacing:1.6px}
+body.bay-mode .game-badge{
+  color:#0a0a0b;
+  background:#fff;
+  border-color:#fff;
+  border-radius:4px;
+}
+body.bay-mode .loading-overlay{background:#000}
+body.bay-mode .loader{border-color:#fff}
+.bay-chrome-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:var(--btn-radius);
+  border:1px solid var(--line);
+  background:var(--surface);
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+  overflow:hidden;
+  isolation:isolate;
+}
+.bay-chrome-btn[hidden]{display:none!important}
+.bay-reveal-btn{
+  position:fixed;
+  z-index:40;
+  right:max(14px,env(safe-area-inset-right));
+  top:max(14px,env(safe-area-inset-top));
+  min-height:44px;
+  padding:10px 14px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.28);
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06)),
+    rgba(8,8,10,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(0,0,0,.45);
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  color:#fff;
+  font-size:12px;
+  font-weight:650;
+}
+.bay-reveal-btn[hidden]{display:none!important}
+#bayFrame{
+  position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000;
+}
+#bayFrame.is-active{display:block}
+#gameFrame.is-hidden{display:none}
+body.bay-focus .topbar,
+body.bay-focus .library-bar,
+body.bay-focus .game-controls,
+body.bay-focus .footer{
+  display:none!important;
+}
+body.bay-focus .app-wrap{
+  max-width:none;
+  padding:0;
+  gap:0;
+}
+body.bay-focus .main{gap:0}
+body.bay-focus .player-shell,
+body.bay-focus .game-area,
+body.bay-focus .game-viewport{
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#000;
+}
+body.bay-focus .player-heading{display:none}
+body.bay-mode.bay-focus{
+  background:#000;
+}
+@media(hover:hover) and (pointer:fine){
+  body.bay-mode .btn:not(.primary):hover,
+  body.bay-mode .bay-chrome-btn:hover,
+  body.bay-mode .fix-input-btn:hover,
+  body.bay-mode .reset-btn:hover{
+    background:
+      linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),
+      rgba(255,255,255,.08);
+    border-color:rgba(255,255,255,.34);
+  }
+  body.bay-mode .game-tab:not(.active):hover{
+    background:rgba(255,255,255,.06);
+    color:#fff;
+  }
+}
+@supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+  body.bay-mode .btn,
+  body.bay-mode .settings-panel,
+  body.bay-mode .game-tabs,
+  body.bay-mode .player-shell,
+  body.bay-mode .game-controls,
+  body.bay-mode .bay-reveal-btn{
+    background:rgba(18,18,20,.92);
+  }
+}
+/* ── end Bay mode ───────────────────────────────────────────────────────── */
 </style>
 </head>
 <body class="theater-mode">
@@ -568,8 +796,14 @@ body.low-effects .game-swipe{display:none}
   <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
   <symbol id="icon-theater" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h12v6H6z"/></symbol>
   <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 9 7-0.3.9-1.2 2.3-2.6 3.5M6.1 6.1C4.2 7.5 3 9.3 3 12c0 2.5 4 7 9 7 1.4 0 2.7-.3 3.9-.8"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 <a href="#gameArea" class="skip-link">Zum Spielbereich springen</a>
+<button type="button" class="bay-reveal-btn ripple-host" id="bayRevealBtn" hidden aria-label="Bay Oberfläche wieder einblenden">
+  <svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg>
+  <span>UI einblenden</span>
+</button>
 <div class="app-wrap">
   <header class="topbar">
     <div class="brand" aria-label="Two Ball">
@@ -577,7 +811,7 @@ body.low-effects .game-swipe{display:none}
       <div class="brand-name">Two Ball</div>
     </div>
     <div class="top-actions">
-      <span class="edition">Fünf Bereiche. Ein Player.</span>
+      <span class="edition" id="editionLabel">Sechs Bereiche. Ein Player.</span>
       <div class="settings-wrap">
         <button type="button" class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
@@ -587,6 +821,8 @@ body.low-effects .game-swipe{display:none}
           <h2 id="settingsTitle">Weniger Ablenkung.</h2>
           <label class="setting-row" for="effectsToggle">Oberflächen-Effekte reduzieren<input id="effectsToggle" type="checkbox" aria-describedby="effectsDescription"></label>
           <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche. Die Bewegungseinstellung deines Geräts wird immer berücksichtigt.</p>
+          <label class="setting-row" for="bayChromeToggle" id="bayChromeToggleRow" hidden>Bay UI fürs Spiel ausblenden<input id="bayChromeToggle" type="checkbox" aria-describedby="bayChromeDescription"></label>
+          <p id="bayChromeDescription" hidden>Blendet Tabs, Leiste und Steuerung aus, damit Bayday den ganzen Bildschirm nutzen kann. Fortschritt bleibt im Browser gespeichert.</p>
           <p class="settings-note">Das Spiel läuft ohne künstliche FPS-Begrenzung. Grafik und Bildrate steuerst du, falls verfügbar, direkt im Spiel.</p>
         </section>
       </div>
@@ -599,19 +835,21 @@ body.low-effects .game-swipe{display:none}
         <button type="button" class="game-tab active" id="classicBtn" data-game="classic" aria-pressed="true"><span class="tab-index" aria-hidden="true">01</span> Two Ball Classic</button>
         <button type="button" class="game-tab" id="darkBtn" data-game="dark" aria-pressed="false"><span class="tab-index" aria-hidden="true">02</span> Two Ball Dark</button>
         <button type="button" class="game-tab" id="geometryBtn" data-game="geometry" aria-pressed="false"><span class="tab-index" aria-hidden="true">03</span> Geometry Dash</button>
-        <button type="button" class="game-tab" id="catalogBtn" data-game="catalog" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Two player games ad free</button>
-        <button type="button" class="game-tab" id="youtubeBtn" data-game="youtube" aria-pressed="false"><span class="tab-index" aria-hidden="true">05</span> ad free yt</button>
+        <button type="button" class="game-tab" id="bayBtn" data-game="bay" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Bay</button>
+        <button type="button" class="game-tab" id="catalogBtn" data-game="catalog" aria-pressed="false"><span class="tab-index" aria-hidden="true">05</span> Two player games ad free</button>
+        <button type="button" class="game-tab" id="youtubeBtn" data-game="youtube" aria-pressed="false"><span class="tab-index" aria-hidden="true">06</span> ad free yt</button>
       </nav>
       <span class="library-caption">Spiel auswählen & loslegen</span>
     </div>
     <div class="player-shell">
       <section class="game-area" id="gameArea" aria-labelledby="gameTitle" tabindex="-1">
         <div class="player-heading">
-          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 05</span><h1 id="gameTitle">Two Ball Classic</h1></div>
-          <span class="player-meta">ARCADE / WEB PLAYER</span>
+          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 06</span><h1 id="gameTitle">Two Ball Classic</h1></div>
+          <span class="player-meta" id="playerMeta">ARCADE / WEB PLAYER</span>
         </div>
         <div class="game-viewport" id="gameViewport" aria-busy="true">
-          <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad" allowfullscreen></iframe>
+          <iframe id="bayFrame" title="Bayday Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="loading-overlay" id="gameLoading">
             <div class="loader" role="status" aria-label="Spiel wird geladen"></div>
           </div>
@@ -633,6 +871,10 @@ body.low-effects .game-swipe{display:none}
         <div class="game-controls">
           <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
           <div class="controls-right" role="group" aria-label="Spielsteuerung">
+            <button type="button" class="bay-chrome-btn ripple-host" id="bayChromeBtn" hidden aria-pressed="false" aria-label="Bay Oberfläche fürs Spiel ausblenden" title="UI ausblenden">
+              <svg class="icon" aria-hidden="true"><use href="#icon-eye-off"/></svg>
+              <span>UI ausblenden</span>
+            </button>
             <button type="button" class="btn" id="restartBtn" aria-label="Aktuelles Spiel neu starten"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg>Neustart</button>
             <button type="button" class="btn" id="fullscreenBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg><span class="fs-label">Vollbild</span></button>
           </div>
@@ -640,7 +882,7 @@ body.low-effects .game-swipe{display:none}
       </section>
     </div>
   </main>
-  <footer class="footer"><span>Dein nächster Highscore wartet.</span><button type="button" id="helpBtn">Über den Player</button></footer>
+  <footer class="footer"><span id="footerNote">Dein nächster Highscore wartet.</span><button type="button" id="helpBtn">Über den Player</button></footer>
 </div>
 <!-- Reset Memory confirm dialog -->
 <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogDesc">
@@ -660,6 +902,7 @@ body.low-effects .game-swipe{display:none}
   <p id="tutorialDesc">Wähle ein Spiel, klick in den Player und starte deine nächste Runde.</p>
   <ul>
     <li>Dein Spiel, dein Tempo.<br><span>Die Steuerung findest du im jeweiligen Spielmenü.</span></li>
+    <li>Bay speichert Fortschritt im Browser.<br><span>Der Bay-Tab bleibt geladen, wenn du wechselst. Über „UI ausblenden“ verschwindet die Arcade-Oberfläche fürs Spiel.</span></li>
     <li>Kinomodus ist immer an.<br><span>Vollbild vergrößert die Fläche noch einmal. Zurück geht es in den Kinomodus.</span></li>
     <li>Ohne künstliche Limits.<br><span>Die Spiele stammen von externen Anbietern. Verfügbarkeit, Ladezeit und FPS hängen vom Spiel und deinem Gerät ab.</span></li>
   </ul>
@@ -686,7 +929,17 @@ body.low-effects .game-swipe{display:none}
   const fullscreenBtn = document.getElementById("fullscreenBtn");
   const tutorial = document.getElementById("tutorial");
   const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
+  const bayFrame = document.getElementById("bayFrame");
+  const bayChromeBtn = document.getElementById("bayChromeBtn");
+  const bayRevealBtn = document.getElementById("bayRevealBtn");
+  const bayChromeToggle = document.getElementById("bayChromeToggle");
+  const bayChromeToggleRow = document.getElementById("bayChromeToggleRow");
+  const bayChromeDescription = document.getElementById("bayChromeDescription");
+  const playerMeta = document.getElementById("playerMeta");
+  const footerNote = document.getElementById("footerNote");
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
+  const BAY_URL = "https://bayday.io/";
+  const GAME_ORDER = ["classic","dark","geometry","bay","catalog","youtube"];
   function playerOrigin(){
     const host = location.hostname || "";
     const sameOriginProxy = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
@@ -696,15 +949,18 @@ body.low-effects .game-swipe{display:none}
     return playerOrigin() + "/api/adfree?url=" + encodeURIComponent(target);
   }
   const games = {
-    classic:{name:"Two Ball Classic",badge:"01 / 05",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
-    dark:{name:"Two Ball Dark",badge:"02 / 05",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
-    geometry:{name:"Geometry Dash",badge:"03 / 05",url:"https://challengerush.com",loadingDuration:10000},
-    catalog:{name:"Two player games ad free",badge:"04 / 05",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"},
-    youtube:{name:"ad free yt",badge:"05 / 05",url:"about:blank",direct:"https://www.youtube.com/shorts"}
+    classic:{name:"Two Ball Classic",badge:"01 / 06",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
+    dark:{name:"Two Ball Dark",badge:"02 / 06",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
+    geometry:{name:"Geometry Dash",badge:"03 / 06",url:"https://challengerush.com",loadingDuration:10000},
+    bay:{name:"Bay",badge:"04 / 06",url:BAY_URL,direct:BAY_URL,persist:true,meta:"BAYDAY / LIQUID GLASS",footer:"Bay Fortschritt bleibt im Browser."},
+    catalog:{name:"Two player games ad free",badge:"05 / 06",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"},
+    youtube:{name:"ad free yt",badge:"06 / 06",url:"about:blank",direct:"https://www.youtube.com/shorts"}
   };
   let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
   let geometryDashOpened = false;
+  let bayBooted = false;
+  let bayReady = false;
   let loadTimer = null;
   let loadingTimer = null;
   let loadingStartedAt = 0;
@@ -763,8 +1019,9 @@ body.low-effects .game-swipe{display:none}
 
   function applyTheme(isLight){
     document.body.classList.toggle("light-theme",isLight);
-    document.documentElement.style.colorScheme = isLight ? "light" : "dark";
-    document.querySelector('meta[name="theme-color"]').content = isLight ? "#eae9e5" : "#101113";
+    document.documentElement.style.colorScheme = (isLight && currentGame !== "bay") ? "light" : "dark";
+    document.querySelector('meta[name="theme-color"]').content =
+      currentGame === "bay" ? "#050506" : (isLight ? "#eae9e5" : "#101113");
     const label = isLight ? "Dunkelmodus einschalten" : "Hellmodus einschalten";
     themeBtn.setAttribute("aria-label",label);
     themeBtn.setAttribute("title",label);
@@ -791,6 +1048,46 @@ body.low-effects .game-swipe{display:none}
     document.body.classList.toggle("low-effects",effectsToggle.checked);
     preferences.set("webEmbedLowEffects",String(effectsToggle.checked));
   });
+
+  function setBayChromeHidden(hidden,{persist = true} = {}){
+    const active = currentGame === "bay" && hidden;
+    document.body.classList.toggle("bay-focus",active);
+    bayChromeToggle.checked = hidden;
+    bayChromeBtn.setAttribute("aria-pressed",String(hidden));
+    bayChromeBtn.querySelector("span").textContent = hidden ? "UI einblenden" : "UI ausblenden";
+    bayChromeBtn.querySelector("use").setAttribute("href",hidden ? "#icon-eye" : "#icon-eye-off");
+    bayRevealBtn.hidden = !active;
+    if(persist) preferences.set("bayChromeHidden",String(hidden));
+    requestAnimationFrame(syncGlassSelection);
+  }
+  function syncBayChromeControls(isBay){
+    bayChromeBtn.hidden = !isBay;
+    bayChromeToggleRow.hidden = !isBay;
+    bayChromeDescription.hidden = !isBay;
+    if(!isBay){
+      document.body.classList.remove("bay-focus");
+      bayRevealBtn.hidden = true;
+    }else{
+      setBayChromeHidden(preferences.get("bayChromeHidden") === "true",{persist:false});
+    }
+  }
+  bayChromeToggle.checked = preferences.get("bayChromeHidden") === "true";
+  bayChromeToggle.addEventListener("change",() => {
+    if(currentGame !== "bay") return;
+    setBayChromeHidden(bayChromeToggle.checked);
+    setSettingsOpen(false);
+    requestGameFocus();
+  });
+  bayChromeBtn.addEventListener("click",() => {
+    if(currentGame !== "bay") return;
+    setBayChromeHidden(!(preferences.get("bayChromeHidden") === "true"));
+    requestGameFocus();
+  });
+  bayRevealBtn.addEventListener("click",() => {
+    setBayChromeHidden(false);
+    bayChromeBtn.focus();
+  });
+
   function setSettingsOpen(open,restoreFocus = false){
     settingsPanel.hidden = !open;
     settingsBtn.setAttribute("aria-expanded",String(open));
@@ -891,13 +1188,54 @@ body.low-effects .game-swipe{display:none}
       loadingTimer = null;
     },remaining);
   }
-  function setGame(key){
+  function markBaySession(note){
+    try{
+      preferences.set("bayLastOpen",String(Date.now()));
+      preferences.set("baySessionNote",note || "active");
+      const visits = Number(preferences.get("bayVisitCount") || "0") || 0;
+      preferences.set("bayVisitCount",String(visits + 1));
+    }catch(error){}
+  }
+  function showBayFrame(active){
+    bayFrame.classList.toggle("is-active",active);
+    gameFrame.classList.toggle("is-hidden",active);
+    document.body.classList.toggle("bay-mode",active);
+    document.querySelector('meta[name="theme-color"]').content = active
+      ? "#050506"
+      : (document.body.classList.contains("light-theme") ? "#eae9e5" : "#101113");
+    syncBayChromeControls(active);
+  }
+  function ensureBayFrame({forceReload = false} = {}){
+    if(forceReload || !bayBooted){
+      bayReady = false;
+      bayBooted = true;
+      bayFrame.src = BAY_URL;
+      markBaySession(forceReload ? "reload" : "boot");
+      return false;
+    }
+    return bayReady;
+  }
+  bayFrame.addEventListener("load",() => {
+    if(!bayBooted || !bayFrame.src || bayFrame.src === "about:blank") return;
+    bayReady = true;
+    preferences.set("bayProgressHint","Bay speichert Fortschritt in diesem Browser.");
+    if(currentGame !== "bay") return;
+    clearLoadTimer();
+    finishGameLoading(700);
+    loadNotice.hidden = true;
+    gameViewport.setAttribute("aria-busy","false");
+    statusText.textContent = "Bay · Fortschritt wird lokal gespeichert";
+    statusDot.classList.add("ready");
+  });
+
+  function setGame(key,{forceBayReload = false} = {}){
     const game = games[key];
     if(!game) return;
-    const previousIndex = gameButtons.findIndex(button => button.dataset.game === currentGame);
-    const nextIndex = gameButtons.findIndex(button => button.dataset.game === key);
+    const previousIndex = Math.max(0,GAME_ORDER.indexOf(currentGame));
+    const nextIndex = Math.max(0,GAME_ORDER.indexOf(key));
     const switching = key !== currentGame;
     currentGame = key;
+    preferences.set("lastGame",key);
     gameArea.classList.toggle("catalog-focus", key === "catalog");
     clearLoadTimer();
     clearYtPrank();
@@ -907,9 +1245,10 @@ body.low-effects .game-swipe{display:none}
     if(key === "geometry") geometryDashOpened = true;
     const loadingDuration = firstGeometryLoad ? game.loadingDuration || 3000 : 3000;
     const minimumLoadingDuration = firstGeometryLoad ? game.loadingDuration || 500 : 500;
-    showGameLoading(loadingDuration);
     gameTitle.textContent = game.name;
     gameBadge.textContent = game.badge;
+    playerMeta.textContent = game.meta || "ARCADE / WEB PLAYER";
+    footerNote.textContent = game.footer || "Dein nächster Highscore wartet.";
     gameViewport.setAttribute("aria-busy","true");
     statusText.textContent = game.name + " wird geladen …";
     statusDot.classList.remove("ready");
@@ -922,10 +1261,37 @@ body.low-effects .game-swipe{display:none}
     syncGlassSelection();
     if(switching) animateGameSwitch(nextIndex - previousIndex);
     else stopSwipe();
+
+    if(key === "bay"){
+      showBayFrame(true);
+      const alreadyReady = ensureBayFrame({forceReload:forceBayReload});
+      if(alreadyReady && !forceBayReload){
+        loading.hidden = true;
+        gameViewport.setAttribute("aria-busy","false");
+        statusText.textContent = "Bay · Session fortgesetzt · Fortschritt lokal";
+        statusDot.classList.add("ready");
+        markBaySession("resume");
+        requestGameFocus();
+        return;
+      }
+      showGameLoading(Math.max(loadingDuration,4500));
+      loadTimer = window.setTimeout(() => {
+        loadTimer = null;
+        if(currentGame !== "bay") return;
+        loading.hidden = true;
+        loadNotice.hidden = false;
+        gameViewport.setAttribute("aria-busy","false");
+        statusText.textContent = "Warte auf Bay … Fortschritt bleibt im Browser.";
+      },20000);
+      return;
+    }
+
+    showBayFrame(false);
+    showGameLoading(loadingDuration);
     const nextFrame = document.createElement("iframe");
     nextFrame.id = "gameFrame";
     nextFrame.title = game.name + " Spiel";
-    nextFrame.setAttribute("allow","fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture");
+    nextFrame.setAttribute("allow","fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad");
     nextFrame.setAttribute("allowfullscreen","");
     if(key === "youtube"){
       nextFrame.src = "about:blank";
@@ -961,7 +1327,10 @@ body.low-effects .game-swipe{display:none}
       if(button.dataset.game !== currentGame) setGame(button.dataset.game);
     });
   });
-  document.getElementById("restartBtn").addEventListener("click",() => setGame(currentGame));
+  document.getElementById("restartBtn").addEventListener("click",() => {
+    if(currentGame === "bay") setGame("bay",{forceBayReload:true});
+    else setGame(currentGame);
+  });
   document.getElementById("dismissNotice").addEventListener("click",() => {
     loadNotice.hidden = true;
     document.getElementById("restartBtn").focus();
@@ -1003,12 +1372,16 @@ body.low-effects .game-swipe{display:none}
   controls.prepend(resetMemBtn);
   // ── end button creation ─────────────────────────────────────────────────
 
+  function activePlayFrame(){
+    return currentGame === "bay" ? bayFrame : gameFrame;
+  }
   function cancelGameFocus(){
     if(focusAnimationFrame !== null) cancelAnimationFrame(focusAnimationFrame);
     focusAnimationFrame = null;
   }
   function focusGameFrame(frame){
-    if(frame !== gameFrame || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
+    const expected = activePlayFrame();
+    if(frame !== expected || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
     frame.focus({preventScroll:true});
     try{
       if(frame.contentWindow) frame.contentWindow.focus();
@@ -1016,7 +1389,7 @@ body.low-effects .game-swipe{display:none}
   }
   function requestGameFocus(){
     cancelGameFocus();
-    const frame = gameFrame;
+    const frame = activePlayFrame();
     focusGameFrame(frame);
     focusAnimationFrame = requestAnimationFrame(() => {
       focusAnimationFrame = null;
@@ -1069,10 +1442,15 @@ body.low-effects .game-swipe{display:none}
     }catch(e){}
 
     // 5. Close dialog, update status, reload the current game fresh.
+    // Note: Bayday progress lives on bayday.io origin and is not wiped here.
+    // Soft-reload Bay so a fresh session starts in this player.
     resetDialog.close();
     statusText.textContent = "Speicher gelöscht – Neustart …";
     statusDot.classList.remove("ready");
-    window.setTimeout(() => setGame(currentGame), 320);
+    window.setTimeout(() => {
+      if(currentGame === "bay") setGame("bay",{forceBayReload:true});
+      else setGame(currentGame);
+    }, 320);
   });
   // ── end Reset Memory ─────────────────────────────────────────────────────
 
@@ -1106,21 +1484,23 @@ body.low-effects .game-swipe{display:none}
   }
 
   // Ripple targets: all .btn, game tabs, fix-input, reset, confirm.
-  document.querySelectorAll(".btn, .game-tab, .fix-input-btn, .reset-btn, .reset-confirm-btn, .ripple-host").forEach(attachRipple);
+  document.querySelectorAll(".btn, .game-tab, .fix-input-btn, .reset-btn, .reset-confirm-btn, .bay-chrome-btn, .bay-reveal-btn, .ripple-host").forEach(attachRipple);
   // Also attach to dynamically created buttons.
-  [fixInputBtn, resetMemBtn, resetConfirmBtn].forEach(attachRipple);
+  [fixInputBtn, resetMemBtn, resetConfirmBtn, bayChromeBtn, bayRevealBtn].forEach(attachRipple);
   // ── end ripple ───────────────────────────────────────────────────────────
 
   gameViewport.addEventListener("load",event => {
-    if(event.target !== gameFrame) return;
+    if(event.target !== gameFrame && event.target !== bayFrame) return;
     const active = document.activeElement;
     const selectedButton = gameButtons.find(button => button.dataset.game === currentGame);
-    if(active === document.body || active === gameArea || active === gameFrame || active === selectedButton || active === fixInputBtn || active === document.getElementById("restartBtn")){
+    const playFrame = activePlayFrame();
+    if(active === document.body || active === gameArea || active === playFrame || active === selectedButton || active === fixInputBtn || active === document.getElementById("restartBtn") || active === bayChromeBtn){
       requestGameFocus();
     }
   },true);
   document.addEventListener("focusin",event => {
-    if(event.target !== gameFrame && event.target !== gameArea) cancelGameFocus();
+    const playFrame = activePlayFrame();
+    if(event.target !== playFrame && event.target !== gameArea) cancelGameFocus();
   });
 
   function exitFullscreenOnly(){
@@ -1173,6 +1553,11 @@ body.low-effects .game-swipe{display:none}
       event.preventDefault();
       return;
     }
+    if(currentGame === "bay" && document.body.classList.contains("bay-focus")){
+      setBayChromeHidden(false);
+      event.preventDefault();
+      return;
+    }
     if(!fullscreenPending && !document.fullscreenElement && fullscreenFallback){
       exitFullscreenOnly();
       requestGameFocus();
@@ -1195,28 +1580,29 @@ body.low-effects .game-swipe{display:none}
   function updateVisibility(){
     document.body.classList.toggle("page-hidden",document.hidden);
     if(document.hidden){
-      resumeGameFocus = document.activeElement === gameFrame;
+      resumeGameFocus = document.activeElement === activePlayFrame();
       cancelGameFocus();
     }else if(resumeGameFocus){
       resumeGameFocus = false;
-      if(document.activeElement === gameFrame || document.activeElement === document.body) requestGameFocus();
+      if(document.activeElement === activePlayFrame() || document.activeElement === document.body) requestGameFocus();
     }
   }
   document.addEventListener("visibilitychange",updateVisibility);
   window.addEventListener("pagehide",() => {
-    resumeGameFocus = document.activeElement === gameFrame;
+    resumeGameFocus = document.activeElement === activePlayFrame();
     cancelGameFocus();
   });
   window.addEventListener("pageshow",event => {
     if(event.persisted && resumeGameFocus){
       resumeGameFocus = false;
-      if(document.activeElement === gameFrame || document.activeElement === document.body) requestGameFocus();
+      if(document.activeElement === activePlayFrame() || document.activeElement === document.body) requestGameFocus();
     }
   });
   updateVisibility();
   updateFullscreen();
 
-  setGame("classic");
+  const savedGame = preferences.get("lastGame");
+  setGame(games[savedGame] ? savedGame : "classic");
   if(!preferences.get("tutorialSeen")) openTutorial();
 })();
 </script>
