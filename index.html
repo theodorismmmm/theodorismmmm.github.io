@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101113">
-<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash, Bayday, Two Player Games und YouTube ohne Werbung. Kinomodus ist immer an.">
+<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash, Era54 Portal (Bayday, Retakes, CarMania, Turball, TapShot, Dashot, CopChase), Two Player Games und YouTube ohne Werbung.">
 <title>Two Ball — Arcade</title>
 <style>
 :root{
@@ -674,7 +674,8 @@ body.bay-mode .player-shell{
 body.bay-mode .game-area,
 body.bay-mode .game-viewport,
 body.bay-mode #gameFrame,
-body.bay-mode #bayFrame{
+body.bay-mode #bayFrame,
+body.bay-mode #eraFrame{
   background:#000;
 }
 body.bay-mode .status-dot,
@@ -689,7 +690,8 @@ body.bay-mode .game-badge{
   border-radius:4px;
 }
 body.bay-mode .loading-overlay{background:#000}
-body.bay-mode .loader{border-color:#fff}
+body.bay-mode .loader{border-color:#fff;display:none}
+body.bay-mode .era-loader{display:flex}
 .bay-chrome-btn{
   position:relative;
   display:inline-flex;
@@ -730,11 +732,118 @@ body.bay-mode .loader{border-color:#fff}
   font-weight:650;
 }
 .bay-reveal-btn[hidden]{display:none!important}
-#bayFrame{
+#bayFrame,
+#eraFrame{
   position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000;
 }
-#bayFrame.is-active{display:block}
+#bayFrame.is-active,
+#eraFrame.is-active{display:block}
 #gameFrame.is-hidden{display:none}
+.era-loader{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  color:#fff;
+  text-align:center;
+  padding:24px;
+}
+.era-loader-mark{
+  width:min(96px,24vw);
+  height:auto;
+  display:block;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));
+}
+.era-loader-brand{
+  font-size:13px;
+  font-weight:750;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.88);
+}
+.era-loader-name{
+  font-size:clamp(18px,3.2vw,28px);
+  font-weight:750;
+  letter-spacing:-.4px;
+  text-transform:lowercase;
+}
+.era-loader-sub{
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.55);
+}
+.era-portal{
+  position:absolute;inset:0;z-index:3;overflow:auto;
+  padding:18px clamp(14px,2.5vw,28px) 24px;
+  background:
+    radial-gradient(100% 70% at 50% -10%,rgba(255,255,255,.08),transparent 55%),
+    linear-gradient(180deg,#121216 0%,#050506 100%);
+  color:#f5f5f5;
+}
+.era-portal[hidden]{display:none!important}
+.era-portal-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  margin-bottom:18px;flex-wrap:wrap;
+}
+.era-portal-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.era-portal-brand img{width:36px;height:36px;object-fit:contain;flex:none}
+.era-portal-brand h2{font-size:20px;letter-spacing:-.5px;font-weight:750}
+.era-portal-brand p{margin-top:4px;font-size:12px;color:rgba(255,255,255,.55);line-height:1.5;max-width:42ch}
+.era-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));
+  gap:14px;
+}
+.era-card{
+  position:relative;
+  display:flex;flex-direction:column;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:12px;
+  overflow:hidden;
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),
+    rgba(10,10,12,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 28px rgba(0,0,0,.28);
+  text-align:left;
+  color:inherit;
+  min-height:100%;
+  transition:transform .18s var(--ease),border-color .18s,box-shadow .18s;
+}
+.era-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+  .era-card:hover{
+    transform:translateY(-2px);
+    border-color:rgba(255,255,255,.32);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 36px rgba(0,0,0,.38);
+  }
+}
+.era-card-media{
+  position:relative;aspect-ratio:16/9;background:#0a0a0b;overflow:hidden;flex:none;
+}
+.era-card-media img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.era-card-body{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
+.era-card-title{font-size:15px;font-weight:750;letter-spacing:-.2px}
+.era-card-desc{font-size:12px;line-height:1.55;color:rgba(255,255,255,.62);flex:1}
+.era-card-tags{display:flex;flex-wrap:wrap;gap:6px}
+.era-card-tags span{
+  font-size:10px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;
+  padding:5px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.78);
+}
+.era-card-cta{
+  margin-top:4px;align-self:flex-start;
+  min-height:36px;padding:8px 12px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(160deg,#fff,#d8d8d8);
+  color:#0a0a0b;font-size:12px;font-weight:700;
+}
+.era-back-btn{display:none}
+body.era-playing .era-back-btn{display:inline-flex}
+body.era-portal-open .era-back-btn{display:none}
 body.bay-focus .topbar,
 body.bay-focus .library-bar,
 body.bay-focus .game-controls,
@@ -788,13 +897,15 @@ body.bay-mode.bay-focus{
 
 /* ── Iframe FPS boost: free GPU for the game, keep menu animations ─────── */
 #gameFrame,
-#bayFrame.is-active{
+#bayFrame.is-active,
+#eraFrame.is-active{
   contain:strict;
   isolation:isolate;
   transform:translateZ(0);
   backface-visibility:hidden;
 }
 #bayFrame:not(.is-active),
+#eraFrame:not(.is-active),
 #gameFrame.is-hidden{
   display:none!important;
   visibility:hidden;
@@ -877,7 +988,7 @@ body.bay-focus.perf-boost .game-viewport{
       <div class="brand-name">Two Ball</div>
     </div>
     <div class="top-actions">
-      <span class="edition" id="editionLabel">Sechs Bereiche. Ein Player.</span>
+      <span class="edition" id="editionLabel">Arcade + Era54 Portal.</span>
       <div class="settings-wrap">
         <button type="button" class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
@@ -887,8 +998,8 @@ body.bay-focus.perf-boost .game-viewport{
           <h2 id="settingsTitle">Weniger Ablenkung.</h2>
           <label class="setting-row" for="effectsToggle">Oberflächen-Effekte reduzieren<input id="effectsToggle" type="checkbox" aria-describedby="effectsDescription"></label>
           <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche. Die Bewegungseinstellung deines Geräts wird immer berücksichtigt.</p>
-          <label class="setting-row" for="bayChromeToggle" id="bayChromeToggleRow" hidden>Bay UI fürs Spiel ausblenden<input id="bayChromeToggle" type="checkbox" aria-describedby="bayChromeDescription"></label>
-          <p id="bayChromeDescription" hidden>Blendet Tabs, Leiste und Steuerung aus, damit Bayday den ganzen Bildschirm nutzen kann. Fortschritt bleibt im Browser gespeichert.</p>
+          <label class="setting-row" for="bayChromeToggle" id="bayChromeToggleRow" hidden>Era54 UI fürs Spiel ausblenden<input id="bayChromeToggle" type="checkbox" aria-describedby="bayChromeDescription"></label>
+          <p id="bayChromeDescription" hidden>Blendet Tabs, Leiste und Steuerung aus, damit Era54-Spiele den ganzen Bildschirm nutzen können. Browser-Fortschritt bleibt beim jeweiligen Spiel.</p>
           <label class="setting-row" for="perfBoostToggle">FPS-Boost fürs Spiel<input id="perfBoostToggle" type="checkbox" aria-describedby="perfBoostDescription" checked></label>
           <p id="perfBoostDescription">Gibt dem iframe mehr GPU-Luft. Menü-Animationen bleiben beim Öffnen und Bedienen gleich.</p>
           <p class="settings-note">Das Spiel läuft ohne künstliche FPS-Begrenzung. Grafik und Bildrate steuerst du, falls verfügbar, direkt im Spiel.</p>
@@ -903,7 +1014,7 @@ body.bay-focus.perf-boost .game-viewport{
         <button type="button" class="game-tab active" id="classicBtn" data-game="classic" aria-pressed="true"><span class="tab-index" aria-hidden="true">01</span> Two Ball Classic</button>
         <button type="button" class="game-tab" id="darkBtn" data-game="dark" aria-pressed="false"><span class="tab-index" aria-hidden="true">02</span> Two Ball Dark</button>
         <button type="button" class="game-tab" id="geometryBtn" data-game="geometry" aria-pressed="false"><span class="tab-index" aria-hidden="true">03</span> Geometry Dash</button>
-        <button type="button" class="game-tab" id="bayBtn" data-game="bay" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Bay</button>
+        <button type="button" class="game-tab" id="era54Btn" data-game="era54" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Era54</button>
         <button type="button" class="game-tab" id="catalogBtn" data-game="catalog" aria-pressed="false"><span class="tab-index" aria-hidden="true">05</span> Two player games ad free</button>
         <button type="button" class="game-tab" id="youtubeBtn" data-game="youtube" aria-pressed="false"><span class="tab-index" aria-hidden="true">06</span> ad free yt</button>
       </nav>
@@ -918,8 +1029,27 @@ body.bay-focus.perf-boost .game-viewport{
         <div class="game-viewport" id="gameViewport" aria-busy="true">
           <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad" allowfullscreen></iframe>
           <iframe id="bayFrame" title="Bayday Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="eraFrame" title="Era54 Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="era-portal" id="eraPortal" hidden>
+            <div class="era-portal-head">
+              <div class="era-portal-brand">
+                <img src="https://era54.com/assets/brand/era54-mark.png" width="36" height="36" alt="Era54">
+                <div>
+                  <h2>Era54 Portal</h2>
+                  <p>Sieben Browser-Spiele von Era54. Listings laut Publisher-Angaben — Play öffnet das Spiel im Player.</p>
+                </div>
+              </div>
+            </div>
+            <div class="era-grid" id="eraGrid" role="list"></div>
+          </div>
           <div class="loading-overlay" id="gameLoading">
             <div class="loader" role="status" aria-label="Spiel wird geladen"></div>
+            <div class="era-loader" id="eraLoader" aria-live="polite">
+              <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="96" height="96" alt="Era54">
+              <div class="era-loader-brand">Era54</div>
+              <div class="era-loader-name" id="eraLoaderName">era54</div>
+              <div class="era-loader-sub" id="eraLoaderSub">Loading</div>
+            </div>
           </div>
           <div class="load-notice" id="loadNotice" hidden>
             <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
@@ -939,7 +1069,10 @@ body.bay-focus.perf-boost .game-viewport{
         <div class="game-controls">
           <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
           <div class="controls-right" role="group" aria-label="Spielsteuerung">
-            <button type="button" class="bay-chrome-btn ripple-host" id="bayChromeBtn" hidden aria-pressed="false" aria-label="Bay Oberfläche fürs Spiel ausblenden" title="UI ausblenden">
+            <button type="button" class="bay-chrome-btn ripple-host era-back-btn" id="eraBackBtn" hidden aria-label="Zurück zum Era54 Portal">
+              <span>← Portal</span>
+            </button>
+            <button type="button" class="bay-chrome-btn ripple-host" id="bayChromeBtn" hidden aria-pressed="false" aria-label="Era54 Oberfläche fürs Spiel ausblenden" title="UI ausblenden">
               <svg class="icon" aria-hidden="true"><use href="#icon-eye-off"/></svg>
               <span>UI ausblenden</span>
             </button>
@@ -970,7 +1103,7 @@ body.bay-focus.perf-boost .game-viewport{
   <p id="tutorialDesc">Wähle ein Spiel, klick in den Player und starte deine nächste Runde.</p>
   <ul>
     <li>Dein Spiel, dein Tempo.<br><span>Die Steuerung findest du im jeweiligen Spielmenü.</span></li>
-    <li>Bay speichert Fortschritt im Browser.<br><span>Der Bay-Tab bleibt geladen, wenn du wechselst. Über „UI ausblenden“ verschwindet die Arcade-Oberfläche fürs Spiel.</span></li>
+    <li>Era54 Portal mit sieben Spielen.<br><span>Bayday bleibt im Hintergrund geladen. „UI ausblenden“ und das schwarze Liquid-Glass-UI gelten nur für Era54.</span></li>
     <li>Kinomodus ist immer an.<br><span>Vollbild vergrößert die Fläche noch einmal. Zurück geht es in den Kinomodus.</span></li>
     <li>Ohne künstliche Limits.<br><span>Die Spiele stammen von externen Anbietern. Verfügbarkeit, Ladezeit und FPS hängen vom Spiel und deinem Gerät ab.</span></li>
   </ul>
@@ -998,6 +1131,13 @@ body.bay-focus.perf-boost .game-viewport{
   const tutorial = document.getElementById("tutorial");
   const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
   const bayFrame = document.getElementById("bayFrame");
+  const eraFrame = document.getElementById("eraFrame");
+  const eraPortal = document.getElementById("eraPortal");
+  const eraGrid = document.getElementById("eraGrid");
+  const eraLoader = document.getElementById("eraLoader");
+  const eraLoaderName = document.getElementById("eraLoaderName");
+  const eraLoaderSub = document.getElementById("eraLoaderSub");
+  const eraBackBtn = document.getElementById("eraBackBtn");
   const bayChromeBtn = document.getElementById("bayChromeBtn");
   const bayRevealBtn = document.getElementById("bayRevealBtn");
   const bayChromeToggle = document.getElementById("bayChromeToggle");
@@ -1007,9 +1147,9 @@ body.bay-focus.perf-boost .game-viewport{
   const playerMeta = document.getElementById("playerMeta");
   const footerNote = document.getElementById("footerNote");
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
-  const BAY_URL = "https://bayday.io/";
   const SCHOOL_COVER_URL = "https://hb.itslearning.com/";
-  const GAME_ORDER = ["classic","dark","geometry","bay","catalog","youtube"];
+  const ERA54_ASSET = "https://era54.com";
+  const GAME_ORDER = ["classic","dark","geometry","era54","catalog","youtube"];
   function playerOrigin(){
     const host = location.hostname || "";
     const sameOriginProxy = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
@@ -1018,19 +1158,118 @@ body.bay-focus.perf-boost .game-viewport{
   function adfreePage(target){
     return playerOrigin() + "/api/adfree?url=" + encodeURIComponent(target);
   }
+  // Accurate Era54 publisher listings only — no invented claims.
+  const ERA54_GAMES = {
+    bayday:{
+      id:"bayday",
+      name:"BAYDAY.IO",
+      loaderName:"bayday.io",
+      description:"Explore an open-world Tel Aviv from your browser. Take on story missions and side jobs, race through the city, or grab a car, bike, or aircraft and see where it takes you.",
+      categories:["Open world","Driving","Story missions"],
+      url:"https://bayday.io/",
+      featured:ERA54_ASSET + "/assets/games/bayday/bayday-coastal.webp",
+      featuredAlt:"Bayday promotional artwork showing Eric and Nina in front of the Tel Aviv coastline",
+      logo:ERA54_ASSET + "/assets/games/bayday/bayday-logo.webp",
+      hub:ERA54_ASSET + "/publishers#bayday",
+      persist:true
+    },
+    retakes:{
+      id:"retakes",
+      name:"retakes cs2",
+      loaderName:"retakes cs2",
+      listingName:"Retakes.io",
+      description:"Fast, focused retake rounds inspired by the feel of classic tactical shooters—rebuilt as an Era54 experience you can enter straight from the browser.",
+      categories:["Tactical","Multiplayer","Instant play"],
+      url:"https://retakes.io/",
+      featured:ERA54_ASSET + "/assets/games/retakes/retakes-hero.webp",
+      featuredAlt:"Retakes.io tactical characters facing off",
+      logo:ERA54_ASSET + "/assets/games/retakes/retakes-logo.png",
+      hub:ERA54_ASSET + "/publishers#retakes",
+      persist:false
+    },
+    carmania:{
+      id:"carmania",
+      name:"CarMania.io",
+      loaderName:"carmania.io",
+      description:"An instantly playable driving experience built around impossible ramps, oversized obstacles, stunts, exploration, and vehicle challenges worth replaying.",
+      categories:["Driving","Stunts","Replayable"],
+      url:"https://carmania.io/",
+      featured:ERA54_ASSET + "/assets/games/carmania/v2-thumb-v2-attempt5.webp",
+      featuredAlt:"CarMania.io cars racing down a giant halfpipe above a coastal city",
+      logo:ERA54_ASSET + "/assets/games/carmania/carmania-logo.png",
+      hub:ERA54_ASSET + "/publishers#carmania",
+      persist:false
+    },
+    turball:{
+      id:"turball",
+      name:"Turball.io",
+      loaderName:"turball.io",
+      description:"Boost, pass, and challenge for the ball in a fast multiplayer car-soccer arena built for the browser.",
+      categories:["Car soccer","Multiplayer","Arcade"],
+      url:"https://turball.io/",
+      featured:ERA54_ASSET + "/assets/games/turball/turball-thumbnail.webp",
+      featuredAlt:"Turball.io blue and orange cars contesting the ball in a stadium",
+      logo:ERA54_ASSET + "/assets/games/turball/turball-logo.png",
+      hub:ERA54_ASSET + "/publishers#turball",
+      persist:false
+    },
+    tapshot:{
+      id:"tapshot",
+      name:"TapShot.io",
+      loaderName:"tapshot.io",
+      description:"A fast browser shooter built around quick rounds, crisp aim, unlockable weapons, and repeatable multiplayer action.",
+      categories:["FPS","Multiplayer","Progression"],
+      url:"https://tapshot.io/",
+      featured:ERA54_ASSET + "/assets/games/tapshot/tapshot-close-rush.webp",
+      featuredAlt:"TapShot.io promotional artwork of a close-range sniper fight in a colorful block arena",
+      logo:ERA54_ASSET + "/assets/games/tapshot/tapshot-close-rush.webp",
+      hub:ERA54_ASSET + "/publishers#tapshot",
+      persist:false
+    },
+    dashot:{
+      id:"dashot",
+      name:"Dashot.io",
+      loaderName:"dashot.io",
+      description:"A new browser shooter in development, built for fast rounds, sharp movement, and multiplayer action.",
+      categories:["FPS","Multiplayer","In development"],
+      url:"https://dashot.io/",
+      featured:ERA54_ASSET + "/assets/games/dashot/dashot-rooftop-sniper.webp",
+      featuredAlt:"Dashot.io promotional artwork of a character aiming a purple sniper rifle above a city",
+      logo:ERA54_ASSET + "/assets/games/dashot/dashot-rooftop-sniper.webp",
+      hub:ERA54_ASSET + "/publishers#dashot",
+      persist:false
+    },
+    copchase:{
+      id:"copchase",
+      name:"CopChase.io",
+      loaderName:"copchase.io",
+      description:"Escape escalating police pursuits, earn rewards, and unlock better vehicles in a fast browser driving game built around one more run.",
+      categories:["Driving","Pursuit","Progression"],
+      url:"https://copchase.io/",
+      featured:ERA54_ASSET + "/assets/games/copchase/copchase-thumbnail.webp",
+      featuredAlt:"CopChase.io promotional artwork with a red getaway car and blue police cruiser",
+      logo:ERA54_ASSET + "/assets/games/copchase/copchase-logo.png",
+      hub:ERA54_ASSET + "/publishers#copchase",
+      persist:false
+    }
+  };
+  const ERA54_ORDER = ["bayday","retakes","carmania","turball","tapshot","dashot","copchase"];
   const games = {
     classic:{name:"Two Ball Classic",badge:"01 / 06",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
     dark:{name:"Two Ball Dark",badge:"02 / 06",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
     geometry:{name:"Geometry Dash",badge:"03 / 06",url:"https://challengerush.com",loadingDuration:10000},
-    bay:{name:"Bay",badge:"04 / 06",url:BAY_URL,direct:BAY_URL,persist:true,meta:"BAYDAY / LIQUID GLASS",footer:"Bay Fortschritt bleibt im Browser."},
+    era54:{name:"Era54 Portal",badge:"04 / 06",url:"https://era54.com/",direct:"https://era54.com/",meta:"ERA54 / LIQUID GLASS",footer:"Sieben Era54-Spiele im Portal.",portal:true},
     catalog:{name:"Two player games ad free",badge:"05 / 06",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"},
     youtube:{name:"ad free yt",badge:"06 / 06",url:"about:blank",direct:"https://www.youtube.com/shorts"}
   };
   let gameFrame = document.getElementById("gameFrame");
   let currentGame = "classic";
+  let currentEraId = null;
   let geometryDashOpened = false;
   let bayBooted = false;
   let bayReady = false;
+  let eraBootedId = null;
+  let eraReady = false;
   let loadTimer = null;
   let loadingTimer = null;
   let loadingStartedAt = 0;
@@ -1089,9 +1328,9 @@ body.bay-focus.perf-boost .game-viewport{
 
   function applyTheme(isLight){
     document.body.classList.toggle("light-theme",isLight);
-    document.documentElement.style.colorScheme = (isLight && currentGame !== "bay") ? "light" : "dark";
+    document.documentElement.style.colorScheme = (isLight && currentGame !== "era54") ? "light" : "dark";
     document.querySelector('meta[name="theme-color"]').content =
-      currentGame === "bay" ? "#050506" : (isLight ? "#eae9e5" : "#101113");
+      currentGame === "era54" ? "#050506" : (isLight ? "#eae9e5" : "#101113");
     const label = isLight ? "Dunkelmodus einschalten" : "Hellmodus einschalten";
     themeBtn.setAttribute("aria-label",label);
     themeBtn.setAttribute("title",label);
@@ -1155,8 +1394,11 @@ body.bay-focus.perf-boost .game-viewport{
     }
   },true);
 
+  function isEraPlaying(){
+    return currentGame === "era54" && Boolean(currentEraId);
+  }
   function setBayChromeHidden(hidden,{persist = true} = {}){
-    const active = currentGame === "bay" && hidden;
+    const active = isEraPlaying() && hidden;
     document.body.classList.toggle("bay-focus",active);
     bayChromeToggle.checked = hidden;
     bayChromeBtn.setAttribute("aria-pressed",String(hidden));
@@ -1166,11 +1408,13 @@ body.bay-focus.perf-boost .game-viewport{
     if(persist) preferences.set("bayChromeHidden",String(hidden));
     requestAnimationFrame(syncGlassSelection);
   }
-  function syncBayChromeControls(isBay){
-    bayChromeBtn.hidden = !isBay;
-    bayChromeToggleRow.hidden = !isBay;
-    bayChromeDescription.hidden = !isBay;
-    if(!isBay){
+  function syncBayChromeControls(eraActive){
+    const playing = eraActive && Boolean(currentEraId);
+    bayChromeBtn.hidden = !playing;
+    eraBackBtn.hidden = !playing;
+    bayChromeToggleRow.hidden = !eraActive;
+    bayChromeDescription.hidden = !eraActive;
+    if(!playing){
       document.body.classList.remove("bay-focus");
       bayRevealBtn.hidden = true;
     }else{
@@ -1179,13 +1423,13 @@ body.bay-focus.perf-boost .game-viewport{
   }
   bayChromeToggle.checked = preferences.get("bayChromeHidden") === "true";
   bayChromeToggle.addEventListener("change",() => {
-    if(currentGame !== "bay") return;
+    if(!isEraPlaying()) return;
     setBayChromeHidden(bayChromeToggle.checked);
     setSettingsOpen(false);
     requestGameFocus();
   });
   bayChromeBtn.addEventListener("click",() => {
-    if(currentGame !== "bay") return;
+    if(!isEraPlaying()) return;
     setBayChromeHidden(!(preferences.get("bayChromeHidden") === "true"));
     armSchoolCoverKey();
     requestGameFocus();
@@ -1193,6 +1437,10 @@ body.bay-focus.perf-boost .game-viewport{
   bayRevealBtn.addEventListener("click",() => {
     setBayChromeHidden(false);
     bayChromeBtn.focus();
+  });
+  eraBackBtn.addEventListener("click",() => {
+    if(currentGame !== "era54") return;
+    openEraPortal();
   });
 
   function setSettingsOpen(open,restoreFocus = false){
@@ -1310,39 +1558,159 @@ body.bay-focus.perf-boost .game-viewport{
       preferences.set("bayVisitCount",String(visits + 1));
     }catch(error){}
   }
-  function showBayFrame(active){
-    bayFrame.classList.toggle("is-active",active);
-    gameFrame.classList.toggle("is-hidden",active);
+  function setEraShell(active){
     document.body.classList.toggle("bay-mode",active);
+    document.body.classList.toggle("era-portal-open",active && !currentEraId);
+    document.body.classList.toggle("era-playing",active && Boolean(currentEraId));
     document.querySelector('meta[name="theme-color"]').content = active
       ? "#050506"
       : (document.body.classList.contains("light-theme") ? "#eae9e5" : "#101113");
     syncBayChromeControls(active);
   }
+  function hideAllPlayFrames(){
+    bayFrame.classList.remove("is-active");
+    eraFrame.classList.remove("is-active");
+    gameFrame.classList.remove("is-hidden");
+  }
+  function showEraLoading(entry){
+    eraLoaderName.textContent = entry.loaderName || entry.name;
+    eraLoaderSub.textContent = entry.id === "retakes" ? "retakes cs2 · era54" : "Era54";
+    showGameLoading(Math.max(entry.persist ? 4500 : 3200, 3200));
+  }
+  function renderEraPortal(){
+    eraGrid.replaceChildren();
+    ERA54_ORDER.forEach(id => {
+      const entry = ERA54_GAMES[id];
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "era-card ripple-host";
+      card.setAttribute("role","listitem");
+      card.setAttribute("aria-label", (entry.listingName || entry.name) + " spielen");
+      card.innerHTML =
+        '<div class="era-card-media"><img src="' + entry.featured + '" alt="' + entry.featuredAlt.replace(/"/g,"&quot;") + '" loading="lazy" decoding="async" width="1600" height="900"></div>' +
+        '<div class="era-card-body">' +
+          '<div class="era-card-title">' + (entry.listingName || entry.name) + '</div>' +
+          '<p class="era-card-desc">' + entry.description + '</p>' +
+          '<div class="era-card-tags">' + entry.categories.map(tag => '<span>' + tag + '</span>').join("") + '</div>' +
+          '<span class="era-card-cta">Play</span>' +
+        '</div>';
+      card.addEventListener("click",() => playEraGame(id));
+      eraGrid.append(card);
+    });
+  }
+  function openEraPortal(){
+    currentEraId = null;
+    preferences.set("eraLastGame","");
+    eraPortal.hidden = false;
+    hideAllPlayFrames();
+    gameFrame.classList.add("is-hidden");
+    setEraShell(true);
+    loading.hidden = true;
+    loadNotice.hidden = true;
+    gameViewport.setAttribute("aria-busy","false");
+    gameTitle.textContent = "Era54 Portal";
+    gameBadge.textContent = "04 / 06";
+    playerMeta.textContent = "ERA54 / 7 GAMES";
+    footerNote.textContent = "Listings from Era54 publisher materials.";
+    statusText.textContent = "Era54 Portal · 7 Spiele";
+    statusDot.classList.add("ready");
+    directGameLink.href = "https://era54.com/";
+    requestAnimationFrame(syncGlassSelection);
+  }
   function ensureBayFrame({forceReload = false} = {}){
     if(forceReload || !bayBooted){
       bayReady = false;
       bayBooted = true;
-      bayFrame.src = BAY_URL;
+      bayFrame.src = ERA54_GAMES.bayday.url;
       markBaySession(forceReload ? "reload" : "boot");
       return false;
     }
     return bayReady;
   }
-  bayFrame.addEventListener("load",() => {
-    if(!bayBooted || !bayFrame.src || bayFrame.src === "about:blank") return;
-    bayReady = true;
-    preferences.set("bayProgressHint","Bay speichert Fortschritt in diesem Browser.");
-    if(currentGame !== "bay") return;
+  function ensureEraFrame(entry,{forceReload = false} = {}){
+    if(forceReload || eraBootedId !== entry.id){
+      eraReady = false;
+      eraBootedId = entry.id;
+      eraFrame.src = entry.url;
+      eraFrame.title = entry.name + " Spiel";
+      return false;
+    }
+    return eraReady;
+  }
+  function finishEraReady(entry,status){
     clearLoadTimer();
     finishGameLoading(700);
     loadNotice.hidden = true;
     gameViewport.setAttribute("aria-busy","false");
-    statusText.textContent = "Bay · Fortschritt wird lokal gespeichert";
+    statusText.textContent = status;
     statusDot.classList.add("ready");
-  });
+  }
+  function playEraGame(id,{forceReload = false} = {}){
+    const entry = ERA54_GAMES[id];
+    if(!entry) return;
+    currentGame = "era54";
+    currentEraId = id;
+    preferences.set("lastGame","era54");
+    preferences.set("eraLastGame",id);
+    eraPortal.hidden = true;
+    gameFrame.classList.add("is-hidden");
+    setEraShell(true);
+    gameTitle.textContent = entry.name;
+    gameBadge.textContent = "04 / 06";
+    playerMeta.textContent = "ERA54 / " + (entry.listingName || entry.name).toUpperCase();
+    footerNote.textContent = entry.description;
+    directGameLink.href = entry.url;
+    statusText.textContent = entry.name + " wird geladen …";
+    statusDot.classList.remove("ready");
+    gameViewport.setAttribute("aria-busy","true");
+    showEraLoading(entry);
 
-  function setGame(key,{forceBayReload = false} = {}){
+    if(entry.persist){
+      eraFrame.classList.remove("is-active");
+      bayFrame.classList.add("is-active");
+      const alreadyReady = ensureBayFrame({forceReload});
+      if(alreadyReady && !forceReload){
+        finishEraReady(entry, entry.name + " · Session fortgesetzt · Fortschritt lokal");
+        markBaySession("resume");
+        requestGameFocus();
+        return;
+      }
+    }else{
+      bayFrame.classList.remove("is-active");
+      eraFrame.classList.add("is-active");
+      const alreadyReady = ensureEraFrame(entry,{forceReload});
+      if(alreadyReady && !forceReload){
+        finishEraReady(entry, entry.name + " · Session fortgesetzt");
+        requestGameFocus();
+        return;
+      }
+    }
+
+    loadTimer = window.setTimeout(() => {
+      loadTimer = null;
+      if(currentGame !== "era54" || currentEraId !== id) return;
+      loading.hidden = true;
+      loadNotice.hidden = false;
+      gameViewport.setAttribute("aria-busy","false");
+      statusText.textContent = "Warte auf " + entry.name + " …";
+    },20000);
+  }
+  bayFrame.addEventListener("load",() => {
+    if(!bayBooted || !bayFrame.src || bayFrame.src === "about:blank") return;
+    bayReady = true;
+    preferences.set("bayProgressHint","Bayday speichert Fortschritt in diesem Browser.");
+    if(currentGame !== "era54" || currentEraId !== "bayday") return;
+    finishEraReady(ERA54_GAMES.bayday, "BAYDAY.IO · Fortschritt wird lokal gespeichert");
+  });
+  eraFrame.addEventListener("load",() => {
+    if(!eraBootedId || !eraFrame.src || eraFrame.src === "about:blank") return;
+    eraReady = true;
+    if(currentGame !== "era54" || currentEraId !== eraBootedId) return;
+    const entry = ERA54_GAMES[eraBootedId];
+    finishEraReady(entry, entry.name + " · Player geöffnet");
+  });
+  function setGame(key,{forceReload = false} = {}){
+    if(key === "bay") key = "era54";
     const game = games[key];
     if(!game) return;
     const previousIndex = Math.max(0,GAME_ORDER.indexOf(currentGame));
@@ -1359,14 +1727,6 @@ body.bay-focus.perf-boost .game-viewport{
     if(key === "geometry") geometryDashOpened = true;
     const loadingDuration = firstGeometryLoad ? game.loadingDuration || 3000 : 3000;
     const minimumLoadingDuration = firstGeometryLoad ? game.loadingDuration || 500 : 500;
-    gameTitle.textContent = game.name;
-    gameBadge.textContent = game.badge;
-    playerMeta.textContent = game.meta || "ARCADE / WEB PLAYER";
-    footerNote.textContent = game.footer || "Dein nächster Highscore wartet.";
-    gameViewport.setAttribute("aria-busy","true");
-    statusText.textContent = game.name + " wird geladen …";
-    statusDot.classList.remove("ready");
-    directGameLink.href = game.direct || game.url;
     gameButtons.forEach(button => {
       const active = button.dataset.game === key;
       button.classList.toggle("active",active);
@@ -1376,31 +1736,23 @@ body.bay-focus.perf-boost .game-viewport{
     if(switching) animateGameSwitch(nextIndex - previousIndex);
     else stopSwipe();
 
-    if(key === "bay"){
-      showBayFrame(true);
-      const alreadyReady = ensureBayFrame({forceReload:forceBayReload});
-      if(alreadyReady && !forceBayReload){
-        loading.hidden = true;
-        gameViewport.setAttribute("aria-busy","false");
-        statusText.textContent = "Bay · Session fortgesetzt · Fortschritt lokal";
-        statusDot.classList.add("ready");
-        markBaySession("resume");
-        requestGameFocus();
-        return;
-      }
-      showGameLoading(Math.max(loadingDuration,4500));
-      loadTimer = window.setTimeout(() => {
-        loadTimer = null;
-        if(currentGame !== "bay") return;
-        loading.hidden = true;
-        loadNotice.hidden = false;
-        gameViewport.setAttribute("aria-busy","false");
-        statusText.textContent = "Warte auf Bay … Fortschritt bleibt im Browser.";
-      },20000);
+    if(key === "era54"){
+      openEraPortal();
       return;
     }
 
-    showBayFrame(false);
+    currentEraId = null;
+    eraPortal.hidden = true;
+    hideAllPlayFrames();
+    setEraShell(false);
+    gameTitle.textContent = game.name;
+    gameBadge.textContent = game.badge;
+    playerMeta.textContent = game.meta || "ARCADE / WEB PLAYER";
+    footerNote.textContent = game.footer || "Dein nächster Highscore wartet.";
+    gameViewport.setAttribute("aria-busy","true");
+    statusText.textContent = game.name + " wird geladen …";
+    statusDot.classList.remove("ready");
+    directGameLink.href = game.direct || game.url;
     showGameLoading(loadingDuration);
     const nextFrame = document.createElement("iframe");
     nextFrame.id = "gameFrame";
@@ -1438,11 +1790,16 @@ body.bay-focus.perf-boost .game-viewport{
   }
   gameButtons.forEach(button => {
     button.addEventListener("click",() => {
+      if(button.dataset.game === "era54" && currentGame === "era54" && currentEraId){
+        openEraPortal();
+        return;
+      }
       if(button.dataset.game !== currentGame) setGame(button.dataset.game);
     });
   });
   document.getElementById("restartBtn").addEventListener("click",() => {
-    if(currentGame === "bay") setGame("bay",{forceBayReload:true});
+    if(currentGame === "era54" && currentEraId) playEraGame(currentEraId,{forceReload:true});
+    else if(currentGame === "era54") openEraPortal();
     else setGame(currentGame);
   });
   document.getElementById("dismissNotice").addEventListener("click",() => {
@@ -1487,7 +1844,9 @@ body.bay-focus.perf-boost .game-viewport{
   // ── end button creation ─────────────────────────────────────────────────
 
   function activePlayFrame(){
-    return currentGame === "bay" ? bayFrame : gameFrame;
+    if(currentGame === "era54" && currentEraId === "bayday") return bayFrame;
+    if(currentGame === "era54" && currentEraId) return eraFrame;
+    return gameFrame;
   }
   function cancelGameFocus(){
     if(focusAnimationFrame !== null) cancelAnimationFrame(focusAnimationFrame);
@@ -1563,7 +1922,7 @@ body.bay-focus.perf-boost .game-viewport{
     statusText.textContent = "Speicher gelöscht – Neustart …";
     statusDot.classList.remove("ready");
     window.setTimeout(() => {
-      if(currentGame === "bay") setGame("bay",{forceBayReload:true});
+      if(currentGame === "era54" && currentEraId) playEraGame(currentEraId,{forceReload:true});
       else setGame(currentGame);
     }, 320);
   });
@@ -1599,16 +1958,17 @@ body.bay-focus.perf-boost .game-viewport{
   }
 
   // Ripple targets: all .btn, game tabs, fix-input, reset, confirm.
-  document.querySelectorAll(".btn, .game-tab, .fix-input-btn, .reset-btn, .reset-confirm-btn, .bay-chrome-btn, .bay-reveal-btn, .ripple-host").forEach(attachRipple);
+  renderEraPortal();
+  document.querySelectorAll(".btn, .game-tab, .fix-input-btn, .reset-btn, .reset-confirm-btn, .bay-chrome-btn, .bay-reveal-btn, .era-back-btn, .era-card, .ripple-host").forEach(attachRipple);
   // Also attach to dynamically created buttons.
-  [fixInputBtn, resetMemBtn, resetConfirmBtn, bayChromeBtn, bayRevealBtn].forEach(attachRipple);
+  [fixInputBtn, resetMemBtn, resetConfirmBtn, bayChromeBtn, bayRevealBtn, eraBackBtn].forEach(attachRipple);
   // ── end ripple ───────────────────────────────────────────────────────────
 
   gameViewport.addEventListener("pointerdown",() => {
     armSchoolCoverKey();
   },{passive:true});
   gameViewport.addEventListener("load",event => {
-    if(event.target !== gameFrame && event.target !== bayFrame) return;
+    if(event.target !== gameFrame && event.target !== bayFrame && event.target !== eraFrame) return;
     const active = document.activeElement;
     const selectedButton = gameButtons.find(button => button.dataset.game === currentGame);
     const playFrame = activePlayFrame();
@@ -1711,7 +2071,7 @@ body.bay-focus.perf-boost .game-viewport{
       event.preventDefault();
       return;
     }
-    if(currentGame === "bay" && document.body.classList.contains("bay-focus")){
+    if(isEraPlaying() && document.body.classList.contains("bay-focus")){
       setBayChromeHidden(false);
       event.preventDefault();
       return;
@@ -1759,7 +2119,8 @@ body.bay-focus.perf-boost .game-viewport{
   updateVisibility();
   updateFullscreen();
 
-  const savedGame = preferences.get("lastGame");
+  let savedGame = preferences.get("lastGame");
+  if(savedGame === "bay") savedGame = "era54";
   setGame(games[savedGame] ? savedGame : "classic");
   requestAnimationFrame(() => syncGlassSelection({immediate:true}));
   if(!preferences.get("tutorialSeen")) openTutorial();
