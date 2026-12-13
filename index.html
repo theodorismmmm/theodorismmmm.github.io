@@ -737,7 +737,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalA">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Beschreibung lesen, Play drücken. Dual-Modus lässt zwei Spiele gleichzeitig laufen.</p>
+              <p>Originals, Era54 und jedes Playdaily-Spiel einzeln — Play öffnet es im iframe. Dual-Modus für zwei gleichzeitig.</p>
             </div>
             <div class="portal-grid" id="gridA" role="list"></div>
           </div>
@@ -775,7 +775,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalB">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Beschreibung lesen, Play drücken. Dual-Modus lässt zwei Spiele gleichzeitig laufen.</p>
+              <p>Originals, Era54 und jedes Playdaily-Spiel einzeln — Play öffnet es im iframe. Dual-Modus für zwei gleichzeitig.</p>
             </div>
             <div class="portal-grid" id="gridB" role="list"></div>
           </div>
@@ -912,6 +912,142 @@ body.arcade-ready .easy-landing{display:none!important}
     }
   };
 
+  const PLAYDAILY_ORIGIN = "https://playdaily.org";
+  const PLAYDAILY_ORDER = [
+    "krillion","krillocity","noillirk",
+    "size-it-up","tipping-point","fermi",
+    "songless","otto","color-logo",
+    "air-hockey","coin-maze","tile-fit","traffic-jam","word-hunt"
+  ];
+  const PLAYDAILY_GAMES = {
+    krillion:{
+      id:"krillion", name:"Krillion", loaderName:"krillion", playdaily:true,
+      description:"Krillion with no daily limit: 7 open prompts, 25 seconds each. The rarer your answer, the deeper you dive. Solo, live rooms or 1 vs 1.",
+      categories:["Playdaily","Trivia"],
+      url:PLAYDAILY_ORIGIN + "/krillion",
+      featured:PLAYDAILY_ORIGIN + "/krillion-opengraph.jpg?v=2026-12-09",
+      featuredAlt:"Krillion artwork",
+      persist:false
+    },
+    krillocity:{
+      id:"krillocity", name:"Krillocity", loaderName:"krillocity", playdaily:true,
+      description:"Name as many answers as you can in a live race of up to 16: 7 prompts, 30 seconds each. The rarer the answer, the further you swim.",
+      categories:["Playdaily","Trivia","Multiplayer"],
+      url:PLAYDAILY_ORIGIN + "/krillocity",
+      featured:PLAYDAILY_ORIGIN + "/krillocity-opengraph.jpg?v=2026-12-09",
+      featuredAlt:"Krillocity artwork",
+      persist:false
+    },
+    noillirk:{
+      id:"noillirk", name:"Noillirk", loaderName:"noillirk", playdaily:true,
+      description:"Seven survey prompts, 25 seconds each — the most common answer climbs highest. Live multiplayer for up to 40.",
+      categories:["Playdaily","Trivia","Multiplayer"],
+      url:PLAYDAILY_ORIGIN + "/noillirk",
+      featured:PLAYDAILY_ORIGIN + "/noillirk-opengraph.jpg?v=2026-12-04",
+      featuredAlt:"Noillirk artwork",
+      persist:false
+    },
+    "size-it-up":{
+      id:"size-it-up", name:"Scale of Things", loaderName:"scale of things", playdaily:true,
+      description:"Resize one outline until it looks right beside another — over 1,900 size comparisons from dinosaurs to planets.",
+      categories:["Playdaily","Intuition"],
+      url:PLAYDAILY_ORIGIN + "/size-it-up",
+      featured:PLAYDAILY_ORIGIN + "/size-it-up-opengraph.jpg?v=2026-11-03",
+      featuredAlt:"Scale of Things artwork",
+      persist:false
+    },
+    "tipping-point":{
+      id:"tipping-point", name:"Tipping Point", loaderName:"tipping point", playdaily:true,
+      description:"Slide everyday objects over a fulcrum to find where they really balance, then let go.",
+      categories:["Playdaily","Intuition"],
+      url:PLAYDAILY_ORIGIN + "/tipping-point",
+      featured:PLAYDAILY_ORIGIN + "/tipping-point-opengraph.jpg?v=2026-11-18",
+      featuredAlt:"Tipping Point artwork",
+      persist:false
+    },
+    fermi:{
+      id:"fermi", name:"What's Your Guess?", loaderName:"whats your guess", playdaily:true,
+      description:"Make an educated numerical guess and land within 10× of the answer to keep your streak.",
+      categories:["Playdaily","Intuition"],
+      url:PLAYDAILY_ORIGIN + "/fermi",
+      featured:PLAYDAILY_ORIGIN + "/fermi-opengraph.jpg?v=2026-11-03",
+      featuredAlt:"What's Your Guess artwork",
+      persist:false
+    },
+    songless:{
+      id:"songless", name:"Songless", loaderName:"songless", playdaily:true,
+      description:"Guess the song starting at 0.1 seconds — name the hit, or hear more for fewer points. Thousands of tracks, live rooms.",
+      categories:["Playdaily","Music"],
+      url:PLAYDAILY_ORIGIN + "/songless",
+      featured:PLAYDAILY_ORIGIN + "/songless-opengraph.jpg?v=2026-11-08",
+      featuredAlt:"Songless artwork",
+      persist:false
+    },
+    otto:{
+      id:"otto", name:"Find Otto", loaderName:"find otto", playdaily:true,
+      description:"Spot Otto in a painted crowd of hundreds — a daily seek-and-find with a timed ranking.",
+      categories:["Playdaily","Visual"],
+      url:PLAYDAILY_ORIGIN + "/otto",
+      featured:PLAYDAILY_ORIGIN + "/otto-opengraph.jpg?v=2026-11-10b",
+      featuredAlt:"Find Otto artwork",
+      persist:false
+    },
+    "color-logo":{
+      id:"color-logo", name:"On Brand", loaderName:"on brand", playdaily:true,
+      description:"A logo color quiz: one part is the wrong color — restore the brand's true color from memory.",
+      categories:["Playdaily","Visual"],
+      url:PLAYDAILY_ORIGIN + "/color-logo",
+      featured:PLAYDAILY_ORIGIN + "/color-logo-opengraph.jpg?v=2026-11-03",
+      featuredAlt:"On Brand artwork",
+      persist:false
+    },
+    "air-hockey":{
+      id:"air-hockey", name:"Air Hockey", loaderName:"air hockey", playdaily:true,
+      description:"Collect keys in order, then slide through the unlocked exit in this Playdaily classic.",
+      categories:["Playdaily","Classics"],
+      url:PLAYDAILY_ORIGIN + "/play/air-hockey",
+      featured:PLAYDAILY_ORIGIN + "/opengraph-image.jpg?v=2026-11-14",
+      featuredAlt:"Air Hockey",
+      persist:false
+    },
+    "coin-maze":{
+      id:"coin-maze", name:"Coin Maze", loaderName:"coin maze", playdaily:true,
+      description:"Collect every coin while staying ahead of the chaser in this Playdaily classic.",
+      categories:["Playdaily","Classics"],
+      url:PLAYDAILY_ORIGIN + "/play/coin-maze",
+      featured:PLAYDAILY_ORIGIN + "/opengraph-image.jpg?v=2026-11-14",
+      featuredAlt:"Coin Maze",
+      persist:false
+    },
+    "tile-fit":{
+      id:"tile-fit", name:"Tile Fit", loaderName:"tile fit", playdaily:true,
+      description:"Place tray blocks, survive oversized pieces, and clear rows, columns, and boxes.",
+      categories:["Playdaily","Classics"],
+      url:PLAYDAILY_ORIGIN + "/play/tile-fit",
+      featured:PLAYDAILY_ORIGIN + "/opengraph-image.jpg?v=2026-11-14",
+      featuredAlt:"Tile Fit",
+      persist:false
+    },
+    "traffic-jam":{
+      id:"traffic-jam", name:"Traffic Jam", loaderName:"traffic jam", playdaily:true,
+      description:"Free the target car through timed traffic puzzles in this Playdaily classic.",
+      categories:["Playdaily","Classics"],
+      url:PLAYDAILY_ORIGIN + "/play/traffic-jam",
+      featured:PLAYDAILY_ORIGIN + "/opengraph-image.jpg?v=2026-11-14",
+      featuredAlt:"Traffic Jam",
+      persist:false
+    },
+    "word-hunt":{
+      id:"word-hunt", name:"Word Hunt", loaderName:"word hunt", playdaily:true,
+      description:"Find words fast on a 4×4 grid with three same-letter shuffles.",
+      categories:["Playdaily","Classics"],
+      url:PLAYDAILY_ORIGIN + "/play/word-hunt",
+      featured:PLAYDAILY_ORIGIN + "/opengraph-image.jpg?v=2026-11-14",
+      featuredAlt:"Word Hunt",
+      persist:false
+    }
+  };
+
   const LIBRARY = [
     {
       id:"classic", name:"Two Ball Classic", loaderName:"two ball classic", original:true,
@@ -935,6 +1071,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:false, loadingDuration:10000
     },
     ...["bayday","retakes","carmania","turball","tapshot","dashot","copchase"].map(id => ERA54_GAMES[id]),
+    ...PLAYDAILY_ORDER.map(id => PLAYDAILY_GAMES[id]),
     {
       id:"catalog", name:"Two player games ad free", loaderName:"two player games", catalog:true,
       description:"Browse the Two Player Games catalog through the ad-free proxy — pick a title and play in-frame.",
