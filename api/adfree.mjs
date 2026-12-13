@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   if (!target || target.length > 4000 || !allowedDocument(target)) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.end("Only TwoPlayerGames documents can be opened here");
+    res.end("Only TwoPlayerGames or Playgama documents can be opened here");
     return;
   }
   try {

@@ -55,6 +55,7 @@
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
     const host = url.hostname.toLowerCase();
     if (AD_SUFFIXES.some(suffix => hostIs(host, suffix))) return true;
+    if (host === "gtm.playgama.com") return true;
     if (hostIs(host, "google.com") && /^\/(pagead|ads|aclk|gampad)(\/|$)/.test(url.pathname)) return true;
     if (host === "www.gstatic.com" && url.pathname.startsWith("/ads")) return true;
     const full = url.href.toLowerCase();
@@ -65,7 +66,11 @@
   function isSiteDocument(url) {
     const host = url.hostname.toLowerCase();
     if (SITE_DENY.has(host)) return false;
-    if (host !== "twoplayergames.org" && !host.endsWith(".twoplayergames.org")) return false;
+    if (host === "static.playgama.com" || host === "gtm.playgama.com") return false;
+    const allowed =
+      host === "twoplayergames.org" || host.endsWith(".twoplayergames.org") ||
+      host === "playgama.com" || host.endsWith(".playgama.com");
+    if (!allowed) return false;
     if (url.port && url.port !== "80" && url.port !== "443") return false;
     return true;
   }
