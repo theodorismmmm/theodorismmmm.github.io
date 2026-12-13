@@ -1572,6 +1572,29 @@ body.bay-focus.perf-boost .game-viewport{
     eraFrame.classList.remove("is-active");
     gameFrame.classList.remove("is-hidden");
   }
+  function unloadEraGames(){
+    // display:none does not stop WebAudio/WebGL sound in hidden iframes.
+    // Blanking the src fully tears down the game so portal stays silent.
+    try{
+      if(bayFrame.src && bayFrame.src !== "about:blank"){
+        bayFrame.removeAttribute("src");
+        bayFrame.src = "about:blank";
+      }
+      bayFrame.title = "Bayday Spiel";
+    }catch(error){}
+    try{
+      if(eraFrame.src && eraFrame.src !== "about:blank"){
+        eraFrame.removeAttribute("src");
+        eraFrame.src = "about:blank";
+      }
+      eraFrame.title = "Era54 Spiel";
+    }catch(error){}
+    bayBooted = false;
+    bayReady = false;
+    eraBootedId = null;
+    eraReady = false;
+    hideAllPlayFrames();
+  }
   function showEraLoading(entry){
     eraLoaderName.textContent = entry.loaderName || entry.name;
     eraLoaderSub.textContent = entry.id === "retakes" ? "retakes cs2 · era54" : "Era54";
@@ -1601,8 +1624,8 @@ body.bay-focus.perf-boost .game-viewport{
   function openEraPortal(){
     currentEraId = null;
     preferences.set("eraLastGame","");
+    unloadEraGames();
     eraPortal.hidden = false;
-    hideAllPlayFrames();
     gameFrame.classList.add("is-hidden");
     setEraShell(true);
     loading.hidden = true;
@@ -1612,7 +1635,7 @@ body.bay-focus.perf-boost .game-viewport{
     gameBadge.textContent = "04 / 06";
     playerMeta.textContent = "ERA54 / 7 GAMES";
     footerNote.textContent = "Listings from Era54 publisher materials.";
-    statusText.textContent = "Era54 Portal · 7 Spiele";
+    statusText.textContent = "Era54 Portal · stumm · 7 Spiele";
     statusDot.classList.add("ready");
     directGameLink.href = "https://era54.com/";
     requestAnimationFrame(syncGlassSelection);
@@ -1648,6 +1671,9 @@ body.bay-focus.perf-boost .game-viewport{
   function playEraGame(id,{forceReload = false} = {}){
     const entry = ERA54_GAMES[id];
     if(!entry) return;
+    // Stop any other Era54 title before starting this one (kills leftover audio).
+    if(currentEraId && currentEraId !== id) unloadEraGames();
+    else if(forceReload) unloadEraGames();
     currentGame = "era54";
     currentEraId = id;
     preferences.set("lastGame","era54");
@@ -1743,7 +1769,7 @@ body.bay-focus.perf-boost .game-viewport{
 
     currentEraId = null;
     eraPortal.hidden = true;
-    hideAllPlayFrames();
+    unloadEraGames();
     setEraShell(false);
     gameTitle.textContent = game.name;
     gameBadge.textContent = game.badge;
