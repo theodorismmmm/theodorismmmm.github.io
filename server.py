@@ -95,13 +95,27 @@ def is_ad_url(value: str, base: str | None = None) -> bool:
     host = parts.hostname.lower().rstrip(".")
     if any(host_is(host, suffix) for suffix in AD_SUFFIXES):
         return True
+    if host == "gtm.playgama.com":
+        return True
     path = parts.path or "/"
+    if (host == "playgama.com" or host.endswith(".playgama.com")) and (
+        re.match(r"^/ads(/|$)", path) or re.search(r"/(?:common/)?ad(?:s)?(?:\.|/|$)", path, re.I)
+    ):
+        return True
     if host_is(host, "google.com") and re.match(r"^/(pagead|ads|aclk|gampad)(/|$)", path):
         return True
     if host == "www.gstatic.com" and path.startswith("/ads"):
         return True
     lowered = absolute.lower()
     if "yandex-metrica" in lowered or "/metrika/" in lowered or "mc.yandex." in lowered:
+        return True
+    return False
+
+
+def allowed_site_host(host: str) -> bool:
+    if host == "twoplayergames.org" or host.endswith(".twoplayergames.org"):
+        return True
+    if host == "playgama.com" or host.endswith(".playgama.com"):
         return True
     return False
 
@@ -113,7 +127,9 @@ def allowed_document(value: str) -> bool:
     host = parts.hostname.lower().rstrip(".")
     if host in SITE_DENY:
         return False
-    if host != "twoplayergames.org" and not host.endswith(".twoplayergames.org"):
+    if host in {"static.playgama.com", "gtm.playgama.com"}:
+        return False
+    if not allowed_site_host(host):
         return False
     if parts.port not in (None, 80, 443):
         return False
@@ -611,6 +627,7 @@ def serve():
     threading.Thread(target=proxy.serve_forever, name="adfree-proxy", daemon=True).start()
     print(f"Player:  http://127.0.0.1:{PLAYER_PORT}")
     print(f"Ad-free: http://127.0.0.1:{PLAYER_PORT}/api/adfree?url=https://www.twoplayergames.org/")
+    print(f"Playgama: http://127.0.0.1:{PLAYER_PORT}/api/adfree?url=https://playgama.com/category/arcade")
     try:
         player.serve_forever()
     except KeyboardInterrupt:
