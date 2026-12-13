@@ -4,969 +4,361 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#f3f5f7">
+<meta name="theme-color" content="#050506">
 <meta name="description" content="Intervallschachtelungsverfahren online – interaktive Übungseinheit zu geschachtelten Intervallen, Konvergenz und Grenzwerten.">
 <title>Intervallschachtelungsverfahren online</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/CocomatPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/CocomatPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/CocomatPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Regular.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Medium.woff2") format("woff2");
+  font-weight:500;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Bold.woff2") format("woff2");
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Bold.woff2") format("woff2");
+  font-weight:600;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Bold.woff2") format("woff2");
+  font-weight:800;
+  font-style:normal;
+  font-display:swap;
+}
 :root{
   color-scheme:dark;
-  --bg:#101113;
-  --surface:#191b1e;
-  --raised:#222529;
-  --text:#f0f0ec;
-  --muted:#a4a7ab;
-  --line:#34373b;
-  --accent:#ffbd69;
-  --accent-ink:#21180d;
-  --active:#30291f;
+  --bg:#050506;
+  --surface:rgba(18,18,20,.72);
+  --raised:rgba(255,255,255,.06);
+  --text:#f5f5f5;
+  --muted:rgba(255,255,255,.55);
+  --line:rgba(255,255,255,.16);
+  --accent:#ffffff;
+  --accent-ink:#0a0a0b;
+  --active:rgba(255,255,255,.12);
   --green:#8dd5ae;
-  --radius:16px;
-  --ease:cubic-bezier(.2,.8,.2,1);
-  --btn-radius:9px;
-  --glass-fill:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,189,105,.08));
+  --radius:14px;
+  --ease:cubic-bezier(.22,.8,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --btn-radius:10px;
+  --glass-fill:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,255,255,.08));
   --glass-border:rgba(255,255,255,.18);
   --glass-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 28px rgba(0,0,0,.28);
+  --font:"Cocomat Pro",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden}
 html:has(body.landing-open),body.landing-open{height:auto;min-height:100%;overflow:auto}
 body{
-  background:var(--bg);
+  background:
+    radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.08),transparent 55%),
+    linear-gradient(180deg,#121216 0%,#050506 100%);
   color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family:var(--font);
   -webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
   overscroll-behavior:none;
+  letter-spacing:-.01em;
 }
 body.light-theme{
   color-scheme:light;
-  --bg:#eae9e5;
-  --surface:#f8f7f4;
-  --raised:#eeede8;
-  --text:#232629;
-  --muted:#62666a;
-  --line:#d5d4ce;
-  --accent:#995315;
+  --bg:#ececec;
+  --surface:rgba(255,255,255,.78);
+  --raised:rgba(0,0,0,.04);
+  --text:#121214;
+  --muted:rgba(0,0,0,.52);
+  --line:rgba(0,0,0,.12);
+  --accent:#111;
   --accent-ink:#fff;
-  --active:#f0e5d5;
+  --active:rgba(0,0,0,.08);
   --green:#28724e;
+  background:
+    radial-gradient(120% 80% at 50% -20%,rgba(0,0,0,.05),transparent 55%),
+    linear-gradient(180deg,#f4f4f2 0%,#e8e8e6 100%);
 }
 button,input{font:inherit}
 button,a,input{touch-action:manipulation}
-button{color:inherit;cursor:pointer}
-button{border:0}
-a{color:var(--accent)}
+button{color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
-  outline:2px solid var(--accent);
-  outline-offset:4px;
+  outline:2px solid #fff;outline-offset:3px;
 }
+body.light-theme button:focus-visible,
+body.light-theme a:focus-visible,
+body.light-theme input:focus-visible{outline-color:#111}
 button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 .icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .icon-library{position:absolute;width:0;height:0;overflow:hidden}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.skip-link{position:fixed;left:20px;top:12px;z-index:100;padding:12px 16px;background:var(--accent);color:var(--accent-ink);border-radius:8px;transform:translateY(-160%)}
+.skip-link{position:fixed;left:20px;top:12px;z-index:100;padding:12px 16px;background:#fff;color:#0a0a0b;border-radius:10px;transform:translateY(-160%);font-weight:700}
 .skip-link:focus{transform:translateY(0)}
 .app-wrap{
   height:100vh;height:100dvh;
   max-width:1920px;margin:auto;
-  padding:max(18px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
-  display:flex;flex-direction:column;gap:18px;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;gap:12px;
 }
-.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none}
-.brand{display:flex;align-items:center;gap:12px;flex:none}
-.brand-mark{position:relative;display:block;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--raised);overflow:hidden}
-.brand-mark::before,.brand-mark::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:var(--accent);top:8px;left:7px}
-.brand-mark::after{top:18px;left:18px;background:var(--text);box-shadow:0 0 0 3px var(--raised)}
-.brand-name{font-size:19px;line-height:1.2;font-weight:750;letter-spacing:-.8px}
-.brand-caption{margin-top:4px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-.top-actions{display:flex;align-items:center;gap:8px}
-.edition{font-size:10px;font-weight:650;letter-spacing:1.4px;color:var(--muted);margin-right:12px;text-transform:uppercase}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12px;font-weight:600;white-space:nowrap;transition:transform .18s var(--ease),background-color .18s,border-color .18s}
-.icon-btn{width:44px;padding:10px}
-.btn:active{transform:translateY(1px)}
-.btn[aria-expanded="true"],.btn[aria-pressed="true"]{background:var(--active);border-color:var(--accent)}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+.brand-text{font-size:18px;font-weight:700;letter-spacing:-.6px}
+.brand-sub{margin-top:2px;font-size:11px;color:var(--muted);font-weight:500}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;padding:10px 14px;
+  border:1px solid var(--glass-border);
+  border-radius:var(--btn-radius);
+  background:var(--glass-fill);
+  backdrop-filter:blur(18px) saturate(1.45);
+  -webkit-backdrop-filter:blur(18px) saturate(1.45);
+  box-shadow:var(--glass-shadow);
+  font-size:12px;font-weight:600;white-space:nowrap;
+  transition:transform .28s var(--ease-out),background .28s var(--ease),border-color .28s,opacity .28s,box-shadow .28s;
+}
+.icon-btn{width:42px;padding:10px}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn[aria-expanded="true"],.btn[aria-pressed="true"]{
+  background:linear-gradient(160deg,#fff,#d8d8d8);color:#0a0a0b;border-color:rgba(255,255,255,.4);
+}
+body.light-theme .btn[aria-expanded="true"],
+body.light-theme .btn[aria-pressed="true"]{
+  background:linear-gradient(160deg,#1a1a1a,#333);color:#fff;
+}
+.primary{background:linear-gradient(160deg,#fff,#d8d8d8);border-color:rgba(255,255,255,.4);color:#0a0a0b}
 .settings-wrap{position:relative}
-.settings-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(320px,calc(100vw - 32px));padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px #0003;animation:panel-in .2s var(--ease)}
+.settings-panel{
+  position:absolute;right:0;top:calc(100% + 12px);width:min(320px,calc(100vw - 32px));
+  padding:20px;border-radius:16px;border:1px solid var(--glass-border);
+  background:rgba(18,18,20,.92);backdrop-filter:blur(22px) saturate(1.4);
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);
+  box-shadow:0 18px 48px rgba(0,0,0,.45);
+  animation:panel-in .28s var(--ease-out);
+}
+body.light-theme .settings-panel{background:rgba(255,255,255,.94)}
 .panel-eyebrow,.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
-.settings-panel h2{margin:8px 0 16px;font-size:17px;letter-spacing:-.4px}
+.settings-panel h2{margin:8px 0 16px;font-size:17px;letter-spacing:-.4px;font-weight:700}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
-.setting-row input{width:19px;height:19px;accent-color:var(--accent);flex:none;cursor:pointer}
+.setting-row input{width:19px;height:19px;accent-color:#fff;flex:none;cursor:pointer}
 .settings-panel p{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
 .settings-note{padding-top:12px;border-top:1px solid var(--line)}
-.main{min-height:0;flex:1;display:flex;flex-direction:column;gap:14px}
-.library-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:none}
-.game-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.game-tab{position:relative;min-height:44px;padding:10px 18px;display:flex;align-items:center;gap:9px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:8px;white-space:nowrap;font-size:13px;font-weight:600;transition:background-color .18s,color .18s}
-.game-tab.active{background:var(--active);color:var(--text);border-color:var(--line)}
-.tab-index{font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted)}
-.game-tab.active .tab-index{color:var(--accent)}
-.game-tab:focus-visible{outline-offset:-3px}
-.library-caption{font-size:11px;color:var(--muted);white-space:nowrap}
-.player-shell{flex:1;min-height:0;display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 12px 32px #0002}
-.game-area{width:100%;height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
-.player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);flex:none}
-.game-heading{display:flex;align-items:center;gap:10px;min-width:0}
-h1{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.game-badge{font-size:9px;font-weight:700;letter-spacing:1px;color:var(--accent);background:var(--active);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
-.player-meta{font-size:10px;color:var(--muted);letter-spacing:.7px;white-space:nowrap}
-.game-viewport{position:relative;flex:1;min-height:0;background:#050608;isolation:isolate}
-#gameFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050608}
-.loading-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#f0f0ec}
-.loader{width:50px;aspect-ratio:1;border-radius:50%;border:8px solid #000;animation:l20-1 .8s infinite linear alternate,l20-2 1.6s infinite linear}
-.game-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface);flex:none}
-.game-area.catalog-focus:fullscreen .game-controls,.game-area.catalog-focus.fullscreen-fallback .game-controls{display:none}
-.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;min-width:0}
-.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
-.status-dot.ready{background:var(--green)}
-#statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.controls-right{display:flex;gap:8px;flex:none}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;font-size:10px;color:var(--muted);letter-spacing:.2px}
-.footer button{background:transparent;color:var(--muted);font-size:11px;min-height:28px;text-decoration:underline;text-underline-offset:4px}
-.load-notice{position:absolute;bottom:12px;left:12px;right:12px;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:12px;box-shadow:0 8px 24px #0003}
-.load-notice p{flex:1;line-height:1.5}
-.load-notice a{font-weight:600;white-space:nowrap}
-.modal{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;padding:30px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px #0005}
-.modal::backdrop{background:#0009}
-.modal[open]{animation:panel-in .24s var(--ease)}
-.modal .brand-mark{margin-bottom:24px}
-.modal h2{font-size:27px;letter-spacing:-1px;margin:8px 0 12px}
-.modal p{font-size:14px;line-height:1.7;color:var(--muted)}
-.modal ul{list-style:none;margin:20px 0;font-size:13px}
-.modal li{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.6}
-.modal li span{color:var(--muted)}
-.modal .primary{width:100%;margin-top:8px}
-.game-area:fullscreen,.game-area.fullscreen-fallback{background:var(--surface);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.game-area.fullscreen-fallback{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;height:100dvh}
-.game-area:fullscreen .player-heading,.game-area.fullscreen-fallback .player-heading{display:none}
-body.page-hidden *,body.page-hidden *::before,body.page-hidden *::after{animation-play-state:paused!important}
-body.low-effects *,body.low-effects *::before,body.low-effects *::after{animation:none!important;transition:none!important}
-
-/* ── Liquid Glass Fix-Input button ─────────────────────────────────────── */
-.fix-input-btn{
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  min-height:44px;
-  padding:10px 16px;
-  border-radius:22px;
-  border:1px solid rgba(255,255,255,.18);
-  /* layered glass fill */
-  background:
-    linear-gradient(160deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 55%,rgba(255,189,105,.10) 100%),
-    rgba(255,255,255,.07);
-  /* soft inner glow on top edge */
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.38),
-    inset 0 -1px 0 rgba(0,0,0,.18),
-    0 4px 18px rgba(0,0,0,.28),
-    0 1px 4px rgba(0,0,0,.18);
-  backdrop-filter:blur(18px) saturate(1.6);
-  -webkit-backdrop-filter:blur(18px) saturate(1.6);
-  color:rgba(240,240,236,.92);
-  font-size:12px;
-  font-weight:650;
-  letter-spacing:.2px;
-  white-space:nowrap;
-  cursor:pointer;
-  transition:
-    transform .18s var(--ease),
-    box-shadow .22s var(--ease),
-    background .22s var(--ease),
-    border-color .22s var(--ease);
-  overflow:hidden;
-  isolation:isolate;
+.main{min-height:0;flex:1;display:flex;flex-direction:column;gap:12px}
+.player-shell{
+  flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:12px;
+  transition:grid-template-columns .45s var(--ease-out);
 }
-/* specular sheen pseudo-element */
-.fix-input-btn::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:linear-gradient(130deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 48%);
-  pointer-events:none;
-  z-index:1;
-  transition:opacity .22s;
-}
-.fix-input-btn::after{
-  content:"";
-  position:absolute;
-  left:-60%;
-  top:-40%;
-  width:60%;
-  height:180%;
-  background:linear-gradient(105deg,transparent,rgba(255,255,255,.18) 50%,transparent);
-  transform:skewX(-18deg);
-  pointer-events:none;
-  z-index:2;
-  opacity:0;
-  transition:opacity .3s,left .5s var(--ease);
-}
-.fix-input-btn .fi-emoji{
-  font-size:15px;
-  line-height:1;
-  position:relative;
-  z-index:3;
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
-}
-.fix-input-btn .fi-label{
-  position:relative;
-  z-index:3;
-  text-shadow:0 1px 3px rgba(0,0,0,.35);
-}
-/* hover — brighten glass + run sheen */
-@media(hover:hover) and (pointer:fine){
-  .fix-input-btn:hover{
-    border-color:rgba(255,255,255,.30);
-    background:
-      linear-gradient(160deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.08) 55%,rgba(255,189,105,.16) 100%),
-      rgba(255,255,255,.10);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.50),
-      inset 0 -1px 0 rgba(0,0,0,.14),
-      0 6px 24px rgba(0,0,0,.32),
-      0 1px 6px rgba(0,0,0,.18);
-    transform:translateY(-1px);
-  }
-  .fix-input-btn:hover::after{
-    opacity:1;
-    left:120%;
-  }
-}
-.fix-input-btn:active{
-  transform:translateY(1px) scale(.98);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.22),
-    inset 0 2px 8px rgba(0,0,0,.22),
-    0 2px 8px rgba(0,0,0,.22);
-}
-/* light theme adjustments */
-body.light-theme .fix-input-btn{
-  border-color:rgba(0,0,0,.10);
-  background:
-    linear-gradient(160deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.28) 55%,rgba(153,83,21,.08) 100%),
-    rgba(255,255,255,.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.90),
-    inset 0 -1px 0 rgba(0,0,0,.06),
-    0 4px 18px rgba(0,0,0,.10),
-    0 1px 4px rgba(0,0,0,.07);
-  color:rgba(35,38,41,.88);
-}
-@media(hover:hover) and (pointer:fine){
-  body.light-theme .fix-input-btn:hover{
-    background:
-      linear-gradient(160deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.40) 55%,rgba(153,83,21,.10) 100%),
-      rgba(255,255,255,.60);
-    border-color:rgba(0,0,0,.14);
-  }
-}
-/* reduced-motion / low-effects: keep it functional, drop the sheen */
-body.low-effects .fix-input-btn::after,
-body.low-effects .fix-input-btn::before{display:none}
-@media(prefers-reduced-motion:reduce){
-  .fix-input-btn,.fix-input-btn::before,.fix-input-btn::after{transition:none!important;animation:none!important}
-}
-/* ── end Liquid Glass ───────────────────────────────────────────────────── */
-
-/* ── Reset Memory button (danger glass) ─────────────────────────────────── */
-.reset-btn{
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  min-height:44px;
-  padding:10px 16px;
-  border-radius:22px;
-  border:1px solid rgba(255,80,80,.28);
-  background:
-    linear-gradient(160deg,rgba(255,100,80,.18) 0%,rgba(255,255,255,.04) 55%,rgba(255,60,60,.08) 100%),
-    rgba(255,255,255,.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255,160,140,.30),
-    inset 0 -1px 0 rgba(0,0,0,.18),
-    0 4px 18px rgba(0,0,0,.28),
-    0 1px 4px rgba(0,0,0,.18);
-  backdrop-filter:blur(18px) saturate(1.6);
-  -webkit-backdrop-filter:blur(18px) saturate(1.6);
-  color:rgba(255,180,170,.95);
-  font-size:12px;
-  font-weight:650;
-  letter-spacing:.2px;
-  white-space:nowrap;
-  cursor:pointer;
-  transition:
-    transform .18s var(--ease),
-    box-shadow .22s var(--ease),
-    background .22s var(--ease),
-    border-color .22s var(--ease);
-  overflow:hidden;
-  isolation:isolate;
-}
-.reset-btn::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:linear-gradient(130deg,rgba(255,120,100,.22) 0%,rgba(255,255,255,0) 48%);
-  pointer-events:none;
-  z-index:1;
-}
-.reset-btn::after{
-  content:"";
-  position:absolute;
-  left:-60%;top:-40%;width:60%;height:180%;
-  background:linear-gradient(105deg,transparent,rgba(255,160,140,.20) 50%,transparent);
-  transform:skewX(-18deg);
-  pointer-events:none;
-  z-index:2;
-  opacity:0;
-  transition:opacity .3s,left .5s var(--ease);
-}
-.reset-btn .rb-emoji{
-  font-size:15px;line-height:1;
-  position:relative;z-index:3;
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
-}
-.reset-btn .rb-label{
-  position:relative;z-index:3;
-  text-shadow:0 1px 3px rgba(0,0,0,.35);
-}
-@media(hover:hover) and (pointer:fine){
-  .reset-btn:hover{
-    border-color:rgba(255,100,80,.45);
-    background:
-      linear-gradient(160deg,rgba(255,120,90,.28) 0%,rgba(255,255,255,.07) 55%,rgba(255,60,60,.14) 100%),
-      rgba(255,255,255,.09);
-    box-shadow:
-      inset 0 1px 0 rgba(255,180,160,.42),
-      inset 0 -1px 0 rgba(0,0,0,.14),
-      0 6px 24px rgba(200,40,20,.22),
-      0 1px 6px rgba(0,0,0,.18);
-    transform:translateY(-1px);
-  }
-  .reset-btn:hover::after{opacity:1;left:120%;}
-}
-.reset-btn:active{
-  transform:translateY(1px) scale(.98);
-  box-shadow:
-    inset 0 1px 0 rgba(255,140,120,.18),
-    inset 0 2px 8px rgba(0,0,0,.22),
-    0 2px 8px rgba(0,0,0,.22);
-}
-body.light-theme .reset-btn{
-  border-color:rgba(200,40,20,.18);
-  background:
-    linear-gradient(160deg,rgba(255,200,190,.70) 0%,rgba(255,255,255,.28) 55%,rgba(200,40,20,.08) 100%),
-    rgba(255,255,255,.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.90),
-    inset 0 -1px 0 rgba(0,0,0,.06),
-    0 4px 18px rgba(0,0,0,.10),
-    0 1px 4px rgba(0,0,0,.07);
-  color:rgba(180,30,10,.90);
-}
-@media(hover:hover) and (pointer:fine){
-  body.light-theme .reset-btn:hover{
-    background:
-      linear-gradient(160deg,rgba(255,210,200,.88) 0%,rgba(255,255,255,.40) 55%,rgba(200,40,20,.12) 100%),
-      rgba(255,255,255,.60);
-    border-color:rgba(200,40,20,.28);
-  }
-}
-body.low-effects .reset-btn::after,
-body.low-effects .reset-btn::before{display:none}
-@media(prefers-reduced-motion:reduce){
-  .reset-btn,.reset-btn::before,.reset-btn::after{transition:none!important;animation:none!important}
-}
-/* ── end Reset Memory button ─────────────────────────────────────────────── */
-
-/* ── Touch / click ripple ────────────────────────────────────────────────── */
-@keyframes ripple-expand{
-  from{transform:scale(0);opacity:.55}
-  to{transform:scale(2.8);opacity:0}
-}
-.ripple-host{position:relative;overflow:hidden}
-.ripple-wave{
-  position:absolute;
-  border-radius:50%;
-  pointer-events:none;
-  transform:scale(0);
-  animation:ripple-expand .52s cubic-bezier(.2,.7,.2,1) forwards;
-  background:rgba(255,255,255,.28);
-  z-index:99;
-}
-body.light-theme .ripple-wave{background:rgba(0,0,0,.10)}
-/* ── end ripple ──────────────────────────────────────────────────────────── */
-
-/* ── Reset confirm dialog ────────────────────────────────────────────────── */
-.reset-dialog{
-  position:fixed;inset:0;margin:auto;
-  width:min(360px,calc(100vw - 32px));
-  max-height:calc(100dvh - 40px);
-  overflow:auto;
-  padding:28px;
-  border-radius:20px;
-  border:1px solid rgba(255,80,60,.22);
-  background:
-    linear-gradient(160deg,rgba(255,100,80,.10) 0%,rgba(25,27,30,.98) 60%),
-    #191b1e;
-  backdrop-filter:blur(24px) saturate(1.5);
-  -webkit-backdrop-filter:blur(24px) saturate(1.5);
-  color:var(--text);
-  box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,80,60,.10);
-}
-.reset-dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
-.reset-dialog[open]{animation:panel-in .22s var(--ease)}
-.reset-dialog-icon{font-size:32px;margin-bottom:14px;display:block;text-align:center}
-.reset-dialog h2{font-size:20px;letter-spacing:-.5px;margin-bottom:10px;text-align:center}
-.reset-dialog p{font-size:13px;color:var(--muted);line-height:1.7;text-align:center;margin-bottom:22px}
-.reset-dialog-actions{display:flex;gap:10px}
-.reset-dialog-actions .btn{flex:1;justify-content:center}
-.reset-confirm-btn{
-  flex:1;
-  display:inline-flex;align-items:center;justify-content:center;
-  gap:7px;
-  min-height:44px;
-  padding:10px 16px;
-  border-radius:22px;
-  border:1px solid rgba(255,80,60,.35);
-  background:linear-gradient(160deg,rgba(255,80,60,.30) 0%,rgba(200,30,10,.18) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,160,140,.25),0 4px 14px rgba(200,30,10,.22);
-  color:rgba(255,200,190,.95);
-  font-size:13px;font-weight:650;
-  cursor:pointer;
-  transition:transform .15s var(--ease),box-shadow .18s,background .18s;
-  overflow:hidden;isolation:isolate;
-}
-.reset-confirm-btn:active{transform:scale(.97);}
-@media(hover:hover) and (pointer:fine){
-  .reset-confirm-btn:hover{
-    background:linear-gradient(160deg,rgba(255,90,70,.42) 0%,rgba(200,30,10,.28) 100%);
-    box-shadow:inset 0 1px 0 rgba(255,180,160,.35),0 6px 20px rgba(200,30,10,.30);
-  }
-}
-body.light-theme .reset-dialog{
-  background:linear-gradient(160deg,rgba(255,200,190,.18) 0%,rgba(248,247,244,.98) 60%),#f8f7f4;
-  border-color:rgba(200,40,20,.18);
-}
-/* ── end reset dialog ────────────────────────────────────────────────────── */
-
-@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes l20-1{
-  0%{clip-path:polygon(50% 50%,0 0,50% 0%,50% 0%,50% 0%,50% 0%,50% 0%)}
-  12.5%{clip-path:polygon(50% 50%,0 0,50% 0%,100% 0%,100% 0%,100% 0%,100% 0%)}
-  25%{clip-path:polygon(50% 50%,0 0,50% 0%,100% 0%,100% 100%,100% 100%,100% 100%)}
-  50%{clip-path:polygon(50% 50%,0 0,50% 0%,100% 0%,100% 100%,50% 100%,0 100%)}
-  62.5%{clip-path:polygon(50% 50%,100% 0,100% 0%,100% 0%,100% 100%,50% 100%,0 100%)}
-  75%{clip-path:polygon(50% 50%,100% 100%,100% 100%,100% 100%,100% 100%,50% 100%,0 100%)}
-  100%{clip-path:polygon(50% 50%,50% 100%,50% 100%,50% 100%,50% 100%,50% 100%,0 100%)}
-}
-@keyframes l20-2{
-  0%{transform:scaleY(1) rotate(0deg)}
-  49.99%{transform:scaleY(1) rotate(135deg)}
-  50%{transform:scaleY(-1) rotate(0deg)}
-  100%{transform:scaleY(-1) rotate(-135deg)}
-}
-@keyframes yt-glitch{
-  0%,100%{transform:translate(0,0);filter:none}
-  20%{transform:translate(-6px,2px);filter:hue-rotate(90deg) contrast(1.4)}
-  40%{transform:translate(8px,-3px);filter:invert(.12)}
-  60%{transform:translate(-3px,5px);filter:hue-rotate(-40deg)}
-  80%{transform:translate(4px,-2px);filter:none}
-}
-.yt-fake-error{
-  position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
-  background:#0f0f0f;color:#f1f1f1;text-align:center;padding:28px;font-family:"YouTube Sans",Roboto,Arial,sans-serif
-}
-.yt-fake-error[hidden]{display:none !important}
-.yt-fake-error-card{width:min(360px,100%)}
-.yt-fake-error-icon{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;border:3px solid #717171;display:grid;place-items:center;font-size:34px;font-weight:700;color:#aaa}
-.yt-fake-error h2{font-size:22px;font-weight:500;margin:0 0 10px;letter-spacing:-.2px}
-.yt-fake-error p{margin:0;color:#aaa;font-size:14px;line-height:1.6}
-body.yt-crashing .app-wrap{animation:yt-glitch .45s steps(2,end) infinite}
-@media(hover:hover) and (pointer:fine){
-  .btn:not(.primary):hover{background:var(--raised);border-color:var(--muted)}
-  .primary:hover{filter:brightness(1.08)}
-  .game-tab:not(.active):hover{background:var(--raised);color:var(--text)}
-  .footer button:hover{color:var(--text)}
-}
+body.dual-mode .player-shell{grid-template-columns:1fr 1fr}
 @media(max-width:900px){
-  .app-wrap{padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));gap:14px}
-  .library-caption,.edition{display:none}
-  .game-tabs{flex:1}
-  .game-tab{flex:1;justify-content:center;padding:10px 12px}
+  body.dual-mode .player-shell{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
 }
-@media(max-width:600px){
-  .app-wrap{gap:10px;padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-  .brand-name{font-size:17px}.brand-caption{font-size:8px}.brand{gap:9px}
-  .topbar{gap:8px}.top-actions{gap:5px}.settings-label{display:none}
-  #settingsBtn{width:44px;padding:10px}
-  .game-tab{font-size:11px;padding:10px 8px;gap:6px}.tab-index{font-size:9px}
-  .main{gap:10px}.player-heading{padding:10px 12px}.player-meta{display:none}
-  .game-controls{padding:8px;gap:8px}.btn{padding:10px}.controls-right{gap:6px}
-  .status{font-size:10px;gap:6px}.game-badge{font-size:8px}
-  .footer{display:none}.player-shell{border-radius:12px}
-  .load-notice{flex-wrap:wrap;gap:8px}.load-notice p{flex-basis:100%}
+.slot{
+  position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;
+  border:1px solid var(--glass-border);border-radius:var(--radius);overflow:hidden;
+  background:rgba(10,10,12,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.28);
+  backdrop-filter:blur(18px) saturate(1.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+  animation:slot-in .5s var(--ease-out) both;
 }
-@media(max-height:500px) and (orientation:landscape){
-  .app-wrap{gap:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
-  .topbar,.footer,.player-heading{display:none}.main{gap:6px}
-  .game-tabs{padding:2px}.game-tab{min-height:36px;padding:7px 14px}
-  .game-controls{padding:4px 8px}.game-controls .btn{min-height:36px;padding:6px 12px}
+.slot[data-slot="b"]{animation-delay:.06s}
+body:not(.dual-mode) .slot[data-slot="b"]{display:none}
+.slot-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-bottom:1px solid var(--line);flex:none;
+  background:rgba(255,255,255,.03);
 }
-body.theater-mode .app-wrap{
-  max-width:none;
-  padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-  gap:8px;
+.slot-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.slot-badge{
+  font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:4px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);flex:none;
 }
-body.theater-mode .main{gap:8px}
-body.theater-mode .footer,body.theater-mode .player-heading{display:none}
-body.theater-mode .player-shell{border-radius:10px;box-shadow:none}
-body.theater-mode .library-caption,body.theater-mode .edition{display:none}
-body.theater-mode .game-tabs{flex:1}
-body.theater-mode .game-tab{flex:1;justify-content:center}
-@media(max-height:500px) and (orientation:landscape){
-  body.theater-mode .app-wrap{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
-  body.theater-mode .main{gap:4px}
+.slot-title{font-size:13px;font-weight:700;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-actions{display:flex;gap:6px;flex:none}
+.slot-actions .btn{min-height:36px;padding:8px 10px;font-size:11px}
+.slot-viewport{position:relative;flex:1;min-height:0;background:#050608;isolation:isolate}
+.slot-frame{
+  position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#050608;
+  contain:strict;isolation:isolate;transform:translateZ(0);backface-visibility:hidden;
 }
-.game-tabs{position:relative;isolation:isolate}
-.game-tabs::before{
-  box-sizing:border-box;
-  content:"";position:absolute;left:4px;top:4px;height:calc(100% - 8px);
-  width:var(--glass-width,0px);transform:translateX(var(--glass-x,0px));
-  border-radius:9px;border:1px solid #ffffff38;
-  background:linear-gradient(135deg,#ffffff26,#ffffff06 45%,#ffbd6920),var(--active);
-  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #ffffff12,0 3px 12px #0002;
-  pointer-events:none;z-index:-1;opacity:0;
-  transition:transform .46s var(--ease),width .46s var(--ease),opacity .18s;
-}
-.game-tabs.glass-ready::before{opacity:1}
-.game-tabs.glass-ready .game-tab.active{background:transparent;border-color:transparent}
-body.light-theme .game-tabs::before{border-color:#ffffffb3;background:linear-gradient(135deg,#ffffffc9,#ffffff40 50%,#99531512),var(--active)}
-@supports(backdrop-filter:blur(8px)){
-  .game-tabs::before{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-}
-.game-swipe{
-  position:absolute;left:0;top:-20%;width:40%;height:140%;z-index:4;
-  pointer-events:none;opacity:0;border-radius:45%;
-  border:1px solid #ffffff40;
-  background:linear-gradient(105deg,transparent 5%,#ffffff04 30%,#ffffff21 47%,#ffbd691c 55%,#ffffff06 72%,transparent 95%);
-  box-shadow:inset 12px 0 32px #ffffff0a,inset -1px 0 0 #ffffff26;
-}
-.game-viewport{overflow:hidden}
-body.low-effects .game-swipe{display:none}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .game-swipe{display:none}
-}
-
-/* ── Bay mode: black / white squared liquid glass ───────────────────────── */
-body.bay-mode{
-  color-scheme:dark;
-  --bg:#050506;
-  --surface:rgba(14,14,16,.72);
-  --raised:rgba(255,255,255,.06);
-  --text:#f5f5f5;
-  --muted:#9a9a9e;
-  --line:rgba(255,255,255,.14);
-  --accent:#ffffff;
-  --accent-ink:#0a0a0b;
-  --active:rgba(255,255,255,.12);
-  --green:#d8d8d8;
-  --radius:12px;
-  --btn-radius:8px;
-  --glass-fill:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 46%,rgba(255,255,255,.08));
-  --glass-border:rgba(255,255,255,.22);
-  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.35),0 10px 36px rgba(0,0,0,.45);
-}
-body.bay-mode,body.bay-mode.light-theme{
-  background:
-    radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.08),transparent 55%),
-    linear-gradient(180deg,#111114 0%,#050506 48%,#000 100%);
-}
-body.bay-mode .brand-mark{
-  border-radius:8px;
-  background:rgba(255,255,255,.06);
-  border-color:rgba(255,255,255,.2);
-}
-body.bay-mode .brand-mark::before{background:#fff}
-body.bay-mode .brand-mark::after{background:#111;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
-body.bay-mode .btn,
-body.bay-mode .game-tab,
-body.bay-mode .fix-input-btn,
-body.bay-mode .reset-btn,
-body.bay-mode .reset-confirm-btn,
-body.bay-mode .bay-chrome-btn,
-body.bay-mode .bay-reveal-btn{
-  border-radius:var(--btn-radius);
-}
-body.bay-mode .btn,
-body.bay-mode .settings-panel,
-body.bay-mode .game-tabs,
-body.bay-mode .player-shell,
-body.bay-mode .game-controls,
-body.bay-mode .load-notice,
-body.bay-mode .modal,
-body.bay-mode .reset-dialog{
-  border:1px solid var(--glass-border);
-  background:var(--glass-fill),rgba(10,10,12,.55);
-  box-shadow:var(--glass-shadow);
-  backdrop-filter:blur(22px) saturate(1.45);
-  -webkit-backdrop-filter:blur(22px) saturate(1.45);
-}
-body.bay-mode .game-tabs{
-  background:
-    linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),
-    rgba(8,8,10,.45);
-  border-radius:10px;
-  padding:5px;
-}
-body.bay-mode .game-tabs::before{
-  border-radius:7px;
-  border-color:rgba(255,255,255,.34);
-  background:
-    linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 48%,rgba(255,255,255,.16)),
-    rgba(255,255,255,.08);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(0,0,0,.35);
-}
-body.bay-mode .game-tab{
-  color:rgba(245,245,245,.58);
-  border-radius:7px;
-}
-body.bay-mode .game-tab.active,
-body.bay-mode .game-tabs.glass-ready .game-tab.active{
-  color:#fff;
-}
-body.bay-mode .game-tab.active .tab-index{color:#fff}
-body.bay-mode .primary{
-  background:linear-gradient(160deg,#fff,#d8d8d8);
-  border-color:#fff;
-  color:#0a0a0b;
-}
-body.bay-mode .fix-input-btn,
-body.bay-mode .reset-btn,
-body.bay-mode .bay-chrome-btn{
-  border-radius:var(--btn-radius);
-  border-color:var(--glass-border);
-  background:var(--glass-fill),rgba(255,255,255,.05);
-  box-shadow:var(--glass-shadow);
-  color:#f5f5f5;
-}
-body.bay-mode .fix-input-btn::before,
-body.bay-mode .reset-btn::before,
-body.bay-mode .bay-chrome-btn::before{
-  background:linear-gradient(130deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 50%);
-}
-body.bay-mode .reset-btn,
-body.bay-mode .reset-confirm-btn{
-  border-color:rgba(255,255,255,.24);
-  color:#fff;
-  background:
-    linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),
-    rgba(0,0,0,.35);
-}
-body.bay-mode .player-shell{
-  border-radius:12px;
-  overflow:hidden;
-}
-body.bay-mode .game-area,
-body.bay-mode .game-viewport,
-body.bay-mode #gameFrame,
-body.bay-mode #bayFrame,
-body.bay-mode #eraFrame{
-  background:#000;
-}
-body.bay-mode .status-dot,
-body.bay-mode .status-dot.ready{background:#fff}
-body.bay-mode .edition,
-body.bay-mode .library-caption,
-body.bay-mode .player-meta{color:rgba(255,255,255,.45);letter-spacing:1.6px}
-body.bay-mode .game-badge{
-  color:#0a0a0b;
-  background:#fff;
-  border-color:#fff;
-  border-radius:4px;
-}
-body.bay-mode .loading-overlay{background:#000}
-body.bay-mode .loader{border-color:#fff;display:none}
-body.bay-mode .era-loader{display:flex}
-.bay-chrome-btn{
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  min-height:44px;
-  padding:10px 14px;
-  border-radius:var(--btn-radius);
-  border:1px solid var(--line);
-  background:var(--surface);
-  font-size:12px;
-  font-weight:650;
-  white-space:nowrap;
-  overflow:hidden;
-  isolation:isolate;
-}
-.bay-chrome-btn[hidden]{display:none!important}
-.bay-reveal-btn{
-  position:fixed;
-  z-index:40;
-  right:max(14px,env(safe-area-inset-right));
-  top:max(14px,env(safe-area-inset-top));
-  min-height:44px;
-  padding:10px 14px;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  border-radius:8px;
-  border:1px solid rgba(255,255,255,.28);
-  background:
-    linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.06)),
-    rgba(8,8,10,.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(0,0,0,.45);
-  backdrop-filter:blur(18px) saturate(1.4);
-  -webkit-backdrop-filter:blur(18px) saturate(1.4);
-  color:#fff;
-  font-size:12px;
-  font-weight:650;
-}
-.bay-reveal-btn[hidden]{display:none!important}
-#bayFrame,
-#eraFrame{
-  position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000;
-}
-#bayFrame.is-active,
-#eraFrame.is-active{display:block}
-#gameFrame.is-hidden{display:none}
-.era-loader{
-  display:none;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:18px;
-  color:#fff;
-  text-align:center;
-  padding:24px;
-}
-.era-loader-mark{
-  width:min(96px,24vw);
-  height:auto;
-  display:block;
-  filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));
-}
-.era-loader-brand{
-  font-size:13px;
-  font-weight:750;
-  letter-spacing:3px;
-  text-transform:uppercase;
-  color:rgba(255,255,255,.88);
-}
-.era-loader-name{
-  font-size:clamp(18px,3.2vw,28px);
-  font-weight:750;
-  letter-spacing:-.4px;
-  text-transform:lowercase;
-}
-.era-loader-sub{
-  font-size:11px;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  color:rgba(255,255,255,.55);
-}
-.era-portal{
+.slot-frame.is-active{display:block}
+.portal{
   position:absolute;inset:0;z-index:3;overflow:auto;
-  padding:18px clamp(14px,2.5vw,28px) 24px;
+  padding:16px clamp(12px,2vw,22px) 22px;
+  color:#f5f5f5;
   background:
     radial-gradient(100% 70% at 50% -10%,rgba(255,255,255,.08),transparent 55%),
     linear-gradient(180deg,#121216 0%,#050506 100%);
-  color:#f5f5f5;
 }
-.era-portal[hidden]{display:none!important}
-.era-portal-head{
-  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
-  margin-bottom:18px;flex-wrap:wrap;
-}
-.era-portal-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.era-portal-brand img{width:36px;height:36px;object-fit:contain;flex:none}
-.era-portal-brand h2{font-size:20px;letter-spacing:-.5px;font-weight:750}
-.era-portal-brand p{margin-top:4px;font-size:12px;color:rgba(255,255,255,.55);line-height:1.5;max-width:42ch}
-.era-grid{
+.portal[hidden]{display:none!important}
+.portal-head{margin-bottom:16px;max-width:62ch}
+.portal-head h2{font-size:22px;font-weight:800;letter-spacing:-.6px}
+.portal-head p{margin-top:6px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.58)}
+.portal-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));
-  gap:14px;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));
+  gap:12px;
 }
-.era-card{
-  position:relative;
-  display:flex;flex-direction:column;
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:12px;
-  overflow:hidden;
-  background:
-    linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),
-    rgba(10,10,12,.55);
+.game-card{
+  position:relative;display:flex;flex-direction:column;text-align:left;color:inherit;
+  border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(10,10,12,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 28px rgba(0,0,0,.28);
-  text-align:left;
-  color:inherit;
   min-height:100%;
-  transition:transform .18s var(--ease),border-color .18s,box-shadow .18s;
+  opacity:0;transform:translateY(12px) scale(.985);
+  animation:card-in .55s var(--ease-out) forwards;
+  transition:transform .32s var(--ease-out),border-color .28s,box-shadow .32s;
 }
-.era-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.game-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(hover:hover) and (pointer:fine){
-  .era-card:hover{
-    transform:translateY(-2px);
-    border-color:rgba(255,255,255,.32);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 16px 36px rgba(0,0,0,.38);
+  .game-card:hover{
+    transform:translateY(-3px) scale(1.01);
+    border-color:rgba(255,255,255,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 40px rgba(0,0,0,.42);
+  }
+  .btn:hover{
+    border-color:rgba(255,255,255,.34);
+    background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),rgba(255,255,255,.08);
   }
 }
-.era-card-media{
-  position:relative;aspect-ratio:16/9;background:#0a0a0b;overflow:hidden;flex:none;
+.game-card-media{position:relative;aspect-ratio:16/9;background:#0a0a0b;overflow:hidden;flex:none}
+.game-card-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .game-card:hover .game-card-media img{transform:scale(1.04)}
 }
-.era-card-media img{
-  width:100%;height:100%;object-fit:cover;display:block;
-}
-.era-card-body{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
-.era-card-title{font-size:15px;font-weight:750;letter-spacing:-.2px}
-.era-card-desc{font-size:12px;line-height:1.55;color:rgba(255,255,255,.62);flex:1}
-.era-card-tags{display:flex;flex-wrap:wrap;gap:6px}
-.era-card-tags span{
+.game-card-body{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
+.game-card-title{font-size:15px;font-weight:750;letter-spacing:-.2px}
+.game-card-desc{font-size:12px;line-height:1.55;color:rgba(255,255,255,.62);flex:1}
+.game-card-tags{display:flex;flex-wrap:wrap;gap:6px}
+.game-card-tags span{
   font-size:10px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;
   padding:5px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.14);
   background:rgba(255,255,255,.06);color:rgba(255,255,255,.78);
 }
-.era-card-cta{
-  margin-top:4px;align-self:flex-start;
-  min-height:36px;padding:8px 12px;border-radius:8px;
+.game-card-cta{
+  margin-top:4px;align-self:flex-start;min-height:36px;padding:8px 12px;border-radius:8px;
   border:1px solid rgba(255,255,255,.28);
-  background:linear-gradient(160deg,#fff,#d8d8d8);
-  color:#0a0a0b;font-size:12px;font-weight:700;
+  background:linear-gradient(160deg,#fff,#d8d8d8);color:#0a0a0b;font-size:12px;font-weight:700;
 }
-.era-back-btn{display:none}
-body.era-playing .era-back-btn{display:inline-flex}
-body.era-portal-open .era-back-btn{display:none}
+.loading-overlay{
+  position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+  background:#050506;flex-direction:column;gap:10px;
+}
+.loading-overlay[hidden]{display:none!important}
+.era-loader{display:flex;flex-direction:column;align-items:center;gap:8px;animation:fade-up .45s var(--ease-out)}
+.era-loader-mark{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));animation:pulse-soft 1.6s var(--ease) infinite}
+.era-loader-brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700}
+.era-loader-name{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.era-loader-sub{font-size:12px;color:rgba(255,255,255,.55)}
+.load-notice{
+  position:absolute;bottom:12px;left:12px;right:12px;z-index:5;
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border:1px solid var(--glass-border);border-radius:12px;
+  background:rgba(18,18,20,.9);backdrop-filter:blur(16px);
+  font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.load-notice p{flex:1;line-height:1.5}
+.load-notice a{font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.bay-chrome-btn,.fix-input-btn,.reset-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:8px 11px;border-radius:9px;
+  border:1px solid var(--glass-border);background:var(--glass-fill);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  box-shadow:var(--glass-shadow);font-size:11px;font-weight:650;
+  transition:transform .28s var(--ease-out),background .28s,border-color .28s;
+}
+.bay-reveal-btn{
+  position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+  z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:12px 16px;
+  border-radius:999px;border:1px solid var(--glass-border);background:rgba(18,18,20,.88);
+  backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.4);font-weight:700;font-size:12px;
+}
+.bay-reveal-btn[hidden],.bay-chrome-btn[hidden]{display:none!important}
+.game-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border-top:1px solid var(--line);background:rgba(255,255,255,.03);flex:none;
+}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;min-width:0}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#fff;flex:none}
+.status-dot.ready{background:var(--green)}
+#statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.controls-right{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;font-size:10px;color:var(--muted)}
+.footer button{background:transparent;color:var(--muted);font-size:11px;min-height:28px;text-decoration:underline;text-underline-offset:4px}
+.modal,.reset-dialog{
+  position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);
+  overflow:auto;padding:30px;border:1px solid rgba(255,255,255,.18);border-radius:20px;
+  background:rgba(12,12,14,.96);color:#f5f5f5;box-shadow:0 24px 80px rgba(0,0,0,.55);
+  backdrop-filter:blur(22px);
+}
+.modal::backdrop,.reset-dialog::backdrop{background:#0009}
+.modal[open],.reset-dialog[open]{animation:panel-in .28s var(--ease-out)}
+.modal h2,.reset-dialog h2{font-size:27px;letter-spacing:-1px;margin:8px 0 12px;font-weight:800;color:#fff}
+.modal p,.reset-dialog p{font-size:14px;line-height:1.7;color:rgba(255,255,255,.62)}
+.modal ul{list-style:none;margin:20px 0;font-size:13px;color:#f0f0f0}
+.modal li{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);line-height:1.6}
+.modal li span{color:rgba(255,255,255,.55)}
+.modal .eyebrow{color:rgba(255,255,255,.5)}
+.modal .primary{width:100%;margin-top:8px}
+.reset-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.reset-confirm-btn{
+  min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,120,120,.35);
+  background:linear-gradient(160deg,#ff8f8f,#e25555);color:#1a0505;font-weight:700;font-size:12px;
+}
 body.bay-focus .topbar,
-body.bay-focus .library-bar,
 body.bay-focus .game-controls,
-body.bay-focus .footer{
-  display:none!important;
-}
-body.bay-focus .app-wrap{
-  max-width:none;
-  padding:0;
-  gap:0;
-}
+body.bay-focus .footer,
+body.bay-focus .slot-bar{display:none!important}
+body.bay-focus .app-wrap{max-width:none;padding:0;gap:0}
 body.bay-focus .main{gap:0}
 body.bay-focus .player-shell,
-body.bay-focus .game-area,
-body.bay-focus .game-viewport{
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-  background:#000;
+body.bay-focus .slot,
+body.bay-focus .slot-viewport{border:0;border-radius:0;box-shadow:none;background:#000;backdrop-filter:none}
+body.bay-focus{background:#000}
+body.page-hidden *,body.page-hidden *::before,body.page-hidden *::after{animation-play-state:paused!important}
+body.low-effects *,body.low-effects *::before,body.low-effects *::after{animation:none!important;transition:none!important}
+body.low-effects .game-card{opacity:1;transform:none}
+.slot:fullscreen,.slot.fullscreen-fallback{background:#000;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.slot.fullscreen-fallback{position:fixed;inset:0;z-index:30;width:100vw;height:100vh;height:100dvh}
+.slot:fullscreen .slot-bar,.slot.fullscreen-fallback .slot-bar{display:none}
+.ripple-host{position:relative;overflow:hidden}
+.ripple-wave{
+  position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);
+  background:rgba(255,255,255,.28);animation:ripple .55s var(--ease-out) forwards;
 }
-body.bay-focus .player-heading{display:none}
-body.bay-mode.bay-focus{
-  background:#000;
-}
-@media(hover:hover) and (pointer:fine){
-  body.bay-mode .btn:not(.primary):hover,
-  body.bay-mode .bay-chrome-btn:hover,
-  body.bay-mode .fix-input-btn:hover,
-  body.bay-mode .reset-btn:hover{
-    background:
-      linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),
-      rgba(255,255,255,.08);
-    border-color:rgba(255,255,255,.34);
-  }
-  body.bay-mode .game-tab:not(.active):hover{
-    background:rgba(255,255,255,.06);
-    color:#fff;
-  }
-}
-@supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
-  body.bay-mode .btn,
-  body.bay-mode .settings-panel,
-  body.bay-mode .game-tabs,
-  body.bay-mode .player-shell,
-  body.bay-mode .game-controls,
-  body.bay-mode .bay-reveal-btn{
-    background:rgba(18,18,20,.92);
-  }
-}
-/* ── end Bay mode ───────────────────────────────────────────────────────── */
-
-/* ── Iframe FPS boost: free GPU for the game, keep menu animations ─────── */
-#gameFrame,
-#bayFrame.is-active,
-#eraFrame.is-active{
-  contain:strict;
-  isolation:isolate;
-  transform:translateZ(0);
-  backface-visibility:hidden;
-}
-#bayFrame:not(.is-active),
-#eraFrame:not(.is-active),
-#gameFrame.is-hidden{
-  display:none!important;
-  visibility:hidden;
-  pointer-events:none;
-  content-visibility:hidden;
-}
-.game-tabs.glass-snap::before{
-  transition:none!important;
-}
-body.perf-boost .loading-overlay[hidden],
-body.perf-boost .load-notice[hidden],
-body.perf-boost .yt-fake-error[hidden],
-body.perf-boost .game-swipe{
-  display:none!important;
-}
-/* Drop expensive chrome filters while playing — menu keeps motion on hover/focus */
-body.perf-boost:not(.menu-hot) .player-shell,
-body.perf-boost:not(.menu-hot) .game-controls,
+@keyframes panel-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes slot-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes card-in{to{opacity:1;transform:none}}
+@keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse-soft{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.85}}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+body.perf-boost:not(.menu-hot) .slot,
+body.perf-boost:not(.menu-hot) .btn,
 body.perf-boost:not(.menu-hot) .settings-panel,
-body.perf-boost:not(.menu-hot) .fix-input-btn,
-body.perf-boost:not(.menu-hot) .reset-btn,
 body.perf-boost:not(.menu-hot) .bay-chrome-btn,
-body.perf-boost:not(.menu-hot) .bay-reveal-btn{
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  box-shadow:none;
+body.perf-boost:not(.menu-hot) .fix-input-btn,
+body.perf-boost:not(.menu-hot) .reset-btn{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
-body.perf-boost:not(.menu-hot) .game-tabs{
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-}
-/* Menu interactions keep the same liquid-glass animations as before */
-body.perf-boost.menu-hot .game-tabs,
-body.perf-boost.menu-hot .game-tabs::before,
-body.perf-boost.menu-hot .btn,
-body.perf-boost.menu-hot .settings-panel,
-body.perf-boost.menu-hot .fix-input-btn,
-body.perf-boost.menu-hot .reset-btn,
-body.perf-boost.menu-hot .bay-chrome-btn{
-  backdrop-filter:blur(18px) saturate(1.45);
-  -webkit-backdrop-filter:blur(18px) saturate(1.45);
-}
-body.perf-boost.menu-hot .game-tabs::before{
-  transition:transform .46s var(--ease),width .46s var(--ease),opacity .18s;
-}
-body.bay-focus.perf-boost .app-wrap,
-body.bay-focus.perf-boost .player-shell,
-body.bay-focus.perf-boost .game-area,
-body.bay-focus.perf-boost .game-viewport{
-  background:#000;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  box-shadow:none;
-  filter:none;
-}
-/* ── end iframe FPS boost ──────────────────────────────────────────────── */
-
 /* ── EasyMath landing (shown first) ─────────────────────────────────────── */
 body.landing-open{
   overflow:auto;
@@ -983,7 +375,7 @@ body.landing-open .modal{
 }
 .easy-landing{
   min-height:100vh;min-height:100dvh;
-  font-family:"IBM Plex Sans",Arial,sans-serif;
+  font-family:"Cocomat Pro",Arial,sans-serif;
   color:#1a1f26;
   background:
     linear-gradient(#eef2f6 0 64px,transparent 64px),
@@ -1022,7 +414,7 @@ body.landing-open .modal{
   color:#0b3d91;margin-bottom:14px;
 }
 .easy-hero h1{
-  font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  font-family:"Cocomat Pro",Georgia,"Times New Roman",serif;
   font-size:clamp(30px,5vw,48px);
   line-height:1.15;
   letter-spacing:-.6px;
@@ -1055,7 +447,7 @@ body.landing-open .modal{
   border:1px solid #0b3d91;
   background:#fff;
   color:#0b3d91;
-  font:600 13px/1 "IBM Plex Sans",Arial,sans-serif;
+  font:600 13px/1 "Cocomat Pro",Arial,sans-serif;
   cursor:pointer;
 }
 .easy-scroll:hover{background:#0b3d91;color:#fff}
@@ -1072,7 +464,7 @@ body.landing-open .modal{
   border-top:1px solid #e4e8ee;
 }
 .easy-section h2{
-  font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  font-family:"Cocomat Pro",Georgia,"Times New Roman",serif;
   font-size:clamp(22px,3vw,28px);
   letter-spacing:-.3px;
   margin-bottom:12px;
@@ -1099,7 +491,7 @@ body.landing-open .modal{
   padding:14px 16px;
   border:1px solid #d7dde5;
   background:#fafbfc;
-  font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  font-family:"Cocomat Pro",Georgia,"Times New Roman",serif;
   font-size:15px;line-height:1.6;
 }
 .easy-diagram{
@@ -1129,7 +521,7 @@ body.landing-open .modal{
   border:1px solid #c5ccd6;
   background:#fff;
   color:#4a5563;
-  font:500 12px/1 "IBM Plex Sans",Arial,sans-serif;
+  font:500 12px/1 "Cocomat Pro",Arial,sans-serif;
   cursor:pointer;
 }
 .easy-legal-btn:hover{border-color:#9aa5b3;color:#1a1f26}
@@ -1155,12 +547,19 @@ body.arcade-ready{
   overflow:hidden;
 }
 body.arcade-ready .easy-landing{display:none!important}
-/* ── end EasyMath landing ───────────────────────────────────────────────── */
+@media(max-width:720px){
+  .brand-sub{display:none}
+  .settings-label{display:none}
+  .portal-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+  .portal-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body class="theater-mode landing-open">
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--surface)"/><circle cx="15" cy="17" r="3" fill="var(--surface)"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--bg)"/><circle cx="15" cy="17" r="3" fill="var(--bg)"/></symbol>
   <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
   <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
   <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
@@ -1169,6 +568,7 @@ body.arcade-ready .easy-landing{display:none!important}
   <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 9 7-0.3.9-1.2 2.3-2.6 3.5M6.1 6.1C4.2 7.5 3 9.3 3 12c0 2.5 4 7 9 7 1.4 0 2.7-.3 3.9-.8"/></symbol>
   <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="icon-split" viewBox="0 0 24 24"><path d="M12 3v18M4 7h5v10H4zm11 0h5v10h-5z"/></symbol>
 </svg>
 <div class="easy-landing" id="easyLanding">
   <header class="easy-top">
@@ -1254,137 +654,146 @@ body.arcade-ready .easy-landing{display:none!important}
     <p class="easy-legal-copy">EasyMath · Kursseite Analysis I · Intervallschachtelungsverfahren · Stand 2026</p>
   </footer>
 </div>
-<a href="#gameArea" class="skip-link">Zum Spielbereich springen</a>
-<button type="button" class="bay-reveal-btn ripple-host" id="bayRevealBtn" hidden aria-label="Bay Oberfläche wieder einblenden">
+
+<a href="#slotA" class="skip-link">Zum Spielbereich springen</a>
+<button type="button" class="bay-reveal-btn ripple-host" id="bayRevealBtn" hidden aria-label="Oberfläche wieder einblenden">
   <svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg>
   <span>UI einblenden</span>
 </button>
 <div class="app-wrap">
   <header class="topbar">
-    <div class="brand" aria-label="Two Ball">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <div class="brand-name">Two Ball</div>
+    <div>
+      <div class="brand-text">Arcade</div>
+      <div class="brand-sub">Portal · Bay UI · Dual Play</div>
     </div>
     <div class="top-actions">
-      <span class="edition" id="editionLabel">Arcade + Era54 Portal.</span>
+      <button type="button" class="btn ripple-host" id="dualBtn" aria-pressed="false" title="Zwei Spiele gleichzeitig">
+        <svg class="icon" aria-hidden="true"><use href="#icon-split"/></svg>
+        <span class="settings-label">Dual</span>
+      </button>
       <div class="settings-wrap">
-        <button type="button" class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
+        <button type="button" class="btn ripple-host" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Darstellung einstellen">
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
         </button>
         <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsTitle" hidden>
           <div class="panel-eyebrow">Player-Einstellungen</div>
-          <h2 id="settingsTitle">Weniger Ablenkung.</h2>
+          <h2 id="settingsTitle">Ruhig & flüssig.</h2>
           <label class="setting-row" for="effectsToggle">Oberflächen-Effekte reduzieren<input id="effectsToggle" type="checkbox" aria-describedby="effectsDescription"></label>
-          <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche. Die Bewegungseinstellung deines Geräts wird immer berücksichtigt.</p>
-          <label class="setting-row" for="bayChromeToggle" id="bayChromeToggleRow" hidden>Era54 UI fürs Spiel ausblenden<input id="bayChromeToggle" type="checkbox" aria-describedby="bayChromeDescription"></label>
-          <p id="bayChromeDescription" hidden>Blendet Tabs, Leiste und Steuerung aus, damit Era54-Spiele den ganzen Bildschirm nutzen können. Browser-Fortschritt bleibt beim jeweiligen Spiel.</p>
+          <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche.</p>
+          <label class="setting-row" for="bayChromeToggle" id="bayChromeToggleRow">UI fürs Spiel ausblenden<input id="bayChromeToggle" type="checkbox" aria-describedby="bayChromeDescription"></label>
+          <p id="bayChromeDescription">Blendet Leisten aus, damit das Spiel den ganzen Bildschirm nutzt.</p>
           <label class="setting-row" for="perfBoostToggle">FPS-Boost fürs Spiel<input id="perfBoostToggle" type="checkbox" aria-describedby="perfBoostDescription" checked></label>
-          <p id="perfBoostDescription">Gibt dem iframe mehr GPU-Luft. Menü-Animationen bleiben beim Öffnen und Bedienen gleich.</p>
-          <p class="settings-note">Das Spiel läuft ohne künstliche FPS-Begrenzung. Grafik und Bildrate steuerst du, falls verfügbar, direkt im Spiel.</p>
+          <p id="perfBoostDescription">Gibt dem iframe mehr GPU-Luft. Menü-Animationen bleiben beim Bedienen erhalten.</p>
+          <p class="settings-note">Zwei Spiele gleichzeitig: Dual aktivieren, dann in jedem Slot ein Spiel starten.</p>
         </section>
       </div>
-      <button type="button" class="btn icon-btn" id="themeBtn" aria-label="Hellmodus einschalten" title="Hellmodus einschalten" aria-pressed="false"><svg class="icon" aria-hidden="true"><use id="themeIcon" href="#icon-sun"/></svg></button>
+      <button type="button" class="btn icon-btn ripple-host" id="themeBtn" aria-label="Hellmodus einschalten" title="Hellmodus einschalten" aria-pressed="false"><svg class="icon" aria-hidden="true"><use id="themeIcon" href="#icon-sun"/></svg></button>
     </div>
   </header>
   <main class="main">
-    <div class="library-bar">
-      <nav class="game-tabs" aria-label="Spiel auswählen">
-        <button type="button" class="game-tab active" id="classicBtn" data-game="classic" aria-pressed="true"><span class="tab-index" aria-hidden="true">01</span> Two Ball Classic</button>
-        <button type="button" class="game-tab" id="darkBtn" data-game="dark" aria-pressed="false"><span class="tab-index" aria-hidden="true">02</span> Two Ball Dark</button>
-        <button type="button" class="game-tab" id="geometryBtn" data-game="geometry" aria-pressed="false"><span class="tab-index" aria-hidden="true">03</span> Geometry Dash</button>
-        <button type="button" class="game-tab" id="era54Btn" data-game="era54" aria-pressed="false"><span class="tab-index" aria-hidden="true">04</span> Era54</button>
-        <button type="button" class="game-tab" id="catalogBtn" data-game="catalog" aria-pressed="false"><span class="tab-index" aria-hidden="true">05</span> Two player games ad free</button>
-        <button type="button" class="game-tab" id="playgamaBtn" data-game="playgama" aria-pressed="false"><span class="tab-index" aria-hidden="true">06</span> Playgama arcade ad free</button>
-        <button type="button" class="game-tab" id="youtubeBtn" data-game="youtube" aria-pressed="false"><span class="tab-index" aria-hidden="true">07</span> ad free yt</button>
-      </nav>
-      <span class="library-caption">Spiel auswählen & loslegen</span>
-    </div>
-    <div class="player-shell">
-      <section class="game-area" id="gameArea" aria-labelledby="gameTitle" tabindex="-1">
-        <div class="player-heading">
-          <div class="game-heading"><span class="game-badge" id="gameBadge">01 / 07</span><h1 id="gameTitle">Two Ball Classic</h1></div>
-          <span class="player-meta" id="playerMeta">ARCADE / WEB PLAYER</span>
-        </div>
-        <div class="game-viewport" id="gameViewport" aria-busy="true">
-          <iframe id="gameFrame" title="Two Ball Classic Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad" allowfullscreen></iframe>
-          <iframe id="bayFrame" title="Bayday Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          <iframe id="eraFrame" title="Era54 Spiel" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          <div class="era-portal" id="eraPortal" hidden>
-            <div class="era-portal-head">
-              <div class="era-portal-brand">
-                <img src="https://era54.com/assets/brand/era54-mark.png" width="36" height="36" alt="Era54">
-                <div>
-                  <h2>Era54 Portal</h2>
-                  <p>Sieben Browser-Spiele von Era54. Listings laut Publisher-Angaben — Play öffnet das Spiel im Player.</p>
-                </div>
-              </div>
-            </div>
-            <div class="era-grid" id="eraGrid" role="list"></div>
-          </div>
-          <div class="loading-overlay" id="gameLoading">
-            <div class="loader" role="status" aria-label="Spiel wird geladen"></div>
-            <div class="era-loader" id="eraLoader" aria-live="polite">
-              <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="96" height="96" alt="Era54">
-              <div class="era-loader-brand">Era54</div>
-              <div class="era-loader-name" id="eraLoaderName">era54</div>
-              <div class="era-loader-sub" id="eraLoaderSub">Loading</div>
-            </div>
-          </div>
-          <div class="load-notice" id="loadNotice" hidden>
-            <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
-            <a id="directGameLink" href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html" target="_blank" rel="noopener noreferrer">Direkt öffnen ↗</a>
-            <button type="button" class="btn icon-btn" id="dismissNotice" aria-label="Ladehinweis schließen"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
-          </div>
-          <div class="yt-fake-error" id="ytFakeError" hidden>
-            <div class="yt-fake-error-card">
-              <div class="yt-fake-error-icon" aria-hidden="true">!</div>
-              <h2>An error occurred</h2>
-              <p>Please try again later.</p>
-            </div>
-          </div>
-          <noscript><p style="position:absolute;inset:0;z-index:4;padding:30px;background:#111315;color:#fff">Aktiviere JavaScript für den Player oder <a href="https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html">öffne Two Ball Classic direkt</a>.</p></noscript>
-        </div>
+    <div class="player-shell" id="playerShell">
 
-        <div class="game-controls">
-          <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Player wird geladen …</span></div>
-          <div class="controls-right" role="group" aria-label="Spielsteuerung">
-            <button type="button" class="bay-chrome-btn ripple-host era-back-btn" id="eraBackBtn" hidden aria-label="Zurück zum Era54 Portal">
-              <span>← Portal</span>
-            </button>
-            <button type="button" class="bay-chrome-btn ripple-host" id="bayChromeBtn" hidden aria-pressed="false" aria-label="Era54 Oberfläche fürs Spiel ausblenden" title="UI ausblenden">
-              <svg class="icon" aria-hidden="true"><use href="#icon-eye-off"/></svg>
-              <span>UI ausblenden</span>
-            </button>
-            <button type="button" class="btn" id="restartBtn" aria-label="Aktuelles Spiel neu starten"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg>Neustart</button>
-            <button type="button" class="btn" id="fullscreenBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg><span class="fs-label">Vollbild</span></button>
+      <section class="slot" id="slotA" data-slot="a" aria-labelledby="titleA">
+        <div class="slot-bar">
+          <div class="slot-heading">
+            <span class="slot-badge" id="badgeA">A</span>
+            <h1 class="slot-title" id="titleA">Arcade Portal</h1>
+          </div>
+          <div class="slot-actions">
+            <button type="button" class="bay-chrome-btn ripple-host slot-back" data-slot="a" hidden aria-label="Zurück zum Portal"><span>← Portal</span></button>
+            <button type="button" class="bay-chrome-btn ripple-host slot-hide" data-slot="a" hidden aria-pressed="false" aria-label="UI ausblenden"><svg class="icon" aria-hidden="true"><use href="#icon-eye-off"/></svg><span>UI aus</span></button>
+          </div>
+        </div>
+        <div class="slot-viewport" id="viewportA" aria-busy="false">
+          <div class="portal" id="portalA">
+            <div class="portal-head">
+              <h2>Spiel wählen</h2>
+              <p>Beschreibung lesen, Play drücken. Dual-Modus lässt zwei Spiele gleichzeitig laufen.</p>
+            </div>
+            <div class="portal-grid" id="gridA" role="list"></div>
+          </div>
+          <iframe class="slot-frame" id="frameA" title="Slot A" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="slot-frame" id="bayA" title="Bayday Slot A" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="loading-overlay" id="loadingA" hidden>
+            <div class="era-loader">
+              <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="72" height="72" alt="">
+              <div class="era-loader-brand">Loading</div>
+              <div class="era-loader-name" id="loaderNameA">arcade</div>
+              <div class="era-loader-sub" id="loaderSubA">Player</div>
+            </div>
+          </div>
+          <div class="load-notice" id="noticeA" hidden>
+            <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
+            <a id="directA" href="#" target="_blank" rel="noopener noreferrer">Direkt öffnen ↗</a>
+            <button type="button" class="btn icon-btn notice-dismiss" data-slot="a" aria-label="Hinweis schließen"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
           </div>
         </div>
       </section>
+
+      <section class="slot" id="slotB" data-slot="b" aria-labelledby="titleB">
+        <div class="slot-bar">
+          <div class="slot-heading">
+            <span class="slot-badge" id="badgeB">B</span>
+            <h1 class="slot-title" id="titleB">Arcade Portal</h1>
+          </div>
+          <div class="slot-actions">
+            <button type="button" class="bay-chrome-btn ripple-host slot-back" data-slot="b" hidden aria-label="Zurück zum Portal"><span>← Portal</span></button>
+            <button type="button" class="bay-chrome-btn ripple-host slot-hide" data-slot="b" hidden aria-pressed="false" aria-label="UI ausblenden"><svg class="icon" aria-hidden="true"><use href="#icon-eye-off"/></svg><span>UI aus</span></button>
+          </div>
+        </div>
+        <div class="slot-viewport" id="viewportB" aria-busy="false">
+          <div class="portal" id="portalB">
+            <div class="portal-head">
+              <h2>Spiel wählen</h2>
+              <p>Beschreibung lesen, Play drücken. Dual-Modus lässt zwei Spiele gleichzeitig laufen.</p>
+            </div>
+            <div class="portal-grid" id="gridB" role="list"></div>
+          </div>
+          <iframe class="slot-frame" id="frameB" title="Slot B" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="slot-frame" id="bayB" title="Bayday Slot B" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="loading-overlay" id="loadingB" hidden>
+            <div class="era-loader">
+              <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="72" height="72" alt="">
+              <div class="era-loader-brand">Loading</div>
+              <div class="era-loader-name" id="loaderNameB">arcade</div>
+              <div class="era-loader-sub" id="loaderSubB">Player</div>
+            </div>
+          </div>
+          <div class="load-notice" id="noticeB" hidden>
+            <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
+            <a id="directB" href="#" target="_blank" rel="noopener noreferrer">Direkt öffnen ↗</a>
+            <button type="button" class="btn icon-btn notice-dismiss" data-slot="b" aria-label="Hinweis schließen"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+    <div class="game-controls">
+      <div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Portal bereit</span></div>
+      <div class="controls-right" id="controlsRight" role="group" aria-label="Spielsteuerung">
+        <button type="button" class="btn ripple-host" id="restartBtn" aria-label="Aktuelles Spiel neu starten"><svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg>Neustart</button>
+        <button type="button" class="btn ripple-host" id="fullscreenBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-fullscreen"/></svg><span class="fs-label">Vollbild</span></button>
+      </div>
     </div>
   </main>
-  <footer class="footer"><span id="footerNote">Dein nächster Highscore wartet.</span><button type="button" id="helpBtn">Über den Player</button></footer>
+  <footer class="footer"><span id="footerNote">Portal mit Beschreibungen · Dual Play möglich.</span><button type="button" id="helpBtn">Über den Player</button></footer>
 </div>
-<!-- Reset Memory confirm dialog -->
 <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogDesc">
-  <span class="reset-dialog-icon" aria-hidden="true">🗑️</span>
   <h2 id="resetDialogTitle">Alles zurücksetzen?</h2>
   <p id="resetDialogDesc">Alle gespeicherten Spielstände, Einstellungen und Fortschritte werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</p>
   <div class="reset-dialog-actions">
     <form method="dialog"><button type="submit" class="btn ripple-host" id="resetCancelBtn">Abbrechen</button></form>
-    <button type="button" class="reset-confirm-btn ripple-host" id="resetConfirmBtn">🗑 Jetzt löschen</button>
+    <button type="button" class="reset-confirm-btn ripple-host" id="resetConfirmBtn">Jetzt löschen</button>
   </div>
 </dialog>
-
 <dialog class="modal" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialDesc">
-  <span class="brand-mark" aria-hidden="true"></span>
-  <div class="eyebrow">Willkommen in der Arcade</div>
-  <h2 id="tutorialTitle">Einfach spielen.</h2>
-  <p id="tutorialDesc">Wähle ein Spiel, klick in den Player und starte deine nächste Runde.</p>
+  <div class="eyebrow">Willkommen</div>
+  <h2 id="tutorialTitle">Portal & Dual Play.</h2>
+  <p id="tutorialDesc">Keine Tab-Leiste mehr. Jedes Spiel hat eine Karte mit Beschreibung und Play.</p>
   <ul>
-    <li>Dein Spiel, dein Tempo.<br><span>Die Steuerung findest du im jeweiligen Spielmenü.</span></li>
-    <li>Era54 Portal mit sieben Spielen.<br><span>Bayday bleibt im Hintergrund geladen. „UI ausblenden“ und das schwarze Liquid-Glass-UI gelten nur für Era54.</span></li>
-    <li>Kinomodus ist immer an.<br><span>Vollbild vergrößert die Fläche noch einmal. Zurück geht es in den Kinomodus.</span></li>
-    <li>Ohne künstliche Limits.<br><span>Die Spiele stammen von externen Anbietern. Verfügbarkeit, Ladezeit und FPS hängen vom Spiel und deinem Gerät ab.</span></li>
+    <li>Bay Liquid-Glass UI überall.<br><span>Schwarz-weißes Glas für den ganzen Player.</span></li>
+    <li>Zwei Spiele gleichzeitig.<br><span>Dual einschalten und in Slot A sowie Slot B je ein Spiel starten.</span></li>
+    <li>UI ausblenden beim Spielen.<br><span>Mehr Fläche fürs Spiel, mit einem Klick zurück.</span></li>
   </ul>
   <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
 </dialog>
@@ -1392,45 +801,11 @@ body.arcade-ready .easy-landing{display:none!important}
 (() => {
   "use strict";
 
-  const gameArea = document.getElementById("gameArea");
-  const gameViewport = document.getElementById("gameViewport");
-  const loading = document.getElementById("gameLoading");
-  const gameTitle = document.getElementById("gameTitle");
-  const gameBadge = document.getElementById("gameBadge");
-  const statusText = document.getElementById("statusText");
-  const statusDot = document.getElementById("statusDot");
-  const loadNotice = document.getElementById("loadNotice");
-  const directGameLink = document.getElementById("directGameLink");
-  const ytFakeError = document.getElementById("ytFakeError");
-  const settingsBtn = document.getElementById("settingsBtn");
-  const settingsPanel = document.getElementById("settingsPanel");
-  const effectsToggle = document.getElementById("effectsToggle");
-  const themeBtn = document.getElementById("themeBtn");
-  const fullscreenBtn = document.getElementById("fullscreenBtn");
-  const tutorial = document.getElementById("tutorial");
-  const gameButtons = Array.from(document.querySelectorAll("[data-game]"));
-  const bayFrame = document.getElementById("bayFrame");
-  const eraFrame = document.getElementById("eraFrame");
-  const eraPortal = document.getElementById("eraPortal");
-  const eraGrid = document.getElementById("eraGrid");
-  const eraLoader = document.getElementById("eraLoader");
-  const eraLoaderName = document.getElementById("eraLoaderName");
-  const eraLoaderSub = document.getElementById("eraLoaderSub");
-  const eraBackBtn = document.getElementById("eraBackBtn");
-  const bayChromeBtn = document.getElementById("bayChromeBtn");
-  const bayRevealBtn = document.getElementById("bayRevealBtn");
-  const bayChromeToggle = document.getElementById("bayChromeToggle");
-  const bayChromeToggleRow = document.getElementById("bayChromeToggleRow");
-  const bayChromeDescription = document.getElementById("bayChromeDescription");
-  const perfBoostToggle = document.getElementById("perfBoostToggle");
-  const playerMeta = document.getElementById("playerMeta");
-  const footerNote = document.getElementById("footerNote");
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
   const SCHOOL_COVER_URL = "https://hb.itslearning.com/";
   const HISTORY_TITLE = "Intervallschachtelungsverfahren online";
   const ERA54_ASSET = "https://era54.com";
-  const GAME_ORDER = ["classic","dark","geometry","era54","catalog","playgama","youtube"];
-  try{ document.title = HISTORY_TITLE; }catch(error){}
+
   function playerOrigin(){
     const host = location.hostname || "";
     const sameOriginProxy = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
@@ -1439,734 +814,516 @@ body.arcade-ready .easy-landing{display:none!important}
   function adfreePage(target){
     return playerOrigin() + "/api/adfree?url=" + encodeURIComponent(target);
   }
-  // Accurate Era54 publisher listings only — no invented claims.
+
   const ERA54_GAMES = {
     bayday:{
-      id:"bayday",
-      name:"BAYDAY.IO",
-      loaderName:"bayday.io",
+      id:"bayday", name:"BAYDAY.IO", loaderName:"bayday.io",
       description:"Explore an open-world Tel Aviv from your browser. Take on story missions and side jobs, race through the city, or grab a car, bike, or aircraft and see where it takes you.",
-      categories:["Open world","Driving","Story missions"],
+      categories:["Open world","Driving","Story"],
       url:"https://bayday.io/",
       featured:ERA54_ASSET + "/assets/games/bayday/bayday-coastal.webp",
-      featuredAlt:"Bayday promotional artwork showing Eric and Nina in front of the Tel Aviv coastline",
-      logo:ERA54_ASSET + "/assets/games/bayday/bayday-logo.webp",
-      hub:ERA54_ASSET + "/publishers#bayday",
+      featuredAlt:"Bayday coastal artwork",
       persist:true
     },
     retakes:{
-      id:"retakes",
-      name:"retakes cs2",
-      loaderName:"retakes cs2",
-      listingName:"Retakes.io",
-      description:"Fast, focused retake rounds inspired by the feel of classic tactical shooters—rebuilt as an Era54 experience you can enter straight from the browser.",
+      id:"retakes", name:"retakes cs2", loaderName:"retakes cs2", listingName:"Retakes.io",
+      description:"Fast, focused retake rounds inspired by classic tactical shooters—rebuilt as an Era54 experience you can enter straight from the browser.",
       categories:["Tactical","Multiplayer","Instant play"],
       url:"https://retakes.io/",
       featured:ERA54_ASSET + "/assets/games/retakes/retakes-hero.webp",
-      featuredAlt:"Retakes.io tactical characters facing off",
-      logo:ERA54_ASSET + "/assets/games/retakes/retakes-logo.png",
-      hub:ERA54_ASSET + "/publishers#retakes",
+      featuredAlt:"Retakes tactical artwork",
       persist:false
     },
     carmania:{
-      id:"carmania",
-      name:"CarMania.io",
-      loaderName:"carmania.io",
+      id:"carmania", name:"CarMania.io", loaderName:"carmania.io",
       description:"An instantly playable driving experience built around impossible ramps, oversized obstacles, stunts, exploration, and vehicle challenges worth replaying.",
       categories:["Driving","Stunts","Replayable"],
       url:"https://carmania.io/",
       featured:ERA54_ASSET + "/assets/games/carmania/v2-thumb-v2-attempt5.webp",
-      featuredAlt:"CarMania.io cars racing down a giant halfpipe above a coastal city",
-      logo:ERA54_ASSET + "/assets/games/carmania/carmania-logo.png",
-      hub:ERA54_ASSET + "/publishers#carmania",
+      featuredAlt:"CarMania halfpipe artwork",
       persist:false
     },
     turball:{
-      id:"turball",
-      name:"Turball.io",
-      loaderName:"turball.io",
+      id:"turball", name:"Turball.io", loaderName:"turball.io",
       description:"Boost, pass, and challenge for the ball in a fast multiplayer car-soccer arena built for the browser.",
       categories:["Car soccer","Multiplayer","Arcade"],
       url:"https://turball.io/",
       featured:ERA54_ASSET + "/assets/games/turball/turball-thumbnail.webp",
-      featuredAlt:"Turball.io blue and orange cars contesting the ball in a stadium",
-      logo:ERA54_ASSET + "/assets/games/turball/turball-logo.png",
-      hub:ERA54_ASSET + "/publishers#turball",
+      featuredAlt:"Turball stadium artwork",
       persist:false
     },
     tapshot:{
-      id:"tapshot",
-      name:"TapShot.io",
-      loaderName:"tapshot.io",
+      id:"tapshot", name:"TapShot.io", loaderName:"tapshot.io",
       description:"A fast browser shooter built around quick rounds, crisp aim, unlockable weapons, and repeatable multiplayer action.",
       categories:["FPS","Multiplayer","Progression"],
       url:"https://tapshot.io/",
       featured:ERA54_ASSET + "/assets/games/tapshot/tapshot-close-rush.webp",
-      featuredAlt:"TapShot.io promotional artwork of a close-range sniper fight in a colorful block arena",
-      logo:ERA54_ASSET + "/assets/games/tapshot/tapshot-close-rush.webp",
-      hub:ERA54_ASSET + "/publishers#tapshot",
+      featuredAlt:"TapShot arena artwork",
       persist:false
     },
     dashot:{
-      id:"dashot",
-      name:"Dashot.io",
-      loaderName:"dashot.io",
+      id:"dashot", name:"Dashot.io", loaderName:"dashot.io",
       description:"A new browser shooter in development, built for fast rounds, sharp movement, and multiplayer action.",
       categories:["FPS","Multiplayer","In development"],
       url:"https://dashot.io/",
       featured:ERA54_ASSET + "/assets/games/dashot/dashot-rooftop-sniper.webp",
-      featuredAlt:"Dashot.io promotional artwork of a character aiming a purple sniper rifle above a city",
-      logo:ERA54_ASSET + "/assets/games/dashot/dashot-rooftop-sniper.webp",
-      hub:ERA54_ASSET + "/publishers#dashot",
+      featuredAlt:"Dashot rooftop artwork",
       persist:false
     },
     copchase:{
-      id:"copchase",
-      name:"CopChase.io",
-      loaderName:"copchase.io",
+      id:"copchase", name:"CopChase.io", loaderName:"copchase.io",
       description:"Escape escalating police pursuits, earn rewards, and unlock better vehicles in a fast browser driving game built around one more run.",
       categories:["Driving","Pursuit","Progression"],
       url:"https://copchase.io/",
       featured:ERA54_ASSET + "/assets/games/copchase/copchase-thumbnail.webp",
-      featuredAlt:"CopChase.io promotional artwork with a red getaway car and blue police cruiser",
-      logo:ERA54_ASSET + "/assets/games/copchase/copchase-logo.png",
-      hub:ERA54_ASSET + "/publishers#copchase",
+      featuredAlt:"CopChase chase artwork",
       persist:false
     }
   };
-  const ERA54_ORDER = ["bayday","retakes","carmania","turball","tapshot","dashot","copchase"];
-  const games = {
-    classic:{name:"Two Ball Classic",badge:"01 / 07",url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html"},
-    dark:{name:"Two Ball Dark",badge:"02 / 07",url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html"},
-    geometry:{name:"Geometry Dash",badge:"03 / 07",url:"https://challengerush.com",loadingDuration:10000},
-    era54:{name:"Era54 Portal",badge:"04 / 07",url:"https://era54.com/",direct:"https://era54.com/",meta:"ERA54 / LIQUID GLASS",footer:"Sieben Era54-Spiele im Portal.",portal:true},
-    catalog:{name:"Two player games ad free",badge:"05 / 07",url:adfreePage("https://www.twoplayergames.org/"),direct:"https://www.twoplayergames.org/"},
-    playgama:{name:"Playgama arcade ad free",badge:"06 / 07",url:adfreePage("https://playgama.com/category/arcade"),direct:"https://playgama.com/category/arcade",meta:"PLAYGAMA / AD FREE"},
-    youtube:{name:"ad free yt",badge:"07 / 07",url:"about:blank",direct:"https://www.youtube.com/shorts"}
-  };
-  let gameFrame = document.getElementById("gameFrame");
-  let currentGame = "classic";
-  let currentEraId = null;
-  let geometryDashOpened = false;
-  let bayBooted = false;
-  let bayReady = false;
-  let eraBootedId = null;
-  let eraReady = false;
-  let loadTimer = null;
-  let loadingTimer = null;
-  let loadingStartedAt = 0;
-  let ytPrankTimers = [];
-  let fullscreenFallback = false;
-  let fullscreenPending = false;
-  let helpReturnFocus = null;
 
-  function clearYtPrank(){
-    ytPrankTimers.forEach(id => window.clearTimeout(id));
-    ytPrankTimers = [];
-    document.body.classList.remove("yt-crashing");
-    if(ytFakeError) ytFakeError.hidden = true;
-  }
-
-  function crashPageForReal(){
-    try { window.stop(); } catch (error) {}
-    try {
-      document.open();
-      document.write("");
-      document.close();
-    } catch (error) {
-      try { document.documentElement.replaceChildren(); } catch (innerError) {}
+  const LIBRARY = [
+    {
+      id:"classic", name:"Two Ball Classic", loaderName:"two ball classic",
+      description:"The original Two Ball 3D arcade challenge — bounce, time your hits, and chase a cleaner run in the classic edition.",
+      categories:["Arcade","Physics","Classic"],
+      url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html",
+      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%231b1f2a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffbd69%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3ETwo%20Ball%20Classic%3C/text%3E%0A%3C/svg%3E",
+      featuredAlt:"Two Ball Classic",
+      persist:false
+    },
+    {
+      id:"dark", name:"Two Ball Dark", loaderName:"two ball dark",
+      description:"The darker Two Ball edition with the same physics arcade rhythm in a night-mode look.",
+      categories:["Arcade","Physics","Dark"],
+      url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html",
+      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230b0c10%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b7cff%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3ETwo%20Ball%20Dark%3C/text%3E%0A%3C/svg%3E",
+      featuredAlt:"Two Ball Dark",
+      persist:false
+    },
+    {
+      id:"geometry", name:"Geometry Dash", loaderName:"geometry dash",
+      description:"Rhythm-platform precision jumps and spikes. Loads via Challengerush in the player.",
+      categories:["Platformer","Rhythm","Precision"],
+      url:"https://challengerush.com",
+      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23111827%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322d3ee%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3EGeometry%20Dash%3C/text%3E%0A%3C/svg%3E",
+      featuredAlt:"Geometry Dash",
+      persist:false, loadingDuration:10000
+    },
+    ...["bayday","retakes","carmania","turball","tapshot","dashot","copchase"].map(id => ERA54_GAMES[id]),
+    {
+      id:"catalog", name:"Two player games ad free", loaderName:"two player games",
+      description:"Browse the Two Player Games catalog through the ad-free proxy — pick a title and play in-frame.",
+      categories:["Catalog","2 Player","Ad free"],
+      url:adfreePage("https://www.twoplayergames.org/"),
+      direct:"https://www.twoplayergames.org/",
+      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23102a43%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239fb3c8%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3E2%20Player%20Catalog%3C/text%3E%0A%3C/svg%3E",
+      featuredAlt:"Two Player Games catalog",
+      persist:false, catalog:true
     }
-  }
-
-  function runYtPrank(){
-    clearYtPrank();
-    loading.hidden = false;
-    loadNotice.hidden = true;
-    if(ytFakeError) ytFakeError.hidden = true;
-    statusText.textContent = "ad free yt wird geladen …";
-    statusDot.classList.remove("ready");
-    ytPrankTimers.push(window.setTimeout(() => {
-      if(currentGame !== "youtube") return;
-      loading.hidden = true;
-      if(ytFakeError) ytFakeError.hidden = false;
-      statusText.textContent = "An error occurred";
-      statusDot.classList.remove("ready");
-    }, 1600));
-    ytPrankTimers.push(window.setTimeout(() => {
-      if(currentGame !== "youtube") return;
-      document.body.classList.add("yt-crashing");
-      statusText.textContent = "An error occurred";
-    }, 2800));
-    ytPrankTimers.push(window.setTimeout(() => {
-      if(currentGame !== "youtube") return;
-      crashPageForReal();
-    }, 3600));
-  }
+  ];
+  const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map(g => [g.id, g]));
 
   const preferences = {
     get(key){try{return localStorage.getItem(key)}catch(error){return null}},
     set(key,value){try{localStorage.setItem(key,value)}catch(error){}}
   };
 
-  function applyTheme(isLight){
-    document.body.classList.toggle("light-theme",isLight);
-    document.documentElement.style.colorScheme = (isLight && currentGame !== "era54") ? "light" : "dark";
-    document.querySelector('meta[name="theme-color"]').content =
-      currentGame === "era54" ? "#050506" : (isLight ? "#eae9e5" : "#101113");
-    const label = isLight ? "Dunkelmodus einschalten" : "Hellmodus einschalten";
-    themeBtn.setAttribute("aria-label",label);
-    themeBtn.setAttribute("title",label);
-    themeBtn.setAttribute("aria-pressed",String(isLight));
-    document.getElementById("themeIcon").setAttribute("href",isLight ? "#icon-moon" : "#icon-sun");
+  const dualBtn = document.getElementById("dualBtn");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const effectsToggle = document.getElementById("effectsToggle");
+  const themeBtn = document.getElementById("themeBtn");
+  const bayChromeToggle = document.getElementById("bayChromeToggle");
+  const perfBoostToggle = document.getElementById("perfBoostToggle");
+  const bayRevealBtn = document.getElementById("bayRevealBtn");
+  const statusText = document.getElementById("statusText");
+  const statusDot = document.getElementById("statusDot");
+  const footerNote = document.getElementById("footerNote");
+  const tutorial = document.getElementById("tutorial");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const controlsRight = document.getElementById("controlsRight");
+
+  let activeSlot = "a";
+  let dualMode = preferences.get("dualMode") === "true";
+  let fullscreenFallback = false;
+  let fullscreenPending = false;
+  let helpReturnFocus = null;
+  let focusAnimationFrame = null;
+  let resumeGameFocus = false;
+  let menuHotTimer = null;
+
+  const slots = {
+    a: createSlotState("a"),
+    b: createSlotState("b")
+  };
+
+  function createSlotState(id){
+    return {
+      id,
+      gameId: null,
+      ready: false,
+      bootedUrl: null,
+      bayBooted: false,
+      bayReady: false,
+      loadTimer: null,
+      loadingTimer: null,
+      loadingStartedAt: 0,
+      root: document.getElementById("slot" + id.toUpperCase()),
+      title: document.getElementById("title" + id.toUpperCase()),
+      badge: document.getElementById("badge" + id.toUpperCase()),
+      portal: document.getElementById("portal" + id.toUpperCase()),
+      grid: document.getElementById("grid" + id.toUpperCase()),
+      viewport: document.getElementById("viewport" + id.toUpperCase()),
+      frame: document.getElementById("frame" + id.toUpperCase()),
+      bay: document.getElementById("bay" + id.toUpperCase()),
+      loading: document.getElementById("loading" + id.toUpperCase()),
+      notice: document.getElementById("notice" + id.toUpperCase()),
+      direct: document.getElementById("direct" + id.toUpperCase()),
+      loaderName: document.getElementById("loaderName" + id.toUpperCase()),
+      loaderSub: document.getElementById("loaderSub" + id.toUpperCase()),
+      backBtn: document.querySelector('.slot-back[data-slot="' + id + '"]'),
+      hideBtn: document.querySelector('.slot-hide[data-slot="' + id + '"]')
+    };
   }
-  const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
+
+  try{ document.title = HISTORY_TITLE; }catch(error){}
+
+  function applyTheme(isLight){
+    document.body.classList.toggle("light-theme", isLight);
+    document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+    document.querySelector('meta[name="theme-color"]').content = isLight ? "#ececec" : "#050506";
+    const label = isLight ? "Dunkelmodus einschalten" : "Hellmodus einschalten";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+    themeBtn.setAttribute("aria-pressed", String(isLight));
+    document.getElementById("themeIcon").setAttribute("href", isLight ? "#icon-moon" : "#icon-sun");
+  }
+  // Bay liquid-glass defaults to dark; only follow an explicit saved choice.
   const savedTheme = preferences.get("webEmbedTheme");
   let themeIsExplicit = savedTheme === "light" || savedTheme === "dark";
-  applyTheme(themeIsExplicit ? savedTheme === "light" : systemTheme.matches);
-  systemTheme.addEventListener("change",event => {
-    if(!themeIsExplicit) applyTheme(event.matches);
-  });
-  themeBtn.addEventListener("click",() => {
+  applyTheme(themeIsExplicit ? savedTheme === "light" : false);
+  themeBtn.addEventListener("click", () => {
     const isLight = !document.body.classList.contains("light-theme");
     themeIsExplicit = true;
     applyTheme(isLight);
-    preferences.set("webEmbedTheme",isLight ? "light" : "dark");
+    preferences.set("webEmbedTheme", isLight ? "light" : "dark");
   });
 
   effectsToggle.checked = preferences.get("webEmbedLowEffects") === "true";
-  document.body.classList.toggle("low-effects",effectsToggle.checked);
-  effectsToggle.addEventListener("change",() => {
-    document.body.classList.toggle("low-effects",effectsToggle.checked);
-    preferences.set("webEmbedLowEffects",String(effectsToggle.checked));
+  document.body.classList.toggle("low-effects", effectsToggle.checked);
+  effectsToggle.addEventListener("change", () => {
+    document.body.classList.toggle("low-effects", effectsToggle.checked);
+    preferences.set("webEmbedLowEffects", String(effectsToggle.checked));
   });
 
   const savedPerfBoost = preferences.get("webEmbedPerfBoost");
   perfBoostToggle.checked = savedPerfBoost !== "false";
-  function applyPerfBoost(enabled){
-    document.body.classList.toggle("perf-boost",enabled);
-  }
+  function applyPerfBoost(enabled){ document.body.classList.toggle("perf-boost", enabled); }
   applyPerfBoost(perfBoostToggle.checked);
-  perfBoostToggle.addEventListener("change",() => {
+  perfBoostToggle.addEventListener("change", () => {
     applyPerfBoost(perfBoostToggle.checked);
-    preferences.set("webEmbedPerfBoost",String(perfBoostToggle.checked));
+    preferences.set("webEmbedPerfBoost", String(perfBoostToggle.checked));
   });
 
-  let menuHotTimer = null;
   function setMenuHot(hot){
-    document.body.classList.toggle("menu-hot",hot);
+    document.body.classList.toggle("menu-hot", hot);
     window.clearTimeout(menuHotTimer);
     if(hot){
       menuHotTimer = window.setTimeout(() => {
-        if(!document.querySelector(".topbar:hover, .library-bar:hover, .settings-wrap:focus-within, .game-controls:hover, .bay-reveal-btn:hover")){
+        if(!document.querySelector(".topbar:hover, .settings-wrap:focus-within, .game-controls:hover, .bay-reveal-btn:hover, .slot-bar:hover")){
           document.body.classList.remove("menu-hot");
         }
-      },1400);
+      }, 1400);
     }
   }
   ["pointerenter","focusin"].forEach(type => {
-    document.addEventListener(type,event => {
-      if(event.target.closest(".topbar, .library-bar, .settings-wrap, .game-controls, .bay-reveal-btn, .footer")){
+    document.addEventListener(type, event => {
+      if(event.target.closest(".topbar, .settings-wrap, .game-controls, .bay-reveal-btn, .footer, .slot-bar")){
         setMenuHot(true);
       }
-    },true);
+    }, true);
   });
-  document.addEventListener("pointerleave",event => {
-    if(event.target.closest?.(".topbar, .library-bar, .game-controls")){
-      setMenuHot(false);
-    }
-  },true);
 
-  function isEraPlaying(){
-    return currentGame === "era54" && Boolean(currentEraId);
+  function setSettingsOpen(open, restoreFocus = false){
+    settingsPanel.hidden = !open;
+    settingsBtn.setAttribute("aria-expanded", String(open));
+    if(restoreFocus) settingsBtn.focus();
   }
-  function setBayChromeHidden(hidden,{persist = true} = {}){
-    const active = isEraPlaying() && hidden;
-    document.body.classList.toggle("bay-focus",active);
+  settingsBtn.addEventListener("click", () => setSettingsOpen(settingsPanel.hidden));
+  document.addEventListener("click", event => {
+    if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
+  });
+
+  function setDualMode(enabled){
+    dualMode = enabled;
+    document.body.classList.toggle("dual-mode", enabled);
+    dualBtn.setAttribute("aria-pressed", String(enabled));
+    preferences.set("dualMode", String(enabled));
+    if(!enabled){
+      activeSlot = "a";
+      openPortal("b");
+    }
+    syncChrome();
+    statusText.textContent = enabled ? "Dual Play · Slot A & B" : "Portal bereit";
+    statusDot.classList.add("ready");
+  }
+  dualBtn.addEventListener("click", () => setDualMode(!dualMode));
+
+  function isPlaying(slot){ return Boolean(slots[slot].gameId); }
+  function anyPlaying(){ return isPlaying("a") || (dualMode && isPlaying("b")); }
+
+  function setBayChromeHidden(hidden, {persist = true} = {}){
+    const active = anyPlaying() && hidden;
+    document.body.classList.toggle("bay-focus", active);
     bayChromeToggle.checked = hidden;
-    bayChromeBtn.setAttribute("aria-pressed",String(hidden));
-    bayChromeBtn.querySelector("span").textContent = hidden ? "UI einblenden" : "UI ausblenden";
-    bayChromeBtn.querySelector("use").setAttribute("href",hidden ? "#icon-eye" : "#icon-eye-off");
     bayRevealBtn.hidden = !active;
-    if(persist) preferences.set("bayChromeHidden",String(hidden));
-    requestAnimationFrame(syncGlassSelection);
+    Object.values(slots).forEach(slot => {
+      if(!slot.hideBtn) return;
+      slot.hideBtn.setAttribute("aria-pressed", String(hidden));
+      slot.hideBtn.querySelector("span").textContent = hidden ? "UI an" : "UI aus";
+      slot.hideBtn.querySelector("use").setAttribute("href", hidden ? "#icon-eye" : "#icon-eye-off");
+    });
+    if(persist) preferences.set("bayChromeHidden", String(hidden));
   }
-  function syncBayChromeControls(eraActive){
-    const playing = eraActive && Boolean(currentEraId);
-    bayChromeBtn.hidden = !playing;
-    eraBackBtn.hidden = !playing;
-    bayChromeToggleRow.hidden = !eraActive;
-    bayChromeDescription.hidden = !eraActive;
-    if(!playing){
+  function syncChrome(){
+    Object.values(slots).forEach(slot => {
+      const playing = Boolean(slot.gameId) && (slot.id === "a" || dualMode);
+      slot.backBtn.hidden = !playing;
+      slot.hideBtn.hidden = !playing;
+    });
+    if(!anyPlaying()){
       document.body.classList.remove("bay-focus");
       bayRevealBtn.hidden = true;
     }else{
-      setBayChromeHidden(preferences.get("bayChromeHidden") === "true",{persist:false});
+      setBayChromeHidden(preferences.get("bayChromeHidden") === "true", {persist:false});
     }
   }
   bayChromeToggle.checked = preferences.get("bayChromeHidden") === "true";
-  bayChromeToggle.addEventListener("change",() => {
-    if(!isEraPlaying()) return;
+  bayChromeToggle.addEventListener("change", () => {
+    if(!anyPlaying()) return;
     setBayChromeHidden(bayChromeToggle.checked);
     setSettingsOpen(false);
     requestGameFocus();
   });
-  bayChromeBtn.addEventListener("click",() => {
-    if(!isEraPlaying()) return;
-    setBayChromeHidden(!(preferences.get("bayChromeHidden") === "true"));
-    armSchoolCoverKey();
-    requestGameFocus();
-  });
-  bayRevealBtn.addEventListener("click",() => {
+  bayRevealBtn.addEventListener("click", () => {
     setBayChromeHidden(false);
-    bayChromeBtn.focus();
   });
-  eraBackBtn.addEventListener("click",() => {
-    if(currentGame !== "era54") return;
-    openEraPortal();
-  });
-
-  function setSettingsOpen(open,restoreFocus = false){
-    settingsPanel.hidden = !open;
-    settingsBtn.setAttribute("aria-expanded",String(open));
-    if(restoreFocus) settingsBtn.focus();
-  }
-  settingsBtn.addEventListener("click",() => setSettingsOpen(settingsPanel.hidden));
-  document.addEventListener("click",event => {
-    if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
-  });
-  document.addEventListener("focusin",event => {
-    if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
+  Object.values(slots).forEach(slot => {
+    slot.hideBtn.addEventListener("click", () => {
+      activeSlot = slot.id;
+      setBayChromeHidden(!(preferences.get("bayChromeHidden") === "true"));
+      armSchoolCoverKey();
+      requestGameFocus();
+    });
+    slot.backBtn.addEventListener("click", () => openPortal(slot.id));
+    slot.root.addEventListener("pointerdown", () => { activeSlot = slot.id; }, {passive:true});
   });
 
-  const gameTabs = document.querySelector(".game-tabs");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const swipeSheet = document.createElement("div");
-  swipeSheet.className = "game-swipe";
-  swipeSheet.setAttribute("aria-hidden","true");
-  gameViewport.append(swipeSheet);
-  let swipeAnimation = null;
-  document.body.classList.add("theater-mode");
+  function escapeHtml(value){
+    return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  }
 
-  function syncGlassSelection(options = {}){
-    const immediate = options.immediate === true;
-    const active = gameButtons.find(button => button.dataset.game === currentGame);
-    if(!active || !active.offsetWidth) return;
-    const x = active.offsetLeft - 4;
-    const width = active.offsetWidth;
-    if(immediate) gameTabs.classList.add("glass-snap");
-    gameTabs.style.setProperty("--glass-x",x + "px");
-    gameTabs.style.setProperty("--glass-width",width + "px");
-    gameTabs.classList.add("glass-ready");
-    if(immediate){
-      // Keep opening glass position stable — same menu motion afterwards.
-      void gameTabs.offsetWidth;
-      gameTabs.classList.remove("glass-snap");
-    }
-  }
-  if(typeof ResizeObserver === "function"){
-    const tabResizeObserver = new ResizeObserver(syncGlassSelection);
-    tabResizeObserver.observe(gameTabs);
-    gameButtons.forEach(button => tabResizeObserver.observe(button));
-  }else{
-    window.addEventListener("resize",syncGlassSelection);
-  }
-  function stopSwipe(){
-    if(swipeAnimation) swipeAnimation.cancel();
-    swipeAnimation = null;
-  }
-  function animateGameSwitch(direction){
-    stopSwipe();
-    if(reducedMotion.matches || effectsToggle.checked || document.hidden || !swipeSheet.animate) return;
-    const start = direction > 0 ? "translateX(-130%) skewX(-12deg)" : "translateX(350%) skewX(12deg)";
-    const end = direction > 0 ? "translateX(350%) skewX(-12deg)" : "translateX(-130%) skewX(12deg)";
-    const animation = swipeSheet.animate([
-      {transform:start,opacity:0},
-      {opacity:.85,offset:.35},
-      {transform:end,opacity:0}
-    ],{duration:580,easing:"cubic-bezier(.2,.7,.2,1)"});
-    swipeAnimation = animation;
-    animation.onfinish = () => {
-      if(swipeAnimation === animation) stopSwipe();
-    };
-  }
-  reducedMotion.addEventListener("change",() => {
-    if(reducedMotion.matches) stopSwipe();
-  });
-  effectsToggle.addEventListener("change",() => {
-    if(effectsToggle.checked) stopSwipe();
-  });
-  document.addEventListener("visibilitychange",() => {
-    if(document.hidden) stopSwipe();
-  });
-
-  function clearLoadTimer(){
-    window.clearTimeout(loadTimer);
-    loadTimer = null;
-    window.clearTimeout(loadingTimer);
-    loadingTimer = null;
-  }
-  function showGameLoading(duration){
-    window.clearTimeout(loadingTimer);
-    loading.hidden = false;
-    loadingStartedAt = Date.now();
-    loadingTimer = window.setTimeout(() => {
-      loading.hidden = true;
-      loadingTimer = null;
-    },duration);
-  }
-  function finishGameLoading(minimumDuration){
-    const elapsed = Date.now() - loadingStartedAt;
-    window.clearTimeout(loadingTimer);
-    loadingTimer = null;
-    if(elapsed >= minimumDuration){
-      loading.hidden = true;
-      return;
-    }
-    const remaining = minimumDuration - elapsed;
-    if(remaining === 0){
-      loading.hidden = true;
-      return;
-    }
-    loadingTimer = window.setTimeout(() => {
-      loading.hidden = true;
-      loadingTimer = null;
-    },remaining);
-  }
-  function markBaySession(note){
-    try{
-      preferences.set("bayLastOpen",String(Date.now()));
-      preferences.set("baySessionNote",note || "active");
-      const visits = Number(preferences.get("bayVisitCount") || "0") || 0;
-      preferences.set("bayVisitCount",String(visits + 1));
-    }catch(error){}
-  }
-  function setEraShell(active){
-    document.body.classList.toggle("bay-mode",active);
-    document.body.classList.toggle("era-portal-open",active && !currentEraId);
-    document.body.classList.toggle("era-playing",active && Boolean(currentEraId));
-    document.querySelector('meta[name="theme-color"]').content = active
-      ? "#050506"
-      : (document.body.classList.contains("light-theme") ? "#eae9e5" : "#101113");
-    syncBayChromeControls(active);
-  }
-  function hideAllPlayFrames(){
-    bayFrame.classList.remove("is-active");
-    eraFrame.classList.remove("is-active");
-    gameFrame.classList.remove("is-hidden");
-  }
-  function unloadEraGames(){
-    // display:none does not stop WebAudio/WebGL sound in hidden iframes.
-    // Blanking the src fully tears down the game so portal stays silent.
-    try{
-      if(bayFrame.src && bayFrame.src !== "about:blank"){
-        bayFrame.removeAttribute("src");
-        bayFrame.src = "about:blank";
-      }
-      bayFrame.title = "Bayday Spiel";
-    }catch(error){}
-    try{
-      if(eraFrame.src && eraFrame.src !== "about:blank"){
-        eraFrame.removeAttribute("src");
-        eraFrame.src = "about:blank";
-      }
-      eraFrame.title = "Era54 Spiel";
-    }catch(error){}
-    bayBooted = false;
-    bayReady = false;
-    eraBootedId = null;
-    eraReady = false;
-    hideAllPlayFrames();
-  }
-  function showEraLoading(entry){
-    eraLoaderName.textContent = entry.loaderName || entry.name;
-    eraLoaderSub.textContent = entry.id === "retakes" ? "retakes cs2 · era54" : "Era54";
-    showGameLoading(Math.max(entry.persist ? 4500 : 3200, 3200));
-  }
-  function renderEraPortal(){
-    eraGrid.replaceChildren();
-    ERA54_ORDER.forEach(id => {
-      const entry = ERA54_GAMES[id];
+  function renderPortal(slotId){
+    const slot = slots[slotId];
+    slot.grid.replaceChildren();
+    LIBRARY.forEach((entry, index) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "era-card ripple-host";
-      card.setAttribute("role","listitem");
+      card.className = "game-card ripple-host";
+      card.setAttribute("role", "listitem");
       card.setAttribute("aria-label", (entry.listingName || entry.name) + " spielen");
+      card.style.animationDelay = (index * 35) + "ms";
+      const img = entry.featured || "";
       card.innerHTML =
-        '<div class="era-card-media"><img src="' + entry.featured + '" alt="' + entry.featuredAlt.replace(/"/g,"&quot;") + '" loading="lazy" decoding="async" width="1600" height="900"></div>' +
-        '<div class="era-card-body">' +
-          '<div class="era-card-title">' + (entry.listingName || entry.name) + '</div>' +
-          '<p class="era-card-desc">' + entry.description + '</p>' +
-          '<div class="era-card-tags">' + entry.categories.map(tag => '<span>' + tag + '</span>').join("") + '</div>' +
-          '<span class="era-card-cta">Play</span>' +
+        '<div class="game-card-media"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(entry.featuredAlt || entry.name) + '" loading="lazy" decoding="async" width="1600" height="900" onerror="this.style.opacity=.2"></div>' +
+        '<div class="game-card-body">' +
+          '<div class="game-card-title">' + escapeHtml(entry.listingName || entry.name) + '</div>' +
+          '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
+          '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
+          '<span class="game-card-cta">Play</span>' +
         '</div>';
-      card.addEventListener("click",() => playEraGame(id));
-      eraGrid.append(card);
+      card.addEventListener("click", () => playGame(slotId, entry.id));
+      slot.grid.append(card);
     });
   }
-  function openEraPortal(){
-    currentEraId = null;
-    preferences.set("eraLastGame","");
-    unloadEraGames();
-    eraPortal.hidden = false;
-    gameFrame.classList.add("is-hidden");
-    setEraShell(true);
-    loading.hidden = true;
-    loadNotice.hidden = true;
-    gameViewport.setAttribute("aria-busy","false");
-    gameTitle.textContent = "Era54 Portal";
-    gameBadge.textContent = "04 / 07";
-    playerMeta.textContent = "ERA54 / 7 GAMES";
-    footerNote.textContent = "Listings from Era54 publisher materials.";
-    statusText.textContent = "Era54 Portal · stumm · 7 Spiele";
+
+  function clearSlotTimers(slot){
+    window.clearTimeout(slot.loadTimer);
+    window.clearTimeout(slot.loadingTimer);
+    slot.loadTimer = null;
+    slot.loadingTimer = null;
+  }
+
+  function unloadSlot(slot){
+    clearSlotTimers(slot);
+    try{
+      if(slot.frame.src && slot.frame.src !== "about:blank"){
+        slot.frame.removeAttribute("src");
+        slot.frame.src = "about:blank";
+      }
+    }catch(error){}
+    try{
+      if(slot.bay.src && slot.bay.src !== "about:blank"){
+        slot.bay.removeAttribute("src");
+        slot.bay.src = "about:blank";
+      }
+    }catch(error){}
+    slot.frame.classList.remove("is-active");
+    slot.bay.classList.remove("is-active");
+    slot.ready = false;
+    slot.bootedUrl = null;
+    slot.bayBooted = false;
+    slot.bayReady = false;
+    slot.gameId = null;
+  }
+
+  function showLoading(slot, entry){
+    slot.loaderName.textContent = entry.loaderName || entry.name;
+    slot.loaderSub.textContent = entry.persist ? "Bayday · Era54" : (entry.id.startsWith("two") || entry.id === "classic" || entry.id === "dark" || entry.id === "geometry" || entry.id === "catalog" ? "Arcade" : "Era54");
+    clearSlotTimers(slot);
+    slot.loading.hidden = false;
+    slot.loadingStartedAt = Date.now();
+    const duration = Math.max(entry.loadingDuration || 3200, 2800);
+    slot.loadingTimer = window.setTimeout(() => {
+      slot.loading.hidden = true;
+      slot.loadingTimer = null;
+    }, duration);
+  }
+
+  function finishLoading(slot, minimumDuration){
+    const elapsed = Date.now() - slot.loadingStartedAt;
+    window.clearTimeout(slot.loadingTimer);
+    slot.loadingTimer = null;
+    if(elapsed >= minimumDuration){
+      slot.loading.hidden = true;
+      return;
+    }
+    slot.loadingTimer = window.setTimeout(() => {
+      slot.loading.hidden = true;
+      slot.loadingTimer = null;
+    }, minimumDuration - elapsed);
+  }
+
+  function openPortal(slotId){
+    const slot = slots[slotId];
+    unloadSlot(slot);
+    slot.portal.hidden = false;
+    slot.notice.hidden = true;
+    slot.loading.hidden = true;
+    slot.viewport.setAttribute("aria-busy", "false");
+    slot.title.textContent = "Arcade Portal";
+    slot.badge.textContent = slotId.toUpperCase();
+    renderPortal(slotId);
+    syncChrome();
+    activeSlot = slotId;
+    statusText.textContent = dualMode ? ("Portal · Slot " + slotId.toUpperCase()) : "Portal bereit";
     statusDot.classList.add("ready");
-    directGameLink.href = "https://era54.com/";
-    requestAnimationFrame(syncGlassSelection);
+    footerNote.textContent = "Karten mit Beschreibung · Play startet im Slot.";
   }
-  function ensureBayFrame({forceReload = false} = {}){
-    if(forceReload || !bayBooted){
-      bayReady = false;
-      bayBooted = true;
-      bayFrame.src = ERA54_GAMES.bayday.url;
-      markBaySession(forceReload ? "reload" : "boot");
-      return false;
-    }
-    return bayReady;
-  }
-  function ensureEraFrame(entry,{forceReload = false} = {}){
-    if(forceReload || eraBootedId !== entry.id){
-      eraReady = false;
-      eraBootedId = entry.id;
-      eraFrame.src = entry.url;
-      eraFrame.title = entry.name + " Spiel";
-      return false;
-    }
-    return eraReady;
-  }
-  function finishEraReady(entry,status){
-    clearLoadTimer();
-    finishGameLoading(700);
-    loadNotice.hidden = true;
-    gameViewport.setAttribute("aria-busy","false");
+
+  function finishReady(slot, entry, status){
+    clearSlotTimers(slot);
+    finishLoading(slot, 700);
+    slot.notice.hidden = true;
+    slot.viewport.setAttribute("aria-busy", "false");
+    slot.ready = true;
     statusText.textContent = status;
     statusDot.classList.add("ready");
-  }
-  function playEraGame(id,{forceReload = false} = {}){
-    const entry = ERA54_GAMES[id];
-    if(!entry) return;
-    // Stop any other Era54 title before starting this one (kills leftover audio).
-    if(currentEraId && currentEraId !== id) unloadEraGames();
-    else if(forceReload) unloadEraGames();
-    currentGame = "era54";
-    currentEraId = id;
-    preferences.set("lastGame","era54");
-    preferences.set("eraLastGame",id);
-    eraPortal.hidden = true;
-    gameFrame.classList.add("is-hidden");
-    setEraShell(true);
-    gameTitle.textContent = entry.name;
-    gameBadge.textContent = "04 / 07";
-    playerMeta.textContent = "ERA54 / " + (entry.listingName || entry.name).toUpperCase();
     footerNote.textContent = entry.description;
-    directGameLink.href = entry.url;
-    statusText.textContent = entry.name + " wird geladen …";
+  }
+
+  function playGame(slotId, gameId, {forceReload = false} = {}){
+    const slot = slots[slotId];
+    const entry = LIBRARY_BY_ID[gameId];
+    if(!entry) return;
+    activeSlot = slotId;
+    if(slot.gameId && slot.gameId !== gameId) unloadSlot(slot);
+    else if(forceReload) unloadSlot(slot);
+
+    slot.gameId = gameId;
+    preferences.set("lastGame", gameId);
+    preferences.set("lastSlot", slotId);
+    slot.portal.hidden = true;
+    slot.notice.hidden = true;
+    slot.title.textContent = entry.listingName || entry.name;
+    slot.badge.textContent = slotId.toUpperCase();
+    slot.direct.href = entry.direct || entry.url;
+    slot.viewport.setAttribute("aria-busy", "true");
+    statusText.textContent = (entry.listingName || entry.name) + " wird geladen …";
     statusDot.classList.remove("ready");
-    gameViewport.setAttribute("aria-busy","true");
-    showEraLoading(entry);
+    showLoading(slot, entry);
+    syncChrome();
 
     if(entry.persist){
-      eraFrame.classList.remove("is-active");
-      bayFrame.classList.add("is-active");
-      const alreadyReady = ensureBayFrame({forceReload});
-      if(alreadyReady && !forceReload){
-        finishEraReady(entry, entry.name + " · Session fortgesetzt · Fortschritt lokal");
-        markBaySession("resume");
+      slot.frame.classList.remove("is-active");
+      slot.bay.classList.add("is-active");
+      if(!forceReload && slot.bayBooted && slot.bayReady && slot.bay.src && slot.bay.src !== "about:blank"){
+        finishReady(slot, entry, entry.name + " · Session fortgesetzt");
         requestGameFocus();
         return;
       }
+      slot.bayReady = false;
+      slot.bayBooted = true;
+      slot.bay.src = entry.url;
+      slot.bay.title = entry.name + " Spiel";
     }else{
-      bayFrame.classList.remove("is-active");
-      eraFrame.classList.add("is-active");
-      const alreadyReady = ensureEraFrame(entry,{forceReload});
-      if(alreadyReady && !forceReload){
-        finishEraReady(entry, entry.name + " · Session fortgesetzt");
+      slot.bay.classList.remove("is-active");
+      slot.frame.classList.add("is-active");
+      if(!forceReload && slot.bootedUrl === entry.url && slot.ready){
+        finishReady(slot, entry, entry.name + " · Session fortgesetzt");
         requestGameFocus();
         return;
       }
+      slot.ready = false;
+      slot.bootedUrl = entry.url;
+      slot.frame.src = entry.url;
+      slot.frame.title = entry.name + " Spiel";
     }
 
-    loadTimer = window.setTimeout(() => {
-      loadTimer = null;
-      if(currentGame !== "era54" || currentEraId !== id) return;
-      loading.hidden = true;
-      loadNotice.hidden = false;
-      gameViewport.setAttribute("aria-busy","false");
+    slot.loadTimer = window.setTimeout(() => {
+      slot.loadTimer = null;
+      if(slot.gameId !== gameId) return;
+      slot.loading.hidden = true;
+      slot.notice.hidden = false;
+      slot.viewport.setAttribute("aria-busy", "false");
       statusText.textContent = "Warte auf " + entry.name + " …";
-    },20000);
+    }, entry.loadingDuration ? entry.loadingDuration + 8000 : 20000);
   }
-  bayFrame.addEventListener("load",() => {
-    if(!bayBooted || !bayFrame.src || bayFrame.src === "about:blank") return;
-    bayReady = true;
-    preferences.set("bayProgressHint","Bayday speichert Fortschritt in diesem Browser.");
-    if(currentGame !== "era54" || currentEraId !== "bayday") return;
-    finishEraReady(ERA54_GAMES.bayday, "BAYDAY.IO · Fortschritt wird lokal gespeichert");
-  });
-  eraFrame.addEventListener("load",() => {
-    if(!eraBootedId || !eraFrame.src || eraFrame.src === "about:blank") return;
-    eraReady = true;
-    if(currentGame !== "era54" || currentEraId !== eraBootedId) return;
-    const entry = ERA54_GAMES[eraBootedId];
-    finishEraReady(entry, entry.name + " · Player geöffnet");
-  });
-  function setGame(key,{forceReload = false} = {}){
-    if(key === "bay") key = "era54";
-    const game = games[key];
-    if(!game) return;
-    const previousIndex = Math.max(0,GAME_ORDER.indexOf(currentGame));
-    const nextIndex = Math.max(0,GAME_ORDER.indexOf(key));
-    const switching = key !== currentGame;
-    currentGame = key;
-    preferences.set("lastGame",key);
-    gameArea.classList.toggle("catalog-focus", key === "catalog" || key === "playgama");
-    clearLoadTimer();
-    clearYtPrank();
-    setSettingsOpen(false);
-    loadNotice.hidden = true;
-    const firstGeometryLoad = key === "geometry" && !geometryDashOpened;
-    if(key === "geometry") geometryDashOpened = true;
-    const loadingDuration = firstGeometryLoad ? game.loadingDuration || 3000 : 3000;
-    const minimumLoadingDuration = firstGeometryLoad ? game.loadingDuration || 500 : 500;
-    gameButtons.forEach(button => {
-      const active = button.dataset.game === key;
-      button.classList.toggle("active",active);
-      button.setAttribute("aria-pressed",String(active));
+
+  Object.values(slots).forEach(slot => {
+    slot.frame.addEventListener("load", () => {
+      if(!slot.gameId || !slot.frame.classList.contains("is-active")) return;
+      if(!slot.frame.src || slot.frame.src === "about:blank") return;
+      const entry = LIBRARY_BY_ID[slot.gameId];
+      if(!entry || entry.persist) return;
+      finishReady(slot, entry, entry.name + " · Player geöffnet");
     });
-    syncGlassSelection();
-    if(switching) animateGameSwitch(nextIndex - previousIndex);
-    else stopSwipe();
-
-    if(key === "era54"){
-      openEraPortal();
-      return;
-    }
-
-    currentEraId = null;
-    eraPortal.hidden = true;
-    unloadEraGames();
-    setEraShell(false);
-    gameTitle.textContent = game.name;
-    gameBadge.textContent = game.badge;
-    playerMeta.textContent = game.meta || "ARCADE / WEB PLAYER";
-    footerNote.textContent = game.footer || "Dein nächster Highscore wartet.";
-    gameViewport.setAttribute("aria-busy","true");
-    statusText.textContent = game.name + " wird geladen …";
-    statusDot.classList.remove("ready");
-    directGameLink.href = game.direct || game.url;
-    showGameLoading(loadingDuration);
-    const nextFrame = document.createElement("iframe");
-    nextFrame.id = "gameFrame";
-    nextFrame.title = game.name + " Spiel";
-    nextFrame.setAttribute("allow","fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad");
-    nextFrame.setAttribute("allowfullscreen","");
-    if(key === "youtube"){
-      nextFrame.src = "about:blank";
-      gameFrame.replaceWith(nextFrame);
-      gameFrame = nextFrame;
-      gameViewport.setAttribute("aria-busy","false");
-      runYtPrank();
-      return;
-    }
-    nextFrame.addEventListener("load",() => {
-      if(gameFrame !== nextFrame) return;
-      clearLoadTimer();
-      finishGameLoading(minimumLoadingDuration);
-      loadNotice.hidden = true;
-      gameViewport.setAttribute("aria-busy","false");
-      statusText.textContent = game.name + " · Player geöffnet";
-      statusDot.classList.add("ready");
-    },{once:true});
-    nextFrame.src = game.url;
-    gameFrame.replaceWith(nextFrame);
-    gameFrame = nextFrame;
-    loadTimer = window.setTimeout(() => {
-      loadTimer = null;
-      if(gameFrame !== nextFrame) return;
-      loading.hidden = true;
-      loadNotice.hidden = false;
-      gameViewport.setAttribute("aria-busy","false");
-      statusText.textContent = "Warte auf " + game.name + " …";
-    },15000);
-  }
-  gameButtons.forEach(button => {
-    button.addEventListener("click",() => {
-      if(button.dataset.game === "era54" && currentGame === "era54" && currentEraId){
-        openEraPortal();
-        return;
-      }
-      if(button.dataset.game !== currentGame) setGame(button.dataset.game);
+    slot.bay.addEventListener("load", () => {
+      if(!slot.bayBooted || !slot.bay.src || slot.bay.src === "about:blank") return;
+      slot.bayReady = true;
+      if(slot.gameId !== "bayday" || !slot.bay.classList.contains("is-active")) return;
+      finishReady(slot, ERA54_GAMES.bayday, "BAYDAY.IO · Fortschritt lokal");
+    });
+    slot.notice.querySelector(".notice-dismiss").addEventListener("click", () => {
+      slot.notice.hidden = true;
     });
   });
-  document.getElementById("restartBtn").addEventListener("click",() => {
-    if(currentGame === "era54" && currentEraId) playEraGame(currentEraId,{forceReload:true});
-    else if(currentGame === "era54") openEraPortal();
-    else setGame(currentGame);
-  });
-  document.getElementById("dismissNotice").addEventListener("click",() => {
-    loadNotice.hidden = true;
-    document.getElementById("restartBtn").focus();
-  });
-
-  function updateFullscreen(){
-    const fullscreen = Boolean(document.fullscreenElement || fullscreenFallback);
-    const label = fullscreen ? "Kinomodus" : "Vollbild";
-    const current = fullscreen ? "Vollbild" : "Kinomodus";
-    const description = "Aktuell: " + current + ". " + label + " einschalten";
-    fullscreenBtn.setAttribute("aria-pressed",String(fullscreen));
-    fullscreenBtn.querySelector(".fs-label").textContent = label;
-    fullscreenBtn.setAttribute("aria-label",description);
-    fullscreenBtn.title = description;
-    fullscreenBtn.querySelector("use").setAttribute("href",fullscreen ? "#icon-theater" : "#icon-fullscreen");
-  }
-  let focusAnimationFrame = null;
-  let resumeGameFocus = false;
-  const controls = document.querySelector(".controls-right");
-
-  // ── Liquid Glass "Fix Input" button ────────────────────────────────────
-  const fixInputBtn = document.createElement("button");
-  fixInputBtn.type = "button";
-  fixInputBtn.id = "activateGameBtn";
-  fixInputBtn.className = "fix-input-btn ripple-host";
-  fixInputBtn.setAttribute("aria-label","Eingabe reparieren – Tastaturfokus wiederherstellen");
-  fixInputBtn.title = "Eingabe reparieren";
-  fixInputBtn.innerHTML = '<span class="fi-emoji" aria-hidden="true">⌨</span><span class="fi-label">Fix Input</span>';
-  controls.prepend(fixInputBtn);
-
-  // ── Reset Memory button ──────────────────────────────────────────────────
-  const resetMemBtn = document.createElement("button");
-  resetMemBtn.type = "button";
-  resetMemBtn.id = "resetMemBtn";
-  resetMemBtn.className = "reset-btn ripple-host";
-  resetMemBtn.setAttribute("aria-label","Spielspeicher zurücksetzen – Neustart");
-  resetMemBtn.title = "Spielspeicher zurücksetzen";
-  resetMemBtn.innerHTML = '<span class="rb-emoji" aria-hidden="true">🗑</span><span class="rb-label">Reset Memory</span>';
-  controls.prepend(resetMemBtn);
-  // ── end button creation ─────────────────────────────────────────────────
 
   function activePlayFrame(){
-    if(currentGame === "era54" && currentEraId === "bayday") return bayFrame;
-    if(currentGame === "era54" && currentEraId) return eraFrame;
-    return gameFrame;
+    const slot = slots[activeSlot] || slots.a;
+    if(!slot.gameId) return null;
+    const entry = LIBRARY_BY_ID[slot.gameId];
+    return entry && entry.persist ? slot.bay : slot.frame;
   }
   function cancelGameFocus(){
     if(focusAnimationFrame !== null) cancelAnimationFrame(focusAnimationFrame);
     focusAnimationFrame = null;
   }
   function focusGameFrame(frame){
-    const expected = activePlayFrame();
-    if(frame !== expected || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
+    if(!frame || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
     frame.focus({preventScroll:true});
-    try{
-      if(frame.contentWindow) frame.contentWindow.focus();
-    }catch(error){}
+    try{ if(frame.contentWindow) frame.contentWindow.focus(); }catch(error){}
   }
   function requestGameFocus(){
     cancelGameFocus();
@@ -2175,46 +1332,49 @@ body.arcade-ready .easy-landing{display:none!important}
     focusAnimationFrame = requestAnimationFrame(() => {
       focusAnimationFrame = null;
       const active = document.activeElement;
-      if(active === frame || active === document.body || active === gameArea) focusGameFrame(frame);
+      if(active === frame || active === document.body) focusGameFrame(frame);
     });
   }
-  fixInputBtn.addEventListener("click",() => {
+
+  const fixInputBtn = document.createElement("button");
+  fixInputBtn.type = "button";
+  fixInputBtn.className = "fix-input-btn ripple-host";
+  fixInputBtn.setAttribute("aria-label", "Eingabe reparieren");
+  fixInputBtn.title = "Eingabe reparieren";
+  fixInputBtn.innerHTML = '<span aria-hidden="true">⌨</span><span>Fix Input</span>';
+  controlsRight.prepend(fixInputBtn);
+  fixInputBtn.addEventListener("click", () => {
     setSettingsOpen(false);
     armSchoolCoverKey();
     requestGameFocus();
   });
 
-  // ── Reset Memory logic ───────────────────────────────────────────────────
+  const resetMemBtn = document.createElement("button");
+  resetMemBtn.type = "button";
+  resetMemBtn.className = "reset-btn ripple-host";
+  resetMemBtn.setAttribute("aria-label", "Spielspeicher zurücksetzen");
+  resetMemBtn.title = "Spielspeicher zurücksetzen";
+  resetMemBtn.innerHTML = '<span aria-hidden="true">🗑</span><span>Reset</span>';
+  controlsRight.prepend(resetMemBtn);
   const resetDialog = document.getElementById("resetDialog");
   const resetConfirmBtn = document.getElementById("resetConfirmBtn");
-
-  resetMemBtn.addEventListener("click",() => {
+  resetMemBtn.addEventListener("click", () => {
     setSettingsOpen(false);
     if(typeof resetDialog.showModal === "function") resetDialog.showModal();
   });
-
-  resetConfirmBtn.addEventListener("click",() => {
-    // 1. Wipe all localStorage keys belonging to this player.
+  resetConfirmBtn.addEventListener("click", () => {
     try{
-      const keysToRemove = [];
-      for(let i = 0; i < localStorage.length; i++){
-        keysToRemove.push(localStorage.key(i));
-      }
-      keysToRemove.forEach(k => localStorage.removeItem(k));
+      const keys = [];
+      for(let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.forEach(k => localStorage.removeItem(k));
     }catch(e){}
-
-    // 2. Wipe sessionStorage.
     try{ sessionStorage.clear(); }catch(e){}
-
-    // 3. Clear all cookies for this origin.
     try{
       document.cookie.split(";").forEach(c => {
         const name = c.split("=")[0].trim();
         document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
       });
     }catch(e){}
-
-    // 4. Clear all IndexedDB databases.
     try{
       if(indexedDB && indexedDB.databases){
         indexedDB.databases().then(dbs => {
@@ -2222,83 +1382,68 @@ body.arcade-ready .easy-landing{display:none!important}
         }).catch(()=>{});
       }
     }catch(e){}
-
-    // 5. Close dialog, update status, reload the current game fresh.
-    // Note: Bayday progress lives on bayday.io origin and is not wiped here.
-    // Soft-reload Bay so a fresh session starts in this player.
     resetDialog.close();
     statusText.textContent = "Speicher gelöscht – Neustart …";
     statusDot.classList.remove("ready");
     window.setTimeout(() => {
-      if(currentGame === "era54" && currentEraId) playEraGame(currentEraId,{forceReload:true});
-      else setGame(currentGame);
+      const slot = slots[activeSlot];
+      if(slot.gameId) playGame(slot.id, slot.gameId, {forceReload:true});
+      else openPortal(slot.id);
     }, 320);
   });
-  // ── end Reset Memory ─────────────────────────────────────────────────────
 
-  // ── Touch / click ripple ─────────────────────────────────────────────────
   function spawnRipple(el, x, y){
     if(document.body.classList.contains("low-effects")) return;
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = el.getBoundingClientRect();
-    const cx = x - rect.left;
-    const cy = y - rect.top;
-    const size = Math.max(rect.width, rect.height) * 2;
     const wave = document.createElement("span");
     wave.className = "ripple-wave";
-    wave.style.cssText = [
-      "width:" + size + "px",
-      "height:" + size + "px",
-      "left:" + (cx - size / 2) + "px",
-      "top:" + (cy - size / 2) + "px"
-    ].join(";");
-    el.appendChild(wave);
-    wave.addEventListener("animationend", () => wave.remove(), {once:true});
+    const size = Math.max(rect.width, rect.height) * 2;
+    wave.style.cssText = "width:" + size + "px;height:" + size + "px;left:" + (x - rect.left - size / 2) + "px;top:" + (y - rect.top - size / 2) + "px;";
+    el.append(wave);
+    window.setTimeout(() => wave.remove(), 600);
   }
-
-  // Attach ripple to every .ripple-host — including dynamically created ones.
   function attachRipple(el){
     el.addEventListener("pointerdown", e => {
-      // Only primary pointer (left click / first touch).
       if(e.isPrimary === false) return;
       spawnRipple(el, e.clientX, e.clientY);
     }, {passive:true});
   }
+  document.querySelectorAll(".btn, .bay-chrome-btn, .fix-input-btn, .reset-btn, .reset-confirm-btn, .bay-reveal-btn, .ripple-host").forEach(attachRipple);
+  const rippleObserver = new MutationObserver(mutations => {
+    mutations.forEach(m => {
+      m.addedNodes.forEach(node => {
+        if(!(node instanceof HTMLElement)) return;
+        if(node.matches?.(".game-card, .ripple-host, .btn")) attachRipple(node);
+        node.querySelectorAll?.(".game-card, .ripple-host, .btn").forEach(attachRipple);
+      });
+    });
+  });
+  rippleObserver.observe(document.body, {childList:true, subtree:true});
 
-  // Ripple targets: all .btn, game tabs, fix-input, reset, confirm.
-  renderEraPortal();
-  document.querySelectorAll(".btn, .game-tab, .fix-input-btn, .reset-btn, .reset-confirm-btn, .bay-chrome-btn, .bay-reveal-btn, .era-back-btn, .era-card, .ripple-host").forEach(attachRipple);
-  // Also attach to dynamically created buttons.
-  [fixInputBtn, resetMemBtn, resetConfirmBtn, bayChromeBtn, bayRevealBtn, eraBackBtn].forEach(attachRipple);
-  // ── end ripple ───────────────────────────────────────────────────────────
-
-  gameViewport.addEventListener("pointerdown",() => {
-    armSchoolCoverKey();
-  },{passive:true});
-  gameViewport.addEventListener("load",event => {
-    if(event.target !== gameFrame && event.target !== bayFrame && event.target !== eraFrame) return;
-    const active = document.activeElement;
-    const selectedButton = gameButtons.find(button => button.dataset.game === currentGame);
-    const playFrame = activePlayFrame();
-    if(active === document.body || active === gameArea || active === playFrame || active === selectedButton || active === fixInputBtn || active === document.getElementById("restartBtn") || active === bayChromeBtn){
-      requestGameFocus();
-    }
-  },true);
-  document.addEventListener("focusin",event => {
-    const playFrame = activePlayFrame();
-    if(event.target !== playFrame && event.target !== gameArea) cancelGameFocus();
+  restartBtn.addEventListener("click", () => {
+    const slot = slots[activeSlot];
+    if(slot.gameId) playGame(slot.id, slot.gameId, {forceReload:true});
+    else openPortal(slot.id);
   });
 
+  function updateFullscreen(){
+    const fullscreen = Boolean(document.fullscreenElement || fullscreenFallback);
+    const label = fullscreen ? "Kinomodus" : "Vollbild";
+    fullscreenBtn.setAttribute("aria-pressed", String(fullscreen));
+    fullscreenBtn.querySelector(".fs-label").textContent = label;
+    fullscreenBtn.querySelector("use").setAttribute("href", fullscreen ? "#icon-theater" : "#icon-fullscreen");
+  }
   function exitFullscreenOnly(){
     fullscreenFallback = false;
-    gameArea.classList.remove("fullscreen-fallback");
+    Object.values(slots).forEach(slot => slot.root.classList.remove("fullscreen-fallback"));
     document.body.classList.add("theater-mode");
     updateFullscreen();
-    syncGlassSelection();
   }
   async function toggleFullscreen(){
     if(fullscreenPending) return;
     setSettingsOpen(false);
+    const slot = slots[activeSlot];
     if(fullscreenFallback){
       exitFullscreenOnly();
       requestGameFocus();
@@ -2311,49 +1456,41 @@ body.arcade-ready .easy-landing{display:none!important}
         exitFullscreenOnly();
       }else{
         try{
-          if(!gameArea.requestFullscreen) throw new Error("Fullscreen unavailable");
-          await gameArea.requestFullscreen();
+          if(!slot.root.requestFullscreen) throw new Error("Fullscreen unavailable");
+          await slot.root.requestFullscreen();
           await armSchoolCoverKey();
         }catch(error){
           fullscreenFallback = true;
-          gameArea.classList.add("fullscreen-fallback");
+          slot.root.classList.add("fullscreen-fallback");
           await armSchoolCoverKey();
         }
       }
     }catch(error){
-      statusText.textContent = "Vollbild konnte nicht beendet werden. Nutze die Browsersteuerung.";
+      statusText.textContent = "Vollbild konnte nicht beendet werden.";
     }finally{
       fullscreenPending = false;
       updateFullscreen();
       requestGameFocus();
     }
   }
-  fullscreenBtn.addEventListener("click",toggleFullscreen);
-  document.addEventListener("fullscreenchange",() => {
+  fullscreenBtn.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
     if(!document.fullscreenElement) exitFullscreenOnly();
     else updateFullscreen();
     requestGameFocus();
   });
+
   function isEditableTarget(target){
     return Boolean(target && target.closest && target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
   }
   function openSchoolCover(){
-    // Camouflage this tab in the tab strip; keep the game session here.
     try{ document.title = "itslearning"; }catch(error){}
     let cover = null;
-    try{
-      // Avoid "noopener" in the feature string — it makes open() return null
-      // even when the tab opened, which falsely triggered a hard navigation.
-      cover = window.open(SCHOOL_COVER_URL,"_blank");
-    }catch(error){
-      cover = null;
-    }
+    try{ cover = window.open(SCHOOL_COVER_URL, "_blank"); }catch(error){ cover = null; }
     if(cover){
       try{ cover.opener = null; }catch(error){}
       try{ cover.focus(); }catch(error){}
-      return;
     }
-    // Popup blocked: keep playing here, only the title changed.
   }
   async function armSchoolCoverKey(){
     try{
@@ -2370,16 +1507,16 @@ body.arcade-ready .easy-landing{display:none!important}
     event.stopPropagation();
     openSchoolCover();
   }
-  document.addEventListener("keydown",onSchoolCoverKey,true);
-  window.addEventListener("keydown",onSchoolCoverKey,true);
-  document.addEventListener("keydown",event => {
+  document.addEventListener("keydown", onSchoolCoverKey, true);
+  window.addEventListener("keydown", onSchoolCoverKey, true);
+  document.addEventListener("keydown", event => {
     if(event.key !== "Escape") return;
     if(!settingsPanel.hidden){
-      setSettingsOpen(false,true);
+      setSettingsOpen(false, true);
       event.preventDefault();
       return;
     }
-    if(isEraPlaying() && document.body.classList.contains("bay-focus")){
+    if(anyPlaying() && document.body.classList.contains("bay-focus")){
       setBayChromeHidden(false);
       event.preventDefault();
       return;
@@ -2397,33 +1534,24 @@ body.arcade-ready .easy-landing{display:none!important}
     helpReturnFocus = document.activeElement;
     tutorial.showModal();
   }
-  tutorial.addEventListener("close",() => {
-    preferences.set("tutorialSeen","true");
+  tutorial.addEventListener("close", () => {
+    preferences.set("tutorialSeen", "true");
     if(helpReturnFocus === document.getElementById("helpBtn")) helpReturnFocus.focus();
     else requestGameFocus();
   });
-  document.getElementById("helpBtn").addEventListener("click",openTutorial);
+  document.getElementById("helpBtn").addEventListener("click", openTutorial);
+
   function updateVisibility(){
-    document.body.classList.toggle("page-hidden",document.hidden);
+    document.body.classList.toggle("page-hidden", document.hidden);
     if(document.hidden){
       resumeGameFocus = document.activeElement === activePlayFrame();
       cancelGameFocus();
     }else if(resumeGameFocus){
       resumeGameFocus = false;
-      if(document.activeElement === activePlayFrame() || document.activeElement === document.body) requestGameFocus();
+      requestGameFocus();
     }
   }
-  document.addEventListener("visibilitychange",updateVisibility);
-  window.addEventListener("pagehide",() => {
-    resumeGameFocus = document.activeElement === activePlayFrame();
-    cancelGameFocus();
-  });
-  window.addEventListener("pageshow",event => {
-    if(event.persisted && resumeGameFocus){
-      resumeGameFocus = false;
-      if(document.activeElement === activePlayFrame() || document.activeElement === document.body) requestGameFocus();
-    }
-  });
+  document.addEventListener("visibilitychange", updateVisibility);
   updateVisibility();
   updateFullscreen();
 
@@ -2435,10 +1563,13 @@ body.arcade-ready .easy-landing{display:none!important}
   function bootArcade(){
     if(arcadeBooted) return;
     arcadeBooted = true;
-    let savedGame = preferences.get("lastGame");
-    if(savedGame === "bay") savedGame = "era54";
-    setGame(games[savedGame] ? savedGame : "classic");
-    requestAnimationFrame(() => syncGlassSelection({immediate:true}));
+    setDualMode(dualMode);
+    openPortal("a");
+    openPortal("b");
+    const saved = preferences.get("lastGame");
+    if(saved && LIBRARY_BY_ID[saved] && saved !== "playgama" && saved !== "youtube" && saved !== "era54" && saved !== "bay"){
+      // Stay on portal by default after overhaul — user picks from cards.
+    }
     if(!preferences.get("tutorialSeen")) openTutorial();
   }
 
@@ -2448,32 +1579,29 @@ body.arcade-ready .easy-landing{display:none!important}
     document.body.classList.remove("landing-open");
     document.body.classList.add("arcade-ready");
     document.querySelector('meta[name="theme-color"]').content =
-      document.body.classList.contains("light-theme") ? "#eae9e5" : "#101113";
+      document.body.classList.contains("light-theme") ? "#ececec" : "#050506";
     try{ document.title = HISTORY_TITLE; }catch(error){}
     bootArcade();
   }
 
   if(easyScrollBtn){
-    easyScrollBtn.addEventListener("click",() => {
+    easyScrollBtn.addEventListener("click", () => {
       const target = document.getElementById("easyExplain");
-      if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+      if(target) target.scrollIntoView({behavior:"smooth", block:"start"});
     });
   }
   if(easyBrandLink){
-    easyBrandLink.addEventListener("click",event => {
+    easyBrandLink.addEventListener("click", event => {
       event.preventDefault();
       const hero = document.getElementById("easyHero");
-      if(hero) hero.scrollIntoView({behavior:"smooth",block:"start"});
+      if(hero) hero.scrollIntoView({behavior:"smooth", block:"start"});
     });
   }
   const gateClicks = new WeakMap();
   document.querySelectorAll(".easy-legal-btn").forEach(button => {
-    button.addEventListener("click",() => {
-      if(!button.hasAttribute("data-gate")){
-        // Datenschutz / Impressum / etc. intentionally do nothing.
-        return;
-      }
-      const state = gateClicks.get(button) || {count:0,timer:null};
+    button.addEventListener("click", () => {
+      if(!button.hasAttribute("data-gate")) return;
+      const state = gateClicks.get(button) || {count:0, timer:null};
       window.clearTimeout(state.timer);
       state.count += 1;
       if(state.count >= 3){
@@ -2481,20 +1609,18 @@ body.arcade-ready .easy-landing{display:none!important}
         enterArcadeFromLanding();
         return;
       }
-      state.timer = window.setTimeout(() => {
-        gateClicks.delete(button);
-      },1400);
-      gateClicks.set(button,state);
+      state.timer = window.setTimeout(() => gateClicks.delete(button), 1400);
+      gateClicks.set(button, state);
     });
   });
 
-  // Stay on the EasyMath landing until Cookies or Banner is used.
   if(!easyLanding){
     document.body.classList.remove("landing-open");
     document.body.classList.add("arcade-ready");
     bootArcade();
   }
 })();
+
 </script>
 </body>
 </html>
