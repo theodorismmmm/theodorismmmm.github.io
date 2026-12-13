@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101113">
-<meta name="description" content="Two Ball Classic, Two Ball Dark, Geometry Dash, Era54 Portal (Bayday, Retakes, CarMania, Turball, TapShot, Dashot, CopChase), Two Player Games und YouTube ohne Werbung.">
-<title>Two Ball — Arcade</title>
+<meta name="description" content="Intervallschachtelungsverfahren online – interaktive Übungseinheit zu geschachtelten Intervallen, Konvergenz und Grenzwerten.">
+<title>Intervallschachtelungsverfahren online</title>
 <style>
 :root{
   color-scheme:dark;
@@ -1148,8 +1148,10 @@ body.bay-focus.perf-boost .game-viewport{
   const footerNote = document.getElementById("footerNote");
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
   const SCHOOL_COVER_URL = "https://hb.itslearning.com/";
+  const HISTORY_TITLE = "Intervallschachtelungsverfahren online";
   const ERA54_ASSET = "https://era54.com";
   const GAME_ORDER = ["classic","dark","geometry","era54","catalog","youtube"];
+  try{ document.title = HISTORY_TITLE; }catch(error){}
   function playerOrigin(){
     const host = location.hostname || "";
     const sameOriginProxy = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
