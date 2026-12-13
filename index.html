@@ -242,6 +242,25 @@ body:not(.dual-mode) .slot[data-slot="b"]{display:none}
 }
 .game-card-media{position:relative;aspect-ratio:16/9;background:#0a0a0b;overflow:hidden;flex:none}
 .game-card-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease-out)}
+.game-card-poster{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;
+  text-align:center;
+  font-family:var(--font);
+  font-size:clamp(22px,3.6vw,34px);
+  font-weight:700;
+  letter-spacing:-.5px;
+  color:#fff;
+  background:
+    radial-gradient(80% 70% at 50% 30%,rgba(255,255,255,.12),transparent 60%),
+    linear-gradient(160deg,#1a1a1e 0%,#09090b 100%);
+}
+.game-card-poster.is-catalog{
+  color:rgba(255,255,255,.78);
+  font-size:clamp(18px,3vw,26px);
+  letter-spacing:.2px;
+}
 @media(hover:hover) and (pointer:fine){
   .game-card:hover .game-card-media img{transform:scale(1.04)}
 }
@@ -265,10 +284,20 @@ body:not(.dual-mode) .slot[data-slot="b"]{display:none}
 }
 .loading-overlay[hidden]{display:none!important}
 .era-loader{display:flex;flex-direction:column;align-items:center;gap:8px;animation:fade-up .45s var(--ease-out)}
+.era-loader[hidden]{display:none!important}
 .era-loader-mark{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45));animation:pulse-soft 1.6s var(--ease) infinite}
 .era-loader-brand{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700}
 .era-loader-name{font-size:20px;font-weight:800;letter-spacing:-.4px}
 .era-loader-sub{font-size:12px;color:rgba(255,255,255,.55)}
+.plain-loader{
+  font-family:var(--font);
+  font-size:clamp(22px,4vw,32px);
+  font-weight:700;
+  letter-spacing:-.4px;
+  color:#fff;
+  animation:fade-up .45s var(--ease-out), pulse-soft 1.8s var(--ease) infinite;
+}
+.plain-loader[hidden]{display:none!important}
 .load-notice{
   position:absolute;bottom:12px;left:12px;right:12px;z-index:5;
   display:flex;align-items:center;gap:12px;padding:12px 14px;
@@ -715,12 +744,13 @@ body.arcade-ready .easy-landing{display:none!important}
           <iframe class="slot-frame" id="frameA" title="Slot A" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <iframe class="slot-frame" id="bayA" title="Bayday Slot A" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="loading-overlay" id="loadingA" hidden>
-            <div class="era-loader">
+            <div class="era-loader" id="eraLoaderA" hidden>
               <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="72" height="72" alt="">
               <div class="era-loader-brand">Loading</div>
               <div class="era-loader-name" id="loaderNameA">arcade</div>
               <div class="era-loader-sub" id="loaderSubA">Player</div>
             </div>
+            <div class="plain-loader" id="plainLoaderA" hidden>Downloading…</div>
           </div>
           <div class="load-notice" id="noticeA" hidden>
             <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
@@ -752,12 +782,13 @@ body.arcade-ready .easy-landing{display:none!important}
           <iframe class="slot-frame" id="frameB" title="Slot B" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <iframe class="slot-frame" id="bayB" title="Bayday Slot B" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="loading-overlay" id="loadingB" hidden>
-            <div class="era-loader">
+            <div class="era-loader" id="eraLoaderB" hidden>
               <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="72" height="72" alt="">
               <div class="era-loader-brand">Loading</div>
               <div class="era-loader-name" id="loaderNameB">arcade</div>
               <div class="era-loader-sub" id="loaderSubB">Player</div>
             </div>
+            <div class="plain-loader" id="plainLoaderB" hidden>Downloading…</div>
           </div>
           <div class="load-notice" id="noticeB" hidden>
             <p>Das Laden dauert länger. Du kannst warten, neu starten oder das Spiel direkt öffnen.</p>
@@ -817,7 +848,7 @@ body.arcade-ready .easy-landing{display:none!important}
 
   const ERA54_GAMES = {
     bayday:{
-      id:"bayday", name:"BAYDAY.IO", loaderName:"bayday.io",
+      id:"bayday", name:"BAYDAY.IO", loaderName:"bayday.io", era:true,
       description:"Explore an open-world Tel Aviv from your browser. Take on story missions and side jobs, race through the city, or grab a car, bike, or aircraft and see where it takes you.",
       categories:["Open world","Driving","Story"],
       url:"https://bayday.io/",
@@ -826,7 +857,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:true
     },
     retakes:{
-      id:"retakes", name:"retakes cs2", loaderName:"retakes cs2", listingName:"Retakes.io",
+      id:"retakes", name:"retakes cs2", loaderName:"retakes cs2", listingName:"Retakes.io", era:true,
       description:"Fast, focused retake rounds inspired by classic tactical shooters—rebuilt as an Era54 experience you can enter straight from the browser.",
       categories:["Tactical","Multiplayer","Instant play"],
       url:"https://retakes.io/",
@@ -835,7 +866,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:false
     },
     carmania:{
-      id:"carmania", name:"CarMania.io", loaderName:"carmania.io",
+      id:"carmania", name:"CarMania.io", loaderName:"carmania.io", era:true,
       description:"An instantly playable driving experience built around impossible ramps, oversized obstacles, stunts, exploration, and vehicle challenges worth replaying.",
       categories:["Driving","Stunts","Replayable"],
       url:"https://carmania.io/",
@@ -844,7 +875,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:false
     },
     turball:{
-      id:"turball", name:"Turball.io", loaderName:"turball.io",
+      id:"turball", name:"Turball.io", loaderName:"turball.io", era:true,
       description:"Boost, pass, and challenge for the ball in a fast multiplayer car-soccer arena built for the browser.",
       categories:["Car soccer","Multiplayer","Arcade"],
       url:"https://turball.io/",
@@ -853,7 +884,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:false
     },
     tapshot:{
-      id:"tapshot", name:"TapShot.io", loaderName:"tapshot.io",
+      id:"tapshot", name:"TapShot.io", loaderName:"tapshot.io", era:true,
       description:"A fast browser shooter built around quick rounds, crisp aim, unlockable weapons, and repeatable multiplayer action.",
       categories:["FPS","Multiplayer","Progression"],
       url:"https://tapshot.io/",
@@ -862,7 +893,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:false
     },
     dashot:{
-      id:"dashot", name:"Dashot.io", loaderName:"dashot.io",
+      id:"dashot", name:"Dashot.io", loaderName:"dashot.io", era:true,
       description:"A new browser shooter in development, built for fast rounds, sharp movement, and multiplayer action.",
       categories:["FPS","Multiplayer","In development"],
       url:"https://dashot.io/",
@@ -871,7 +902,7 @@ body.arcade-ready .easy-landing{display:none!important}
       persist:false
     },
     copchase:{
-      id:"copchase", name:"CopChase.io", loaderName:"copchase.io",
+      id:"copchase", name:"CopChase.io", loaderName:"copchase.io", era:true,
       description:"Escape escalating police pursuits, earn rewards, and unlock better vehicles in a fast browser driving game built around one more run.",
       categories:["Driving","Pursuit","Progression"],
       url:"https://copchase.io/",
@@ -883,42 +914,34 @@ body.arcade-ready .easy-landing{display:none!important}
 
   const LIBRARY = [
     {
-      id:"classic", name:"Two Ball Classic", loaderName:"two ball classic",
+      id:"classic", name:"Two Ball Classic", loaderName:"two ball classic", original:true,
       description:"The original Two Ball 3D arcade challenge — bounce, time your hits, and chase a cleaner run in the classic edition.",
       categories:["Arcade","Physics","Classic"],
       url:"https://files.twoplayergames.org/files/games/other/TwoBall3D/index.html",
-      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%231b1f2a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffbd69%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3ETwo%20Ball%20Classic%3C/text%3E%0A%3C/svg%3E",
-      featuredAlt:"Two Ball Classic",
       persist:false
     },
     {
-      id:"dark", name:"Two Ball Dark", loaderName:"two ball dark",
+      id:"dark", name:"Two Ball Dark", loaderName:"two ball dark", original:true,
       description:"The darker Two Ball edition with the same physics arcade rhythm in a night-mode look.",
       categories:["Arcade","Physics","Dark"],
       url:"https://files.twoplayergames.org/files/games/o1/Two_Ball_3D_Dark/index.html",
-      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230b0c10%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236b7cff%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3ETwo%20Ball%20Dark%3C/text%3E%0A%3C/svg%3E",
-      featuredAlt:"Two Ball Dark",
       persist:false
     },
     {
-      id:"geometry", name:"Geometry Dash", loaderName:"geometry dash",
+      id:"geometry", name:"Geometry Dash", loaderName:"geometry dash", original:true,
       description:"Rhythm-platform precision jumps and spikes. Loads via Challengerush in the player.",
       categories:["Platformer","Rhythm","Precision"],
       url:"https://challengerush.com",
-      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23111827%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322d3ee%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3EGeometry%20Dash%3C/text%3E%0A%3C/svg%3E",
-      featuredAlt:"Geometry Dash",
       persist:false, loadingDuration:10000
     },
     ...["bayday","retakes","carmania","turball","tapshot","dashot","copchase"].map(id => ERA54_GAMES[id]),
     {
-      id:"catalog", name:"Two player games ad free", loaderName:"two player games",
+      id:"catalog", name:"Two player games ad free", loaderName:"two player games", catalog:true,
       description:"Browse the Two Player Games catalog through the ad-free proxy — pick a title and play in-frame.",
       categories:["Catalog","2 Player","Ad free"],
       url:adfreePage("https://www.twoplayergames.org/"),
       direct:"https://www.twoplayergames.org/",
-      featured:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221600%22%20height%3D%22900%22%20viewBox%3D%220%200%201600%20900%22%3E%0A%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23102a43%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239fb3c8%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%20%20%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22520%22%20cy%3D%22420%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%0A%20%20%3Ccircle%20cx%3D%22700%22%20cy%3D%22500%22%20r%3D%2270%22%20fill%3D%22rgba%28255%2C255%2C255%2C.55%29%22/%3E%0A%20%20%3Ctext%20x%3D%2280%22%20y%3D%22820%22%20fill%3D%22rgba%28255%2C255%2C255%2C.9%29%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2264%22%20font-weight%3D%22700%22%3E2%20Player%20Catalog%3C/text%3E%0A%3C/svg%3E",
-      featuredAlt:"Two Player Games catalog",
-      persist:false, catalog:true
+      persist:false
     }
   ];
   const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map(g => [g.id, g]));
@@ -982,6 +1005,8 @@ body.arcade-ready .easy-landing{display:none!important}
       direct: document.getElementById("direct" + id.toUpperCase()),
       loaderName: document.getElementById("loaderName" + id.toUpperCase()),
       loaderSub: document.getElementById("loaderSub" + id.toUpperCase()),
+      eraLoader: document.getElementById("eraLoader" + id.toUpperCase()),
+      plainLoader: document.getElementById("plainLoader" + id.toUpperCase()),
       backBtn: document.querySelector('.slot-back[data-slot="' + id + '"]'),
       hideBtn: document.querySelector('.slot-hide[data-slot="' + id + '"]')
     };
@@ -1124,6 +1149,19 @@ body.arcade-ready .easy-landing{display:none!important}
     return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   }
 
+  function cardMediaHtml(entry){
+    if(entry.featured){
+      return '<div class="game-card-media"><img src="' + escapeHtml(entry.featured) + '" alt="' + escapeHtml(entry.featuredAlt || entry.name) + '" loading="lazy" decoding="async" width="1600" height="900" onerror="this.style.opacity=.2"></div>';
+    }
+    if(entry.original){
+      return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Originals</div></div>';
+    }
+    if(entry.catalog){
+      return '<div class="game-card-media"><div class="game-card-poster is-catalog" aria-hidden="true">2 Player</div></div>';
+    }
+    return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Arcade</div></div>';
+  }
+
   function renderPortal(slotId){
     const slot = slots[slotId];
     slot.grid.replaceChildren();
@@ -1134,9 +1172,8 @@ body.arcade-ready .easy-landing{display:none!important}
       card.setAttribute("role", "listitem");
       card.setAttribute("aria-label", (entry.listingName || entry.name) + " spielen");
       card.style.animationDelay = (index * 35) + "ms";
-      const img = entry.featured || "";
       card.innerHTML =
-        '<div class="game-card-media"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(entry.featuredAlt || entry.name) + '" loading="lazy" decoding="async" width="1600" height="900" onerror="this.style.opacity=.2"></div>' +
+        cardMediaHtml(entry) +
         '<div class="game-card-body">' +
           '<div class="game-card-title">' + escapeHtml(entry.listingName || entry.name) + '</div>' +
           '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
@@ -1179,8 +1216,13 @@ body.arcade-ready .easy-landing{display:none!important}
   }
 
   function showLoading(slot, entry){
-    slot.loaderName.textContent = entry.loaderName || entry.name;
-    slot.loaderSub.textContent = entry.persist ? "Bayday · Era54" : (entry.id.startsWith("two") || entry.id === "classic" || entry.id === "dark" || entry.id === "geometry" || entry.id === "catalog" ? "Arcade" : "Era54");
+    const isEra = entry.era === true;
+    if(slot.eraLoader) slot.eraLoader.hidden = !isEra;
+    if(slot.plainLoader) slot.plainLoader.hidden = isEra;
+    if(isEra){
+      slot.loaderName.textContent = entry.loaderName || entry.name;
+      slot.loaderSub.textContent = entry.id === "retakes" ? "retakes cs2 · era54" : "Era54";
+    }
     clearSlotTimers(slot);
     slot.loading.hidden = false;
     slot.loadingStartedAt = Date.now();
