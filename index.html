@@ -256,11 +256,6 @@ body:not(.dual-mode) .slot[data-slot="b"]{display:none}
     radial-gradient(80% 70% at 50% 30%,rgba(255,255,255,.12),transparent 60%),
     linear-gradient(160deg,#1a1a1e 0%,#09090b 100%);
 }
-.game-card-poster.is-catalog{
-  color:rgba(255,255,255,.78);
-  font-size:clamp(18px,3vw,26px);
-  letter-spacing:.2px;
-}
 @media(hover:hover) and (pointer:fine){
   .game-card:hover .game-card-media img{transform:scale(1.04)}
 }
@@ -1070,16 +1065,16 @@ body.arcade-ready .easy-landing{display:none!important}
       url:"https://challengerush.com",
       persist:false, loadingDuration:10000
     },
-    ...["bayday","retakes","carmania","turball","tapshot","dashot","copchase"].map(id => ERA54_GAMES[id]),
-    ...PLAYDAILY_ORDER.map(id => PLAYDAILY_GAMES[id]),
     {
       id:"catalog", name:"Two player games ad free", loaderName:"two player games", catalog:true,
       description:"Browse the Two Player Games catalog through the ad-free proxy — pick a title and play in-frame.",
-      categories:["Catalog","2 Player","Ad free"],
+      categories:["Classics","2 Player","Ad free"],
       url:adfreePage("https://www.twoplayergames.org/"),
       direct:"https://www.twoplayergames.org/",
       persist:false
-    }
+    },
+    ...["bayday","retakes","carmania","turball","tapshot","dashot","copchase"].map(id => ERA54_GAMES[id]),
+    ...PLAYDAILY_ORDER.map(id => PLAYDAILY_GAMES[id])
   ];
   const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map(g => [g.id, g]));
 
@@ -1294,7 +1289,7 @@ body.arcade-ready .easy-landing{display:none!important}
       return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Originals</div></div>';
     }
     if(entry.catalog){
-      return '<div class="game-card-media"><div class="game-card-poster is-catalog" aria-hidden="true">2 Player</div></div>';
+      return '<div class="game-card-media"><div class="game-card-poster is-catalog" aria-hidden="true">Classics</div></div>';
     }
     return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Arcade</div></div>';
   }
