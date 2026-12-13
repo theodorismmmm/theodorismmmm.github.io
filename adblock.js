@@ -56,8 +56,15 @@
     const host = url.hostname.toLowerCase();
     if (AD_SUFFIXES.some(suffix => hostIs(host, suffix))) return true;
     if (host === "gtm.playgama.com") return true;
-    if (hostIs(host, "google.com") && /^\/(pagead|ads|aclk|gampad)(\/|$)/.test(url.pathname)) return true;
-    if (host === "www.gstatic.com" && url.pathname.startsWith("/ads")) return true;
+    const path = url.pathname || "/";
+    if (
+      (host === "playgama.com" || host.endsWith(".playgama.com")) &&
+      (/^\/ads(\/|$)/.test(path) || /\/(?:common\/)?ad(?:s)?(?:\.|\/|$)/i.test(path))
+    ) {
+      return true;
+    }
+    if (hostIs(host, "google.com") && /^\/(pagead|ads|aclk|gampad)(\/|$)/.test(path)) return true;
+    if (host === "www.gstatic.com" && path.startsWith("/ads")) return true;
     const full = url.href.toLowerCase();
     if (full.includes("yandex-metrica") || full.includes("/metrika/") || full.includes("mc.yandex.")) return true;
     return false;

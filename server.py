@@ -98,6 +98,10 @@ def is_ad_url(value: str, base: str | None = None) -> bool:
     if host == "gtm.playgama.com":
         return True
     path = parts.path or "/"
+    if (host == "playgama.com" or host.endswith(".playgama.com")) and (
+        re.match(r"^/ads(/|$)", path) or re.search(r"/(?:common/)?ad(?:s)?(?:\.|/|$)", path, re.I)
+    ):
+        return True
     if host_is(host, "google.com") and re.match(r"^/(pagead|ads|aclk|gampad)(/|$)", path):
         return True
     if host == "www.gstatic.com" and path.startswith("/ads"):
