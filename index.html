@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#eef2f6">
+<meta name="theme-color" content="#f3f5f7">
 <meta name="description" content="Intervallschachtelungsverfahren online – interaktive Übungseinheit zu geschachtelten Intervallen, Konvergenz und Grenzwerten.">
 <title>Intervallschachtelungsverfahren online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -971,10 +971,8 @@ body.bay-focus.perf-boost .game-viewport{
 body.landing-open{
   overflow:auto;
   overscroll-behavior:auto;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -10%,#d7e4f3 0%,transparent 58%),
-    linear-gradient(180deg,#f4f7fb 0%,#e8eef5 48%,#f7f9fc 100%);
-  color:#152033;
+  background:#f3f5f7;
+  color:#1a1f26;
 }
 body.landing-open .skip-link,
 body.landing-open .bay-reveal-btn,
@@ -985,149 +983,173 @@ body.landing-open .modal{
 }
 .easy-landing{
   min-height:100vh;min-height:100dvh;
-  font-family:"Manrope",sans-serif;
-  color:#152033;
+  font-family:"IBM Plex Sans",Arial,sans-serif;
+  color:#1a1f26;
+  background:
+    linear-gradient(#eef2f6 0 64px,transparent 64px),
+    #f3f5f7;
 }
 .easy-landing[hidden]{display:none!important}
 .easy-top{
   position:sticky;top:0;z-index:5;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:16px max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left));
-  background:rgba(244,247,251,.82);
-  border-bottom:1px solid rgba(21,32,51,.08);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));
+  height:64px;
+  background:#fff;
+  border-bottom:1px solid #d7dde5;
 }
 .easy-brand{
-  font-size:15px;font-weight:800;letter-spacing:-.3px;
-  color:#0f1b2d;text-decoration:none;
+  font-size:18px;font-weight:700;letter-spacing:-.35px;
+  color:#0b3d91;text-decoration:none;
 }
-.easy-brand span{color:#3b6fa8}
-.easy-top-note{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#6a778a}
+.easy-brand span{color:#0b3d91}
+.easy-top-note{
+  font-size:12px;font-weight:500;color:#5b6675;
+  border-left:1px solid #d7dde5;padding-left:14px;
+}
 .easy-hero{
-  min-height:calc(100vh - 58px);min-height:calc(100dvh - 58px);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;
-  padding:48px 22px 72px;
-  position:relative;
-}
-.easy-hero::before{
-  content:"";
-  position:absolute;inset:12% 8% auto;height:42%;
-  background:
-    linear-gradient(90deg,transparent 0%,rgba(59,111,168,.08) 50%,transparent 100%),
-    repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(21,32,51,.045) 28px),
-    repeating-linear-gradient(90deg,transparent,transparent 27px,rgba(21,32,51,.045) 28px);
-  border-radius:28px;
-  pointer-events:none;
-  mask-image:radial-gradient(ellipse at center,black 35%,transparent 78%);
+  width:min(920px,100%);
+  margin:0 auto;
+  min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:56px 24px 64px;
+  border-left:1px solid #d7dde5;
+  border-right:1px solid #d7dde5;
+  background:#fff;
 }
 .easy-kicker{
-  position:relative;
-  font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#3b6fa8;
-  margin-bottom:18px;
+  font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:#0b3d91;margin-bottom:14px;
 }
 .easy-hero h1{
-  position:relative;
-  font-family:"Source Serif 4",Georgia,serif;
-  font-size:clamp(28px,6.2vw,58px);
-  line-height:1.12;
-  letter-spacing:-1.2px;
+  font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  font-size:clamp(30px,5vw,48px);
+  line-height:1.15;
+  letter-spacing:-.6px;
   font-weight:700;
-  max-width:min(16ch,92vw);
-  margin:0 auto 18px;
+  max-width:18ch;
+  margin:0 0 18px;
   white-space:normal;
   overflow:visible;
   text-overflow:unset;
-  text-wrap:balance;
+  color:#12161c;
 }
 .easy-lead{
-  position:relative;
-  max-width:38ch;
-  margin:0 auto;
-  font-size:clamp(15px,2.2vw,18px);
-  line-height:1.65;
-  color:#4a586c;
-  font-weight:500;
+  max-width:54ch;
+  font-size:17px;
+  line-height:1.7;
+  color:#3a4452;
+  font-weight:400;
 }
+.easy-meta-row{
+  display:flex;flex-wrap:wrap;gap:8px 18px;
+  margin-top:22px;
+  font-size:13px;color:#5b6675;
+}
+.easy-meta-row strong{color:#1a1f26;font-weight:600}
 .easy-scroll{
-  position:relative;
-  margin-top:34px;
-  font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6a778a;
-  background:transparent;border:0;cursor:pointer;
+  align-self:flex-start;
+  margin-top:28px;
+  min-height:40px;
+  padding:0 14px;
+  border:1px solid #0b3d91;
+  background:#fff;
+  color:#0b3d91;
+  font:600 13px/1 "IBM Plex Sans",Arial,sans-serif;
+  cursor:pointer;
 }
-.easy-scroll:hover{color:#152033}
+.easy-scroll:hover{background:#0b3d91;color:#fff}
 .easy-main{
-  width:min(760px,100%);
+  width:min(920px,100%);
   margin:0 auto;
-  padding:0 22px 48px;
+  padding:0 24px 40px;
+  border-left:1px solid #d7dde5;
+  border-right:1px solid #d7dde5;
+  background:#fff;
 }
 .easy-section{
-  padding:42px 0 8px;
-  border-top:1px solid rgba(21,32,51,.08);
+  padding:36px 0 8px;
+  border-top:1px solid #e4e8ee;
 }
 .easy-section h2{
-  font-family:"Source Serif 4",Georgia,serif;
-  font-size:clamp(24px,4vw,34px);
-  letter-spacing:-.6px;
-  margin-bottom:14px;
+  font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  font-size:clamp(22px,3vw,28px);
+  letter-spacing:-.3px;
+  margin-bottom:12px;
+  color:#12161c;
 }
 .easy-section p{
-  font-size:15px;line-height:1.75;color:#3d4b5f;margin-bottom:12px;
+  font-size:15.5px;line-height:1.75;color:#2f3947;margin-bottom:12px;
 }
 .easy-section ol,.easy-section ul{
-  margin:14px 0 8px 1.15em;
-  color:#3d4b5f;font-size:15px;line-height:1.7;
+  margin:12px 0 8px 1.2em;
+  color:#2f3947;font-size:15.5px;line-height:1.7;
 }
 .easy-section li{margin-bottom:8px}
+.easy-def{
+  margin:16px 0;
+  padding:14px 16px;
+  border:1px solid #c9d5e8;
+  background:#f5f8fc;
+  font-size:14.5px;line-height:1.65;
+}
+.easy-def strong{color:#0b3d91}
 .easy-formula{
-  margin:18px 0;
-  padding:16px 18px;
-  border-left:3px solid #3b6fa8;
-  background:rgba(59,111,168,.07);
-  font-family:"Source Serif 4",Georgia,serif;
+  margin:16px 0;
+  padding:14px 16px;
+  border:1px solid #d7dde5;
+  background:#fafbfc;
+  font-family:"IBM Plex Serif",Georgia,"Times New Roman",serif;
   font-size:15px;line-height:1.6;
 }
 .easy-diagram{
-  margin:22px 0 8px;
+  margin:18px 0 10px;
   width:100%;
-  overflow:hidden;
+  border:1px solid #d7dde5;
+  background:#fafbfc;
+  padding:16px 12px 8px;
 }
 .easy-diagram svg{width:100%;height:auto;display:block}
 .easy-legal{
-  margin-top:28px;
-  padding:28px 22px max(28px,env(safe-area-inset-bottom));
-  border-top:1px solid rgba(21,32,51,.1);
-  background:rgba(255,255,255,.45);
+  width:min(920px,100%);
+  margin:0 auto;
+  padding:22px 24px max(28px,env(safe-area-inset-bottom));
+  border:1px solid #d7dde5;
+  border-bottom:0;
+  background:#f7f9fb;
 }
 .easy-legal-inner{
-  width:min(760px,100%);
-  margin:0 auto;
-  display:flex;flex-wrap:wrap;gap:10px;
-  justify-content:center;
+  display:flex;flex-wrap:wrap;gap:8px 10px;
+  justify-content:flex-start;
 }
 .easy-legal-btn{
-  min-height:40px;
-  padding:9px 14px;
-  border-radius:8px;
-  border:1px solid rgba(21,32,51,.12);
+  min-height:36px;
+  padding:8px 12px;
+  border-radius:2px;
+  border:1px solid #c5ccd6;
   background:#fff;
-  color:#415064;
-  font:600 12px/1 "Manrope",sans-serif;
-  letter-spacing:.2px;
+  color:#4a5563;
+  font:500 12px/1 "IBM Plex Sans",Arial,sans-serif;
   cursor:pointer;
 }
-.easy-legal-btn:hover{border-color:rgba(21,32,51,.22);color:#152033}
+.easy-legal-btn:hover{border-color:#9aa5b3;color:#1a1f26}
 .easy-legal-btn.is-gate{
-  border-color:rgba(59,111,168,.35);
-  color:#274f7d;
-  background:linear-gradient(180deg,#fff,#eef4fb);
+  border-color:#0b3d91;
+  background:#0b3d91;
+  color:#fff;
+}
+.easy-legal-btn.is-gate:hover{
+  background:#093278;
+  border-color:#093278;
+  color:#fff;
 }
 .easy-legal-copy{
-  width:min(760px,100%);
-  margin:16px auto 0;
-  text-align:center;
-  font-size:11px;color:#7a8799;line-height:1.6;
+  margin-top:14px;
+  font-size:11px;color:#6b7685;line-height:1.55;
+}
+@media(max-width:720px){
+  .easy-hero,.easy-main,.easy-legal{border-left:0;border-right:0}
+  .easy-top-note{display:none}
 }
 body.arcade-ready{
   overflow:hidden;
@@ -1150,65 +1172,78 @@ body.arcade-ready .easy-landing{display:none!important}
 </svg>
 <div class="easy-landing" id="easyLanding">
   <header class="easy-top">
-    <a class="easy-brand" href="#easyHero" id="easyBrandLink">Easy<span>Math</span></a>
-    <span class="easy-top-note">Lernmodul · Analysis</span>
+    <a class="easy-brand" href="#easyHero" id="easyBrandLink">EasyMath</a>
+    <span class="easy-top-note">Kursmaterial · Analysis I</span>
   </header>
   <section class="easy-hero" id="easyHero">
-    <div class="easy-kicker">Vollständige Induktion &amp; Grenzwert</div>
+    <div class="easy-kicker">Kapitel 2.4 · Reelle Zahlen</div>
     <h1>Intervallschachtelungsverfahren</h1>
-    <p class="easy-lead">Ein klassisches Verfahren der Analysis: geschachtelte Intervalle finden genau eine reelle Zahl – und beweisen damit, dass die reellen Zahlen vollständig sind.</p>
-    <button type="button" class="easy-scroll" id="easyScrollBtn">Erklärung lesen ↓</button>
+    <p class="easy-lead">Das Intervallschachtelungsverfahren ist ein zentrales Argument für die Vollständigkeit von ℝ: Eine Folge ineinanderliegender, abgeschlossener Intervalle mit gegen null gehender Länge bestimmt genau einen Grenzwert.</p>
+    <div class="easy-meta-row">
+      <span><strong>Niveau:</strong> Oberstufe / 1. Semester</span>
+      <span><strong>Vorwissen:</strong> Folgen, Ungleichungen</span>
+      <span><strong>Dauer:</strong> ca. 12 Min.</span>
+    </div>
+    <button type="button" class="easy-scroll" id="easyScrollBtn">Zur Definition</button>
   </section>
   <main class="easy-main" id="easyExplain">
     <section class="easy-section">
-      <h2>Was steckt dahinter?</h2>
-      <p>Stell dir vor, du suchst eine Zahl auf der Zahlengeraden. Statt sie direkt zu nennen, grenzst du sie Schritt für Schritt ein: Jedes neue Intervall liegt vollständig im vorherigen und wird immer kürzer.</p>
-      <p>Genau das ist das Intervallschachtelungsverfahren: eine Folge ineinanderliegender Intervalle, deren Länge gegen null geht.</p>
+      <h2>1. Ausgangspunkt</h2>
+      <p>Viele Beweise in der Analysis verlangen, dass man eine Zahl nicht nur „errät“, sondern als Grenzwert einer konstruierten Folge nachweist. Das Intervallschachtelungsverfahren leistet genau das: Es erzeugt eine eindeutige reelle Zahl als Durchschnitt immer enger werdender Intervalle.</p>
+      <p>Im Unterschied zu offenen Intervallen sind hier abgeschlossene Intervalle nötig. Nur so ist gesichert, dass der Grenzwert der Ränder im Intervall verbleibt.</p>
     </section>
     <section class="easy-section">
-      <h2>Die Idee in einem Bild</h2>
+      <h2>2. Definition</h2>
+      <div class="easy-def">
+        <strong>Definition.</strong> Eine Folge abgeschlossener Intervalle I<sub>n</sub> = [a<sub>n</sub>, b<sub>n</sub>] ⊆ ℝ heißt <em>Intervallschachtelung</em>, wenn für alle n ∈ ℕ gilt:
+        I<sub>n+1</sub> ⊆ I<sub>n</sub> sowie lim<sub>n→∞</sub> (b<sub>n</sub> − a<sub>n</sub>) = 0.
+      </div>
+      <p>Aus I<sub>n+1</sub> ⊆ I<sub>n</sub> folgt insbesondere a<sub>n</sub> ≤ a<sub>n+1</sub> ≤ b<sub>n+1</sub> ≤ b<sub>n</sub>. Die Folge (a<sub>n</sub>) ist monoton wachsend und nach oben beschränkt, (b<sub>n</sub>) monoton fallend und nach unten beschränkt.</p>
+    </section>
+    <section class="easy-section">
+      <h2>3. Geometrische Darstellung</h2>
       <div class="easy-diagram" aria-hidden="true">
-        <svg viewBox="0 0 720 180" role="img">
-          <rect x="40" y="36" width="640" height="18" rx="9" fill="#c5d6ea"/>
-          <text x="40" y="28" fill="#6a778a" font-size="12" font-family="Manrope,sans-serif">I₁ = [a₁, b₁]</text>
-          <rect x="120" y="72" width="480" height="18" rx="9" fill="#9bb8da"/>
-          <text x="120" y="64" fill="#6a778a" font-size="12" font-family="Manrope,sans-serif">I₂ ⊂ I₁</text>
-          <rect x="200" y="108" width="320" height="18" rx="9" fill="#6f97c8"/>
-          <text x="200" y="100" fill="#6a778a" font-size="12" font-family="Manrope,sans-serif">I₃ ⊂ I₂</text>
-          <circle cx="360" cy="152" r="6" fill="#152033"/>
-          <text x="372" y="156" fill="#152033" font-size="13" font-family="Source Serif 4,Georgia,serif">x ∈ allen Intervallen</text>
+        <svg viewBox="0 0 720 176" role="img">
+          <rect x="48" y="34" width="624" height="14" fill="#9db5d4"/>
+          <text x="48" y="26" fill="#5b6675" font-size="12" font-family="IBM Plex Sans,Arial,sans-serif">I₁ = [a₁, b₁]</text>
+          <rect x="128" y="68" width="464" height="14" fill="#6f91c0"/>
+          <text x="128" y="60" fill="#5b6675" font-size="12" font-family="IBM Plex Sans,Arial,sans-serif">I₂ ⊆ I₁</text>
+          <rect x="208" y="102" width="304" height="14" fill="#0b3d91"/>
+          <text x="208" y="94" fill="#5b6675" font-size="12" font-family="IBM Plex Sans,Arial,sans-serif">I₃ ⊆ I₂</text>
+          <line x1="360" y1="24" x2="360" y2="148" stroke="#12161c" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <circle cx="360" cy="154" r="4.5" fill="#12161c"/>
+          <text x="372" y="158" fill="#12161c" font-size="13" font-family="IBM Plex Serif,Georgia,serif">x = ⋂ I<sub>n</sub></text>
         </svg>
       </div>
-      <p>Je tiefer die Schachtelung, desto enger der Suchraum. Am Ende bleibt genau ein Punkt übrig.</p>
+      <p>Mit wachsendem n schrumpft die Intervalllänge. Der gemeinsame Durchschnitt aller Intervalle besteht aus genau einem Punkt.</p>
     </section>
     <section class="easy-section">
-      <h2>Formal kurz</h2>
-      <p>Eine Folge abgeschlossener Intervalle <strong>I<sub>n</sub> = [a<sub>n</sub>, b<sub>n</sub>]</strong> heißt Intervallschachtelung, wenn:</p>
-      <ol>
-        <li>Jedes Intervall im nächsten steckt: <strong>I<sub>n+1</sub> ⊆ I<sub>n</sub></strong> (also a<sub>n</sub> ≤ a<sub>n+1</sub> ≤ b<sub>n+1</sub> ≤ b<sub>n</sub>).</li>
-        <li>Die Länge gegen null geht: <strong>b<sub>n</sub> − a<sub>n</sub> → 0</strong>.</li>
-      </ol>
-      <div class="easy-formula">Dann gibt es genau eine reelle Zahl x, die in allen Intervallen liegt:<br>⋂ I<sub>n</sub> = {x}</div>
-      <p>Die Untergrenzen a<sub>n</sub> wachsen (oder bleiben gleich), die Obergrenzen b<sub>n</sub> fallen – und beide Folgen konvergieren gegen denselben Grenzwert x.</p>
+      <h2>4. Hauptsatz</h2>
+      <div class="easy-formula">
+        Satz (Intervallschachtelung).<br>
+        Zu jeder Intervallschachtelung (I<sub>n</sub>) existiert genau ein x ∈ ℝ mit x ∈ I<sub>n</sub> für alle n, also ⋂<sub>n∈ℕ</sub> I<sub>n</sub> = {x}.
+      </div>
+      <p>Beweisidee: (a<sub>n</sub>) und (b<sub>n</sub>) sind monotone, beschränkte Folgen und konvergieren daher. Wegen b<sub>n</sub> − a<sub>n</sub> → 0 gilt lim a<sub>n</sub> = lim b<sub>n</sub> =: x. Für jedes feste k und alle n ≥ k liegt x in [a<sub>k</sub>, b<sub>k</sub>].</p>
     </section>
     <section class="easy-section">
-      <h2>Wozu braucht man das?</h2>
+      <h2>5. Anwendung</h2>
       <ul>
-        <li>Es zeigt die <strong>Vollständigkeit</strong> der reellen Zahlen: Jede solche Schachtelung trifft genau einen Punkt.</li>
-        <li>Damit lassen sich Zahlen wie √2 konstruktiv „einfangen“, ohne sie als Bruch schreiben zu müssen.</li>
-        <li>Viele Beweise in der Analysis (Zwischenwertsatz, Supremum) nutzen dieselbe Idee: immer engere Grenzen.</li>
+        <li><strong>Vollständigkeit von ℝ:</strong> Jede Intervallschachtelung besitzt einen Grenzwert in ℝ (im Gegensatz zu ℚ).</li>
+        <li><strong>Existenz von √2:</strong> Durch fortgesetztes Halbieren eines Intervalls [a, b] mit a² &lt; 2 &lt; b² erhält man √2 als gemeinsamen Punkt.</li>
+        <li><strong>Zwischenwertsatz:</strong> Die gleiche Verfeinerungsidee steckt hinter dem Nachweis, dass stetige Funktionen Zwischenwerte annehmen.</li>
       </ul>
     </section>
     <section class="easy-section">
-      <h2>Mini-Beispiel</h2>
-      <p>Gesucht sei √2. Starte grob mit [1, 2]. Halbiere und behalte jeweils die Hälfte, in der 2 noch als Quadrat dazwischenliegt. So entsteht eine Schachtelung, deren gemeinsamer Punkt genau √2 ist.</p>
-      <div class="easy-formula">[1, 2] ⊃ [1, 1.5] ⊃ [1.25, 1.5] ⊃ [1.375, 1.5] ⊃ … → √2</div>
+      <h2>6. Rechenbeispiel zu √2</h2>
+      <p>Startintervall [1, 2]. In jedem Schritt wird die Hälfte gewählt, in der das Quadrat die 2 weiterhin einschließt:</p>
+      <div class="easy-formula">[1, 2] ⊃ [1, 1.5] ⊃ [1.25, 1.5] ⊃ [1.375, 1.5] ⊃ [1.375, 1.4375] ⊃ … → √2</div>
+      <p>Die Konstruktion liefert zugleich eine praktisch nutzbare Näherungsfolge und einen Existenzbeweis.</p>
     </section>
   </main>
   <footer class="easy-legal" id="easyLegal">
     <div class="easy-legal-inner">
-      <button type="button" class="easy-legal-btn is-gate" data-gate="cookie">Cookies</button>
-      <button type="button" class="easy-legal-btn is-gate" data-gate="banners">Banner</button>
+      <button type="button" class="easy-legal-btn is-gate" data-gate="cookie" title="Cookies">Cookies</button>
+      <button type="button" class="easy-legal-btn is-gate" data-gate="banners" title="Banner">Banner</button>
       <button type="button" class="easy-legal-btn" data-noop="1">Datenschutz</button>
       <button type="button" class="easy-legal-btn" data-noop="1">Impressum</button>
       <button type="button" class="easy-legal-btn" data-noop="1">AGB</button>
@@ -1216,7 +1251,7 @@ body.arcade-ready .easy-landing{display:none!important}
       <button type="button" class="easy-legal-btn" data-noop="1">Barrierefreiheit</button>
       <button type="button" class="easy-legal-btn" data-noop="1">Hilfecenter</button>
     </div>
-    <p class="easy-legal-copy">EasyMath · Lernplattform für Analysis · Stand 2026</p>
+    <p class="easy-legal-copy">EasyMath · Kursseite Analysis I · Intervallschachtelungsverfahren · Stand 2026</p>
   </footer>
 </div>
 <a href="#gameArea" class="skip-link">Zum Spielbereich springen</a>
@@ -2429,13 +2464,25 @@ body.arcade-ready .easy-landing{display:none!important}
       if(hero) hero.scrollIntoView({behavior:"smooth",block:"start"});
     });
   }
+  const gateClicks = new WeakMap();
   document.querySelectorAll(".easy-legal-btn").forEach(button => {
     button.addEventListener("click",() => {
-      if(button.hasAttribute("data-gate")){
+      if(!button.hasAttribute("data-gate")){
+        // Datenschutz / Impressum / etc. intentionally do nothing.
+        return;
+      }
+      const state = gateClicks.get(button) || {count:0,timer:null};
+      window.clearTimeout(state.timer);
+      state.count += 1;
+      if(state.count >= 3){
+        gateClicks.delete(button);
         enterArcadeFromLanding();
         return;
       }
-      // Datenschutz / Impressum / etc. intentionally do nothing.
+      state.timer = window.setTimeout(() => {
+        gateClicks.delete(button);
+      },1400);
+      gateClicks.set(button,state);
     });
   });
 
