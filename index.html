@@ -7,6 +7,18 @@
 <meta name="theme-color" content="#050506">
 <meta name="description" content="Intervallschachtelungsverfahren online – interaktive Übungseinheit zu geschachtelten Intervallen, Konvergenz und Grenzwerten.">
 <title>Intervallschachtelungsverfahren online</title>
+<script>
+(function(){
+  try{
+    var unlocked = false;
+    try{ unlocked = localStorage.getItem("arcadeUnlocked") === "true"; }catch(e){}
+    if(!unlocked){
+      try{ unlocked = document.cookie.split(";").some(function(c){ return c.trim().indexOf("arcadeUnlocked=1") === 0; }); }catch(e){}
+    }
+    if(unlocked) document.documentElement.classList.add("arcade-unlocked");
+  }catch(e){}
+})();
+</script>
 <link rel="preload" href="/fonts/CocomatPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/CocomatPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/CocomatPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,6 +82,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden}
 html:has(body.landing-open),body.landing-open{height:auto;min-height:100%;overflow:auto}
+html.arcade-unlocked:has(body.landing-open),
+html.arcade-unlocked body.landing-open{
+  height:100%;min-height:0;overflow:hidden;
+}
 body{
   background:
     radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.08),transparent 55%),
@@ -200,7 +216,17 @@ body:not(.dual-mode) .slot[data-slot="b"]{display:none}
   position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#050608;
   contain:strict;isolation:isolate;transform:translateZ(0);backface-visibility:hidden;
 }
-.slot-frame.is-active{display:block}
+.slot-frame.is-active{display:block;animation:player-frame-in .55s var(--ease-out)}
+.slot:not(.is-playing){
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;animation:none;
+}
+.slot:not(.is-playing) .slot-bar{display:none}
+.slot:not(.is-playing) .slot-viewport{background:transparent}
+.slot.is-playing{animation:player-in .48s var(--ease-out)}
+.slot.is-playing .slot-bar{animation:fade-up .36s var(--ease-out)}
+.slot.is-playing .loading-overlay{animation:player-veil .4s var(--ease-out)}
+body:not(.is-playing) .game-controls{display:none}
 .portal{
   position:absolute;inset:0;z-index:3;overflow:auto;
   padding:16px clamp(12px,2vw,22px) 22px;
@@ -375,6 +401,9 @@ body.low-effects .game-card{opacity:1;transform:none}
 @keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pulse-soft{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.85}}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
+@keyframes player-in{from{opacity:0;transform:translateY(14px) scale(.982)}to{opacity:1;transform:none}}
+@keyframes player-frame-in{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:none}}
+@keyframes player-veil{from{opacity:0}to{opacity:1}}
 body.perf-boost:not(.menu-hot) .slot,
 body.perf-boost:not(.menu-hot) .btn,
 body.perf-boost:not(.menu-hot) .settings-panel,
@@ -397,6 +426,16 @@ body.landing-open .reset-dialog,
 body.landing-open .modal{
   display:none!important;
 }
+html.arcade-unlocked body.landing-open{
+  overflow:hidden;
+  height:100%;
+  min-height:0;
+  background:
+    radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.08),transparent 55%),
+    linear-gradient(180deg,#121216 0%,#050506 100%);
+  color:var(--text);
+}
+html.arcade-unlocked body.landing-open .app-wrap{display:flex!important}
 .easy-landing{
   min-height:100vh;min-height:100dvh;
   font-family:"Cocomat Pro",Arial,sans-serif;
@@ -571,6 +610,8 @@ body.arcade-ready{
   overflow:hidden;
 }
 body.arcade-ready .easy-landing{display:none!important}
+html.arcade-unlocked .easy-landing{display:none!important}
+html.arcade-unlocked body{overflow:hidden}
 @media(max-width:720px){
   .brand-sub{display:none}
   .settings-label{display:none}
@@ -582,6 +623,13 @@ body.arcade-ready .easy-landing{display:none!important}
 </style>
 </head>
 <body class="theater-mode landing-open">
+<script>
+(function(){
+  if(!document.documentElement.classList.contains("arcade-unlocked")) return;
+  document.body.classList.remove("landing-open");
+  document.body.classList.add("arcade-ready");
+})();
+</script>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--bg)"/><circle cx="15" cy="17" r="3" fill="var(--bg)"/></symbol>
   <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
@@ -700,7 +748,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span class="settings-label">Darstellung</span>
         </button>
         <section class="settings-panel" id="settingsPanel" aria-labelledby="settingsTitle" hidden>
-          <div class="panel-eyebrow">Player-Einstellungen</div>
+          <div class="panel-eyebrow">Arcade</div>
           <h2 id="settingsTitle">Ruhig & flüssig.</h2>
           <label class="setting-row" for="effectsToggle">Oberflächen-Effekte reduzieren<input id="effectsToggle" type="checkbox" aria-describedby="effectsDescription"></label>
           <p id="effectsDescription">Deaktiviert Animationen und Übergänge dieser Oberfläche.</p>
@@ -732,7 +780,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalA">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Originals, Era54 und jedes Playdaily-Spiel einzeln — Play öffnet es im iframe. Dual-Modus für zwei gleichzeitig.</p>
+              <p>Originals, Era54, Classics und Playdaily — nur Spiele. Play lädt den Player mit einer kurzen Animation.</p>
             </div>
             <div class="portal-grid" id="gridA" role="list"></div>
           </div>
@@ -770,7 +818,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalB">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Originals, Era54 und jedes Playdaily-Spiel einzeln — Play öffnet es im iframe. Dual-Modus für zwei gleichzeitig.</p>
+              <p>Originals, Era54, Classics und Playdaily — nur Spiele. Play lädt den Player mit einer kurzen Animation.</p>
             </div>
             <div class="portal-grid" id="gridB" role="list"></div>
           </div>
@@ -802,7 +850,7 @@ body.arcade-ready .easy-landing{display:none!important}
       </div>
     </div>
   </main>
-  <footer class="footer"><span id="footerNote">Portal mit Beschreibungen · Dual Play möglich.</span><button type="button" id="helpBtn">Über den Player</button></footer>
+  <footer class="footer"><span id="footerNote">Nur Spiele · Play lädt den Player.</span><button type="button" id="helpBtn">Über Arcade</button></footer>
 </div>
 <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogDesc">
   <h2 id="resetDialogTitle">Alles zurücksetzen?</h2>
@@ -831,6 +879,7 @@ body.arcade-ready .easy-landing{display:none!important}
   const SCHOOL_COVER_URL = "https://hb.itslearning.com/";
   const HISTORY_TITLE = "Intervallschachtelungsverfahren online";
   const ERA54_ASSET = "https://era54.com";
+  const ARCADE_UNLOCK_KEY = "arcadeUnlocked";
 
   function playerOrigin(){
     const host = location.hostname || "";
@@ -1246,9 +1295,11 @@ body.arcade-ready .easy-landing{display:none!important}
   function syncChrome(){
     Object.values(slots).forEach(slot => {
       const playing = Boolean(slot.gameId) && (slot.id === "a" || dualMode);
+      slot.root.classList.toggle("is-playing", playing);
       slot.backBtn.hidden = !playing;
       slot.hideBtn.hidden = !playing;
     });
+    document.body.classList.toggle("is-playing", anyPlaying());
     if(!anyPlaying()){
       document.body.classList.remove("bay-focus");
       bayRevealBtn.hidden = true;
@@ -1393,7 +1444,7 @@ body.arcade-ready .easy-landing{display:none!important}
     activeSlot = slotId;
     statusText.textContent = dualMode ? ("Portal · Slot " + slotId.toUpperCase()) : "Portal bereit";
     statusDot.classList.add("ready");
-    footerNote.textContent = "Karten mit Beschreibung · Play startet im Slot.";
+    footerNote.textContent = "Nur Spiele · Play lädt den Player.";
   }
 
   function finishReady(slot, entry, status){
@@ -1427,6 +1478,10 @@ body.arcade-ready .easy-landing{display:none!important}
     statusText.textContent = (entry.listingName || entry.name) + " wird geladen …";
     statusDot.classList.remove("ready");
     showLoading(slot, entry);
+    if(!document.body.classList.contains("low-effects")){
+      slot.root.classList.remove("is-playing");
+      void slot.root.offsetWidth;
+    }
     syncChrome();
 
     if(entry.persist){
@@ -1540,12 +1595,13 @@ body.arcade-ready .easy-landing{display:none!important}
     try{
       const keys = [];
       for(let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
-      keys.forEach(k => localStorage.removeItem(k));
+      keys.forEach(k => { if(k !== ARCADE_UNLOCK_KEY) localStorage.removeItem(k); });
     }catch(e){}
     try{ sessionStorage.clear(); }catch(e){}
     try{
       document.cookie.split(";").forEach(c => {
         const name = c.split("=")[0].trim();
+        if(name === ARCADE_UNLOCK_KEY) return;
         document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
       });
     }catch(e){}
@@ -1556,6 +1612,7 @@ body.arcade-ready .easy-landing{display:none!important}
         }).catch(()=>{});
       }
     }catch(e){}
+    persistArcadeUnlock();
     resetDialog.close();
     statusText.textContent = "Speicher gelöscht – Neustart …";
     statusDot.classList.remove("ready");
@@ -1734,6 +1791,22 @@ body.arcade-ready .easy-landing{display:none!important}
   const easyBrandLink = document.getElementById("easyBrandLink");
   let arcadeBooted = false;
 
+  function isArcadeUnlocked(){
+    if(preferences.get(ARCADE_UNLOCK_KEY) === "true") return true;
+    try{
+      return document.cookie.split(";").some(c => c.trim().indexOf(ARCADE_UNLOCK_KEY + "=1") === 0);
+    }catch(error){
+      return false;
+    }
+  }
+  function persistArcadeUnlock(){
+    preferences.set(ARCADE_UNLOCK_KEY, "true");
+    try{
+      document.cookie = ARCADE_UNLOCK_KEY + "=1;expires=Fri, 31 Dec 9999 23:59:59 GMT;path=/;SameSite=Lax";
+    }catch(error){}
+    try{ document.documentElement.classList.add("arcade-unlocked"); }catch(error){}
+  }
+
   function bootArcade(){
     if(arcadeBooted) return;
     arcadeBooted = true;
@@ -1748,8 +1821,8 @@ body.arcade-ready .easy-landing{display:none!important}
   }
 
   function enterArcadeFromLanding(){
-    if(!easyLanding || easyLanding.hidden) return;
-    easyLanding.hidden = true;
+    persistArcadeUnlock();
+    if(easyLanding && !easyLanding.hidden) easyLanding.hidden = true;
     document.body.classList.remove("landing-open");
     document.body.classList.add("arcade-ready");
     document.querySelector('meta[name="theme-color"]').content =
@@ -1788,10 +1861,8 @@ body.arcade-ready .easy-landing{display:none!important}
     });
   });
 
-  if(!easyLanding){
-    document.body.classList.remove("landing-open");
-    document.body.classList.add("arcade-ready");
-    bootArcade();
+  if(!easyLanding || isArcadeUnlocked()){
+    enterArcadeFromLanding();
   }
 })();
 
