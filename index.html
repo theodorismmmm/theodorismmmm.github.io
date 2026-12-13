@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#050506">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="description" content="Intervallschachtelungsverfahren online – interaktive Übungseinheit zu geschachtelten Intervallen, Konvergenz und Grenzwerten.">
 <title>Intervallschachtelungsverfahren online</title>
 <link rel="preload" href="/fonts/CocomatPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -1748,13 +1750,34 @@ body.arcade-ready .easy-landing{display:none!important}
   updateVisibility();
   updateFullscreen();
 
-  const easyLanding = document.getElementById("easyLanding");
+  const easyLanding = document.getElementById("easyLanding") || document.querySelector(".easy-landing");
   const easyScrollBtn = document.getElementById("easyScrollBtn");
   const easyBrandLink = document.getElementById("easyBrandLink");
   let arcadeBooted = false;
 
-  try{ localStorage.removeItem("arcadeUnlocked"); }catch(error){}
-  try{ document.cookie = "arcadeUnlocked=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"; }catch(error){}
+  function clearStaleUnlock(){
+    try{ localStorage.removeItem("arcadeUnlocked"); }catch(error){}
+    try{ sessionStorage.removeItem("arcadeUnlocked"); }catch(error){}
+    try{ document.cookie = "arcadeUnlocked=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"; }catch(error){}
+    try{ document.documentElement.classList.remove("arcade-unlocked"); }catch(error){}
+  }
+  function showMathCover(){
+    clearStaleUnlock();
+    arcadeBooted = false;
+    if(!easyLanding) return false;
+    easyLanding.hidden = false;
+    easyLanding.removeAttribute("hidden");
+    document.body.classList.add("landing-open");
+    document.body.classList.remove("arcade-ready", "is-playing", "bay-focus", "dual-mode");
+    if(bayRevealBtn) bayRevealBtn.hidden = true;
+    return true;
+  }
+
+  clearStaleUnlock();
+  showMathCover();
+  window.addEventListener("pageshow", event => {
+    if(event.persisted) showMathCover();
+  });
 
   function bootArcade(){
     if(arcadeBooted) return;
