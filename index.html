@@ -222,9 +222,49 @@ body:not(.is-playing) .game-controls{display:none}
     linear-gradient(180deg,#121216 0%,#050506 100%);
 }
 .portal[hidden]{display:none!important}
-.portal-head{margin-bottom:16px;max-width:62ch}
+.portal-head{margin-bottom:14px;max-width:62ch}
 .portal-head h2{font-size:22px;font-weight:800;letter-spacing:-.6px}
 .portal-head p{margin-top:6px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.58)}
+.portal-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:4px}
+.portal-search{
+  display:flex;align-items:center;min-height:42px;padding:0 12px;
+  border:1px solid rgba(255,255,255,.16);border-radius:10px;
+  background:rgba(255,255,255,.06);
+}
+.portal-search input{
+  width:100%;min-height:40px;border:0;background:transparent;color:#f5f5f5;
+  font:inherit;font-size:13px;font-weight:600;outline:none;
+}
+.portal-search input::placeholder{color:rgba(255,255,255,.45);font-weight:500}
+.portal-filters{
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;
+  scrollbar-width:thin;
+}
+.portal-chip{
+  flex:none;min-height:32px;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.82);
+  font-size:11px;font-weight:700;letter-spacing:.2px;
+}
+.portal-chip[aria-pressed="true"]{background:#fff;color:#0a0a0b;border-color:#fff}
+.portal-section{margin-top:18px}
+.portal-section[hidden]{display:none!important}
+.portal-section h3{
+  display:flex;align-items:baseline;gap:8px;
+  margin-bottom:10px;font-size:11px;font-weight:750;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(255,255,255,.5);
+}
+.portal-count{font-weight:650;letter-spacing:0;color:rgba(255,255,255,.38)}
+.portal-note,.portal-empty{font-size:13px;line-height:1.5;color:rgba(255,255,255,.55)}
+.portal-note{margin-bottom:10px}
+.portal-empty{margin-top:16px}
+.game-card-desktop{
+  position:absolute;left:8px;bottom:8px;z-index:1;pointer-events:none;
+  font-size:9px;font-weight:750;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 7px;border-radius:6px;
+  background:rgba(8,8,10,.78);color:#fff;
+  border:1px solid rgba(255,255,255,.22);
+}
 .portal-grid{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));
@@ -747,12 +787,28 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalA">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Originals, Era54, Classics und Playdaily — nur Spiele. Play lädt den Player mit einer kurzen Animation.</p>
+              <p>Originals, Era54, Classics, Playdaily und Playgama. Suche und Kategorien filtern die Karten. Play lädt den Player.</p>
             </div>
-            <div class="portal-grid" id="gridA" role="list"></div>
+            <div class="portal-tools">
+              <label class="portal-search">
+                <span class="sr-only">Spiele suchen</span>
+                <input type="search" id="searchA" placeholder="Titel oder Kategorie" autocomplete="off" enterkeyhint="search">
+              </label>
+              <div class="portal-filters" id="filtersA" role="group" aria-label="Kategorien"></div>
+            </div>
+            <section class="portal-section" id="librarySectionA" aria-labelledby="libraryHeadingA">
+              <h3 id="libraryHeadingA">Arcade</h3>
+              <div class="portal-grid" id="gridA" role="list"></div>
+            </section>
+            <section class="portal-section" id="playgamaSectionA" aria-labelledby="playgamaHeadingA">
+              <h3 id="playgamaHeadingA">Playgama Games <span class="portal-count" id="playgamaCountA"></span></h3>
+              <p class="portal-note" id="playgamaNoteA" hidden>Playgama-Spiele konnten nicht geladen werden.</p>
+              <div class="portal-grid" id="playgamaGridA" role="list"></div>
+            </section>
+            <p class="portal-empty" id="emptyA" hidden>Keine Spiele für diese Suche.</p>
           </div>
-          <iframe class="slot-frame" id="frameA" title="Slot A" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          <iframe class="slot-frame" id="bayA" title="Bayday Slot A" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="slot-frame" id="frameA" title="Slot A" width="100%" height="100%" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="slot-frame" id="bayA" title="Bayday Slot A" width="100%" height="100%" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="loading-overlay" id="loadingA" hidden>
             <div class="era-loader" id="eraLoaderA" hidden>
               <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="72" height="72" alt="">
@@ -785,12 +841,28 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalB">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Originals, Era54, Classics und Playdaily — nur Spiele. Play lädt den Player mit einer kurzen Animation.</p>
+              <p>Originals, Era54, Classics, Playdaily und Playgama. Suche und Kategorien filtern die Karten. Play lädt den Player.</p>
             </div>
-            <div class="portal-grid" id="gridB" role="list"></div>
+            <div class="portal-tools">
+              <label class="portal-search">
+                <span class="sr-only">Spiele suchen</span>
+                <input type="search" id="searchB" placeholder="Titel oder Kategorie" autocomplete="off" enterkeyhint="search">
+              </label>
+              <div class="portal-filters" id="filtersB" role="group" aria-label="Kategorien"></div>
+            </div>
+            <section class="portal-section" id="librarySectionB" aria-labelledby="libraryHeadingB">
+              <h3 id="libraryHeadingB">Arcade</h3>
+              <div class="portal-grid" id="gridB" role="list"></div>
+            </section>
+            <section class="portal-section" id="playgamaSectionB" aria-labelledby="playgamaHeadingB">
+              <h3 id="playgamaHeadingB">Playgama Games <span class="portal-count" id="playgamaCountB"></span></h3>
+              <p class="portal-note" id="playgamaNoteB" hidden>Playgama-Spiele konnten nicht geladen werden.</p>
+              <div class="portal-grid" id="playgamaGridB" role="list"></div>
+            </section>
+            <p class="portal-empty" id="emptyB" hidden>Keine Spiele für diese Suche.</p>
           </div>
-          <iframe class="slot-frame" id="frameB" title="Slot B" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          <iframe class="slot-frame" id="bayB" title="Bayday Slot B" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="slot-frame" id="frameB" title="Slot B" width="100%" height="100%" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="slot-frame" id="bayB" title="Bayday Slot B" width="100%" height="100%" allow="fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="loading-overlay" id="loadingB" hidden>
             <div class="era-loader" id="eraLoaderB" hidden>
               <img class="era-loader-mark" src="https://era54.com/assets/brand/era54-mark.png" width="72" height="72" alt="">
@@ -1092,6 +1164,107 @@ body.arcade-ready .easy-landing{display:none!important}
     ...PLAYDAILY_ORDER.map(id => PLAYDAILY_GAMES[id])
   ];
   const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map(g => [g.id, g]));
+  const FRAME_ALLOW = "fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write";
+  const PLAYGAMA_ALLOW = "autoplay; fullscreen; gamepad";
+  const PLAYGAMA_CATEGORY_LABELS = {
+    simulation:"Simulation",
+    merge:"Merge",
+    matching:"Matching",
+    "beauty-games":"Beauty",
+    "hidden-object":"Hidden object",
+    obby:"Obby",
+    driving:"Driving",
+    strategy:"Strategy",
+    ragdoll:"Ragdoll",
+    arcade:"Arcade",
+    drawing:"Drawing",
+    "first-person-shooter":"Shooter",
+    management:"Management",
+    action:"Action",
+    sports:"Sports",
+    io:"IO",
+    board:"Board",
+    words:"Words",
+    puzzle:"Puzzle",
+    cards:"Cards"
+  };
+  let PLAYGAMA_ENTRIES = [];
+  let PLAYGAMA_BY_ID = {};
+  let playgamaStatus = "loading";
+
+  function entryById(id){
+    return LIBRARY_BY_ID[id] || PLAYGAMA_BY_ID[id] || null;
+  }
+  function playgamaCategoryLabel(slug){
+    if(PLAYGAMA_CATEGORY_LABELS[slug]) return PLAYGAMA_CATEGORY_LABELS[slug];
+    return String(slug || "Arcade").replace(/-/g, " ").replace(/\b\p{L}/gu, ch => ch.toUpperCase());
+  }
+  function normalizePlaygama(raw){
+    if(!raw || typeof raw !== "object") return null;
+    const slug = typeof raw.s === "string" ? raw.s.trim() : "";
+    const title = typeof raw.t === "string" ? raw.t.trim() : "";
+    if(!slug || !title || !/^[a-z0-9-]+$/.test(slug)) return null;
+    const categorySlug = typeof raw.c === "string" && raw.c.trim() ? raw.c.trim() : "arcade";
+    const label = playgamaCategoryLabel(categorySlug);
+    let image = "";
+    if(typeof raw.img === "string"){
+      try{
+        const parsed = new URL(raw.img);
+        if(parsed.protocol === "https:" && parsed.hostname === "static.playgama.com") image = parsed.href;
+      }catch(error){}
+    }
+    return {
+      id:"pg-" + slug,
+      name:title,
+      loaderName:title,
+      playgama:true,
+      mobile:raw.m !== false,
+      description:"Official Playgama player.",
+      categories:["Playgama", label],
+      url:"https://playgama.com/export/game/" + slug,
+      direct:"https://playgama.com/export/game/" + slug,
+      featured:image,
+      featuredAlt:title + " thumbnail",
+      persist:false
+    };
+  }
+  function filterCategories(){
+    const labels = new Set();
+    PLAYGAMA_ENTRIES.forEach(entry => {
+      entry.categories.forEach(label => {
+        if(label !== "Playgama") labels.add(label);
+      });
+    });
+    const head = PLAYGAMA_ENTRIES.length ? ["Alle", "Playgama"] : ["Alle"];
+    return [...head, ...Array.from(labels).sort((a, b) => a.localeCompare(b, "en"))];
+  }
+  async function loadPlaygama(){
+    try{
+      const response = await fetch("games/playgama.json", {cache:"no-store"});
+      if(!response.ok) throw new Error(String(response.status));
+      const data = await response.json();
+      if(!Array.isArray(data)) throw new Error("format");
+      const seen = new Set();
+      PLAYGAMA_ENTRIES = [];
+      data.forEach(raw => {
+        const entry = normalizePlaygama(raw);
+        if(!entry || seen.has(entry.id)) return;
+        seen.add(entry.id);
+        PLAYGAMA_ENTRIES.push(entry);
+      });
+      PLAYGAMA_BY_ID = Object.fromEntries(PLAYGAMA_ENTRIES.map(entry => [entry.id, entry]));
+      playgamaStatus = PLAYGAMA_ENTRIES.length ? "ready" : "error";
+    }catch(error){
+      PLAYGAMA_ENTRIES = [];
+      PLAYGAMA_BY_ID = {};
+      playgamaStatus = "error";
+    }
+    ["a", "b"].forEach(id => {
+      const slot = slots[id];
+      if(!slot || slot.gameId) return;
+      if(slot.grid.childElementCount || playgamaStatus === "error") renderPortal(id);
+    });
+  }
 
   const preferences = {
     get(key){try{return localStorage.getItem(key)}catch(error){return null}},
@@ -1144,6 +1317,15 @@ body.arcade-ready .easy-landing{display:none!important}
       badge: document.getElementById("badge" + id.toUpperCase()),
       portal: document.getElementById("portal" + id.toUpperCase()),
       grid: document.getElementById("grid" + id.toUpperCase()),
+      search: document.getElementById("search" + id.toUpperCase()),
+      filters: document.getElementById("filters" + id.toUpperCase()),
+      librarySection: document.getElementById("librarySection" + id.toUpperCase()),
+      playgamaSection: document.getElementById("playgamaSection" + id.toUpperCase()),
+      playgamaGrid: document.getElementById("playgamaGrid" + id.toUpperCase()),
+      playgamaCount: document.getElementById("playgamaCount" + id.toUpperCase()),
+      playgamaNote: document.getElementById("playgamaNote" + id.toUpperCase()),
+      empty: document.getElementById("empty" + id.toUpperCase()),
+      filterCategory: "all",
       viewport: document.getElementById("viewport" + id.toUpperCase()),
       frame: document.getElementById("frame" + id.toUpperCase()),
       bay: document.getElementById("bay" + id.toUpperCase()),
@@ -1292,15 +1474,29 @@ body.arcade-ready .easy-landing{display:none!important}
     });
     slot.backBtn.addEventListener("click", () => openPortal(slot.id));
     slot.root.addEventListener("pointerdown", () => { activeSlot = slot.id; }, {passive:true});
+    slot.search.addEventListener("input", () => applyFilter(slot.id));
   });
+  loadPlaygama();
 
   function escapeHtml(value){
     return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   }
 
+  function desktopNoteHtml(entry){
+    if(entry.playgama && entry.mobile === false){
+      return '<span class="game-card-desktop">Desktop only</span>';
+    }
+    return "";
+  }
   function cardMediaHtml(entry){
+    const note = desktopNoteHtml(entry);
     if(entry.featured){
-      return '<div class="game-card-media"><img src="' + escapeHtml(entry.featured) + '" alt="' + escapeHtml(entry.featuredAlt || entry.name) + '" loading="lazy" decoding="async" width="1600" height="900" onerror="this.style.opacity=.2"></div>';
+      const width = entry.playgama ? "448" : "1600";
+      const height = entry.playgama ? "252" : "900";
+      return '<div class="game-card-media"><img src="' + escapeHtml(entry.featured) + '" alt="' + escapeHtml(entry.featuredAlt || entry.name) + '" loading="lazy" decoding="async" width="' + width + '" height="' + height + '" onerror="this.style.opacity=.2">' + note + '</div>';
+    }
+    if(entry.playgama){
+      return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Playgama</div>' + note + '</div>';
     }
     if(entry.original){
       return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Originals</div></div>';
@@ -1311,27 +1507,100 @@ body.arcade-ready .easy-landing{display:none!important}
     return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Arcade</div></div>';
   }
 
-  function renderPortal(slotId){
-    const slot = slots[slotId];
-    slot.grid.replaceChildren();
-    LIBRARY.forEach((entry, index) => {
+  function appendGameCards(slotId, container, entries){
+    entries.forEach((entry, index) => {
       const card = document.createElement("button");
+      const name = entry.listingName || entry.name;
+      const desktop = entry.playgama && entry.mobile === false ? ", desktop only" : "";
       card.type = "button";
       card.className = "game-card ripple-host";
+      card.dataset.gameId = entry.id;
       card.setAttribute("role", "listitem");
-      card.setAttribute("aria-label", (entry.listingName || entry.name) + " spielen");
-      card.style.animationDelay = (index * 35) + "ms";
+      card.setAttribute("aria-label", name + " spielen" + desktop);
+      card.style.animationDelay = Math.min(index, 12) * 28 + "ms";
       card.innerHTML =
         cardMediaHtml(entry) +
         '<div class="game-card-body">' +
-          '<div class="game-card-title">' + escapeHtml(entry.listingName || entry.name) + '</div>' +
+          '<div class="game-card-title">' + escapeHtml(name) + '</div>' +
           '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
           '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
           '<span class="game-card-cta">Play</span>' +
         '</div>';
       card.addEventListener("click", () => playGame(slotId, entry.id));
-      slot.grid.append(card);
+      container.append(card);
     });
+  }
+
+  function matchesFilter(entry, query, category){
+    if(category !== "all"){
+      const wanted = category.toLowerCase();
+      if(!entry.categories.some(tag => tag.toLowerCase() === wanted)) return false;
+    }
+    if(!query) return true;
+    const haystack = [
+      entry.name,
+      entry.listingName || "",
+      entry.description || "",
+      entry.categories.join(" ")
+    ].join(" ").toLowerCase();
+    return haystack.includes(query.toLowerCase());
+  }
+
+  function visibleCardCount(grid, query, category){
+    let visible = 0;
+    grid.querySelectorAll(".game-card").forEach(card => {
+      const entry = entryById(card.dataset.gameId);
+      const show = Boolean(entry) && matchesFilter(entry, query, category);
+      card.hidden = !show;
+      if(show) visible += 1;
+    });
+    return visible;
+  }
+
+  function renderFilters(slotId){
+    const slot = slots[slotId];
+    slot.filters.replaceChildren();
+    filterCategories().forEach(label => {
+      const key = label === "Alle" ? "all" : label;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "portal-chip";
+      chip.textContent = label;
+      chip.setAttribute("aria-pressed", String(slot.filterCategory === key));
+      chip.addEventListener("click", () => {
+        slot.filterCategory = key;
+        slot.filters.querySelectorAll(".portal-chip").forEach(item => {
+          item.setAttribute("aria-pressed", String(item === chip));
+        });
+        applyFilter(slotId);
+      });
+      slot.filters.append(chip);
+    });
+  }
+
+  function applyFilter(slotId){
+    const slot = slots[slotId];
+    const query = slot.search.value.trim();
+    const category = slot.filterCategory || "all";
+    const libraryCount = visibleCardCount(slot.grid, query, category);
+    const playgamaCount = visibleCardCount(slot.playgamaGrid, query, category);
+    slot.playgamaCount.textContent = playgamaCount ? String(playgamaCount) : "";
+    const showError = playgamaStatus === "error" && category === "all" && !query;
+    slot.librarySection.hidden = libraryCount === 0;
+    slot.playgamaSection.hidden = playgamaCount === 0 && !showError;
+    slot.playgamaNote.hidden = !showError;
+    slot.empty.hidden = libraryCount + playgamaCount > 0 || showError;
+  }
+
+  function renderPortal(slotId){
+    const slot = slots[slotId];
+    slot.grid.replaceChildren();
+    slot.playgamaGrid.replaceChildren();
+    appendGameCards(slotId, slot.grid, LIBRARY);
+    appendGameCards(slotId, slot.playgamaGrid, PLAYGAMA_ENTRIES);
+    slot.playgamaCount.textContent = PLAYGAMA_ENTRIES.length ? String(PLAYGAMA_ENTRIES.length) : "";
+    renderFilters(slotId);
+    applyFilter(slotId);
   }
 
   function clearSlotTimers(slot){
@@ -1367,7 +1636,10 @@ body.arcade-ready .easy-landing{display:none!important}
   function showLoading(slot, entry){
     const isEra = entry.era === true;
     if(slot.eraLoader) slot.eraLoader.hidden = !isEra;
-    if(slot.plainLoader) slot.plainLoader.hidden = isEra;
+    if(slot.plainLoader){
+      slot.plainLoader.hidden = isEra;
+      slot.plainLoader.textContent = entry.playgama ? "Playgama" : "Downloading…";
+    }
     if(isEra){
       slot.loaderName.textContent = entry.loaderName || entry.name;
       slot.loaderSub.textContent = entry.id === "retakes" ? "retakes cs2 · era54" : "Era54";
@@ -1426,7 +1698,7 @@ body.arcade-ready .easy-landing{display:none!important}
 
   function playGame(slotId, gameId, {forceReload = false} = {}){
     const slot = slots[slotId];
-    const entry = LIBRARY_BY_ID[gameId];
+    const entry = entryById(gameId);
     if(!entry) return;
     activeSlot = slotId;
     if(slot.gameId && slot.gameId !== gameId) unloadSlot(slot);
@@ -1472,6 +1744,10 @@ body.arcade-ready .easy-landing{display:none!important}
       }
       slot.ready = false;
       slot.bootedUrl = entry.url;
+      slot.frame.setAttribute("allow", entry.playgama ? PLAYGAMA_ALLOW : FRAME_ALLOW);
+      slot.frame.setAttribute("allowfullscreen", "");
+      slot.frame.setAttribute("width", "100%");
+      slot.frame.setAttribute("height", "100%");
       slot.frame.src = entry.url;
       slot.frame.title = entry.name + " Spiel";
     }
@@ -1490,7 +1766,7 @@ body.arcade-ready .easy-landing{display:none!important}
     slot.frame.addEventListener("load", () => {
       if(!slot.gameId || !slot.frame.classList.contains("is-active")) return;
       if(!slot.frame.src || slot.frame.src === "about:blank") return;
-      const entry = LIBRARY_BY_ID[slot.gameId];
+      const entry = entryById(slot.gameId);
       if(!entry || entry.persist) return;
       finishReady(slot, entry, entry.name + " · Player geöffnet");
     });
@@ -1508,7 +1784,7 @@ body.arcade-ready .easy-landing{display:none!important}
   function activePlayFrame(){
     const slot = slots[activeSlot] || slots.a;
     if(!slot.gameId) return null;
-    const entry = LIBRARY_BY_ID[slot.gameId];
+    const entry = entryById(slot.gameId);
     return entry && entry.persist ? slot.bay : slot.frame;
   }
   function cancelGameFocus(){
