@@ -1575,17 +1575,15 @@ body.arcade-ready .easy-landing{display:none!important}
   function voteCountdownLabel(ms = msUntilBerlinMidnight()){
     return "Neue Stimmen in " + formatCountdown(ms);
   }
-  function alreadyVotedToastLabel(ms = msUntilBerlinMidnight()){
-    return "Du hast heute schon abgestimmt – neue Stimme in " + formatCountdown(ms);
-  }
   function todaysVote(){
     for(const [gameId, vote] of myVotesToday){
       return {gameId, vote:Number(vote)};
     }
     return null;
   }
-  function hasVotedToday(){
-    return myVotesToday.size > 0;
+  function voteGameLabel(voteId){
+    const entry = VOTE_BY_ID[voteId];
+    return entry ? (entry.listingName || entry.name) : "Spiel";
   }
   function updateVoteCountdownLabels(ms = msUntilBerlinMidnight()){
     const label = voteCountdownLabel(ms);
@@ -2149,14 +2147,12 @@ body.arcade-ready .easy-landing{display:none!important}
   function voteButtonsHtml(entry){
     if(!votesEnabled || !entry.voteId) return "";
     const today = todaysVote();
-    const locked = Boolean(today);
     const current = today && today.gameId === entry.voteId ? today.vote : null;
     const likeActive = current === 1 ? " is-active" : "";
     const dislikeActive = current === -1 ? " is-active" : "";
-    const disabled = locked ? " disabled" : "";
     return '<div class="game-card-votes" data-vote-id="' + escapeHtml(entry.voteId) + '">' +
-      '<button type="button" class="vote-btn' + likeActive + '" data-vote="1" aria-label="Gefällt mir"' + disabled + '>' + thumbsIconHtml("up") + '</button>' +
-      '<button type="button" class="vote-btn' + dislikeActive + '" data-vote="-1" aria-label="Gefällt mir nicht"' + disabled + '>' + thumbsIconHtml("down") + '</button>' +
+      '<button type="button" class="vote-btn' + likeActive + '" data-vote="1" aria-label="Gefällt mir">' + thumbsIconHtml("up") + '</button>' +
+      '<button type="button" class="vote-btn' + dislikeActive + '" data-vote="-1" aria-label="Gefällt mir nicht">' + thumbsIconHtml("down") + '</button>' +
     '</div>';
   }
   function bindVoteButtons(root){
@@ -2177,14 +2173,13 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   function syncAllVoteButtons(){
     const today = todaysVote();
-    const locked = Boolean(today);
     document.querySelectorAll(".game-card-votes[data-vote-id]").forEach(wrap => {
       const voteId = wrap.getAttribute("data-vote-id");
       wrap.querySelectorAll(".vote-btn").forEach(button => {
         const vote = Number(button.getAttribute("data-vote"));
         const active = Boolean(today) && today.gameId === voteId && today.vote === vote;
         button.classList.toggle("is-active", active);
-        button.disabled = locked;
+        button.disabled = false;
       });
     });
     updateVoteStatusLines();
@@ -2460,41 +2455,41 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   async function castGameVote(voteId, vote, sourceButton){
     if(!votesEnabled || voteCastInFlight) return;
-    if(hasVotedToday()){
+    const current = todaysVote();
+    if(current && current.gameId === voteId && current.vote === vote){
       syncAllVoteButtons();
-      showVoteToast(alreadyVotedToastLabel());
+      showVoteToast("Das ist schon deine Stimme für heute");
       return;
     }
     voteCastInFlight = true;
-    if(sourceButton) sourceButton.disabled = true;
     try{
       const result = await supabaseRpc("cast_vote", {
         p_game_id:voteId,
         p_device_id:getVoteDeviceId(),
         p_vote:vote
       });
-      if(result === "ok"){
+      const refreshMine = async () => {
         try{
           const mine = await supabaseRpc("my_votes_today", {p_device_id:getVoteDeviceId()});
           applyMyVotesFromServer(mine);
         }catch(error){
           applyMyVotesFromServer([{game_id:voteId, vote}]);
         }
-        showVoteToast(alreadyVotedToastLabel());
+      };
+      if(result === "ok"){
+        await refreshMine();
+        showVoteToast("Stimme abgegeben");
+        refreshTopGames();
+      }else if(result === "moved"){
+        await refreshMine();
+        showVoteToast("Stimme verschoben zu " + voteGameLabel(voteId));
         refreshTopGames();
       }else if(result === "already_voted"){
-        showVoteToast(alreadyVotedToastLabel());
-        try{
-          const mine = await supabaseRpc("my_votes_today", {p_device_id:getVoteDeviceId()});
-          applyMyVotesFromServer(mine);
-        }catch(error){
-          applyMyVotesFromServer([]);
-        }
-      }else if(sourceButton && !hasVotedToday()){
-        sourceButton.disabled = false;
+        await refreshMine();
+        showVoteToast("Das ist schon deine Stimme für heute");
       }
     }catch(error){
-      if(sourceButton && !hasVotedToday()) sourceButton.disabled = false;
+      syncAllVoteButtons();
     }finally{
       voteCastInFlight = false;
     }
