@@ -265,6 +265,32 @@ body:not(.is-playing) .game-controls{display:none}
   background:rgba(8,8,10,.78);color:#fff;
   border:1px solid rgba(255,255,255,.22);
 }
+.game-card-adfree{
+  position:absolute;right:8px;top:8px;z-index:1;pointer-events:none;
+  font-size:9px;font-weight:750;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 7px;border-radius:6px;
+  background:rgba(255,255,255,.92);color:#0a0a0b;
+  border:1px solid rgba(255,255,255,.5);
+}
+body.light-theme .game-card-adfree{
+  background:rgba(10,10,12,.88);color:#fff;
+  border-color:rgba(0,0,0,.14);
+}
+.game-card-poster.is-initial{
+  font-size:clamp(40px,8vw,64px);
+  font-weight:800;
+  letter-spacing:-1.2px;
+}
+.io-filters{margin:0 0 12px}
+.io-group{margin-top:14px}
+.io-group:first-child{margin-top:0}
+.io-group[hidden]{display:none!important}
+.io-group-heading{
+  margin:0 0 10px;
+  font-size:12px;font-weight:700;letter-spacing:.35px;
+  color:rgba(255,255,255,.72);
+}
+body.light-theme .io-group-heading{color:rgba(0,0,0,.62)}
 .playgama-shell{position:relative;isolation:isolate;min-height:180px}
 .playgama-shell.is-locked{
   max-height:min(72vh,640px);
@@ -854,7 +880,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalA">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Originals, Era54, Classics, Playdaily und Playgama. Suche und Kategorien filtern die Karten. Play lädt den Player.</p>
+              <p>Originals, Era54, Classics, Playdaily, .io und Playgama. Suche und Kategorien filtern die Karten. Play lädt den Player.</p>
             </div>
             <div class="portal-tools">
               <label class="portal-search">
@@ -866,6 +892,12 @@ body.arcade-ready .easy-landing{display:none!important}
             <section class="portal-section" id="librarySectionA" aria-labelledby="libraryHeadingA">
               <h3 id="libraryHeadingA">Arcade</h3>
               <div class="portal-grid" id="gridA" role="list"></div>
+            </section>
+            <section class="portal-section" id="ioSectionA" aria-labelledby="ioHeadingA">
+              <h3 id="ioHeadingA">.io Games <span class="portal-count" id="ioCountA"></span></h3>
+              <p class="portal-note" id="ioNoteA" hidden>.io-Spiele konnten nicht geladen werden.</p>
+              <div class="portal-filters io-filters" id="ioFiltersA" role="group" aria-label=".io Kategorien"></div>
+              <div class="io-groups" id="ioGroupsA"></div>
             </section>
             <section class="portal-section" id="playgamaSectionA" aria-labelledby="playgamaHeadingA">
               <h3 id="playgamaHeadingA">Playgama Games <span class="portal-count" id="playgamaCountA"></span></h3>
@@ -918,7 +950,7 @@ body.arcade-ready .easy-landing{display:none!important}
           <div class="portal" id="portalB">
             <div class="portal-head">
               <h2>Spiel wählen</h2>
-              <p>Originals, Era54, Classics, Playdaily und Playgama. Suche und Kategorien filtern die Karten. Play lädt den Player.</p>
+              <p>Originals, Era54, Classics, Playdaily, .io und Playgama. Suche und Kategorien filtern die Karten. Play lädt den Player.</p>
             </div>
             <div class="portal-tools">
               <label class="portal-search">
@@ -930,6 +962,12 @@ body.arcade-ready .easy-landing{display:none!important}
             <section class="portal-section" id="librarySectionB" aria-labelledby="libraryHeadingB">
               <h3 id="libraryHeadingB">Arcade</h3>
               <div class="portal-grid" id="gridB" role="list"></div>
+            </section>
+            <section class="portal-section" id="ioSectionB" aria-labelledby="ioHeadingB">
+              <h3 id="ioHeadingB">.io Games <span class="portal-count" id="ioCountB"></span></h3>
+              <p class="portal-note" id="ioNoteB" hidden>.io-Spiele konnten nicht geladen werden.</p>
+              <div class="portal-filters io-filters" id="ioFiltersB" role="group" aria-label=".io Kategorien"></div>
+              <div class="io-groups" id="ioGroupsB"></div>
             </section>
             <section class="portal-section" id="playgamaSectionB" aria-labelledby="playgamaHeadingB">
               <h3 id="playgamaHeadingB">Playgama Games <span class="portal-count" id="playgamaCountB"></span></h3>
@@ -1304,9 +1342,21 @@ body.arcade-ready .easy-landing{display:none!important}
   const PLAYGAMA_ADS_KEY = "playgamaAdsAccepted";
   let playgamaAdsAccepted = preferences.get(PLAYGAMA_ADS_KEY) === "true";
   let playgamaAdsUnlocking = false;
+  const IO_CATEGORY_ORDER = [
+    "Shooter",
+    "Battle/Arena",
+    "Snake & Wachsen",
+    "Territorium",
+    "Strategie & Bauen",
+    "Racing & Sport",
+    "Casual & Puzzle"
+  ];
+  let IO_ENTRIES = [];
+  let IO_BY_ID = {};
+  let ioStatus = "loading";
 
   function entryById(id){
-    return LIBRARY_BY_ID[id] || PLAYGAMA_BY_ID[id] || null;
+    return LIBRARY_BY_ID[id] || IO_BY_ID[id] || PLAYGAMA_BY_ID[id] || null;
   }
   function playgamaCategoryLabel(slug){
     if(PLAYGAMA_CATEGORY_LABELS[slug]) return PLAYGAMA_CATEGORY_LABELS[slug];
@@ -1348,8 +1398,46 @@ body.arcade-ready .easy-landing{display:none!important}
         if(label !== "Playgama") labels.add(label);
       });
     });
-    const head = PLAYGAMA_ENTRIES.length ? ["Alle", "Playgama"] : ["Alle"];
+    const head = ["Alle"];
+    if(IO_ENTRIES.length) head.push(".io");
+    if(PLAYGAMA_ENTRIES.length) head.push("Playgama");
     return [...head, ...Array.from(labels).sort((a, b) => a.localeCompare(b, "en"))];
+  }
+  function ioInitial(name){
+    const cleaned = String(name || "").replace(/[^\p{L}\p{N}]/gu, "");
+    return (cleaned.charAt(0) || "·").toUpperCase();
+  }
+  function normalizeIoGame(raw, index){
+    if(!raw || typeof raw !== "object") return null;
+    const name = typeof raw.name === "string" ? raw.name.trim() : "";
+    const url = typeof raw.url === "string" ? raw.url.trim() : "";
+    const category = typeof raw.category === "string" ? raw.category.trim() : "";
+    if(!name || !url || !category) return null;
+    let hostKey = "";
+    try{
+      hostKey = new URL(url).hostname.replace(/^www\./i, "").toLowerCase().replace(/\./g, "-");
+    }catch(error){
+      hostKey = "game-" + index;
+    }
+    if(!hostKey) hostKey = "game-" + index;
+    const image = typeof raw.thumbnail === "string" && raw.thumbnail.trim() ? raw.thumbnail.trim() : "";
+    return {
+      id:"io-" + hostKey,
+      name,
+      loaderName:name,
+      io:true,
+      embeddable:raw.embeddable !== false,
+      adFree:raw.adFree === true,
+      ioCategory:category,
+      description:typeof raw.description === "string" ? raw.description.trim() : "",
+      categories:[".io", category],
+      url,
+      direct:url,
+      featured:image,
+      featuredAlt:name + " Vorschaubild",
+      initial:ioInitial(name),
+      persist:false
+    };
   }
   async function loadPlaygama(){
     try{
@@ -1376,6 +1464,36 @@ body.arcade-ready .easy-landing{display:none!important}
       const slot = slots[id];
       if(!slot || slot.gameId) return;
       if(slot.grid.childElementCount || playgamaStatus === "error") renderPortal(id);
+    });
+  }
+  async function loadIoGames(){
+    try{
+      const response = await fetch("games/io-games.json", {cache:"no-store"});
+      if(!response.ok) throw new Error(String(response.status));
+      const data = await response.json();
+      if(!Array.isArray(data)) throw new Error("format");
+      const seen = new Set();
+      IO_ENTRIES = [];
+      data.forEach((raw, index) => {
+        const entry = normalizeIoGame(raw, index);
+        if(!entry) return;
+        let id = entry.id;
+        if(seen.has(id)) id = entry.id + "-" + index;
+        entry.id = id;
+        seen.add(id);
+        IO_ENTRIES.push(entry);
+      });
+      IO_BY_ID = Object.fromEntries(IO_ENTRIES.map(entry => [entry.id, entry]));
+      ioStatus = IO_ENTRIES.length ? "ready" : "error";
+    }catch(error){
+      IO_ENTRIES = [];
+      IO_BY_ID = {};
+      ioStatus = "error";
+    }
+    ["a", "b"].forEach(id => {
+      const slot = slots[id];
+      if(!slot || slot.gameId) return;
+      if(slot.grid.childElementCount || ioStatus === "error") renderPortal(id);
     });
   }
 
@@ -1423,6 +1541,11 @@ body.arcade-ready .easy-landing{display:none!important}
       search: document.getElementById("search" + id.toUpperCase()),
       filters: document.getElementById("filters" + id.toUpperCase()),
       librarySection: document.getElementById("librarySection" + id.toUpperCase()),
+      ioSection: document.getElementById("ioSection" + id.toUpperCase()),
+      ioFilters: document.getElementById("ioFilters" + id.toUpperCase()),
+      ioGroups: document.getElementById("ioGroups" + id.toUpperCase()),
+      ioCount: document.getElementById("ioCount" + id.toUpperCase()),
+      ioNote: document.getElementById("ioNote" + id.toUpperCase()),
       playgamaSection: document.getElementById("playgamaSection" + id.toUpperCase()),
       playgamaShell: document.getElementById("playgamaShell" + id.toUpperCase()),
       playgamaGrid: document.getElementById("playgamaGrid" + id.toUpperCase()),
@@ -1431,6 +1554,7 @@ body.arcade-ready .easy-landing{display:none!important}
       playgamaAdsGate: document.getElementById("playgamaAdsGate" + id.toUpperCase()),
       empty: document.getElementById("empty" + id.toUpperCase()),
       filterCategory: "all",
+      ioFilterCategory: "all",
       viewport: document.getElementById("viewport" + id.toUpperCase()),
       frame: document.getElementById("frame" + id.toUpperCase()),
       bay: document.getElementById("bay" + id.toUpperCase()),
@@ -1637,9 +1761,20 @@ body.arcade-ready .easy-landing{display:none!important}
     slot.search.addEventListener("input", () => applyFilter(slot.id));
   });
   loadPlaygama();
+  loadIoGames();
 
   function escapeHtml(value){
     return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  }
+
+  function openExternalGame(url){
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.append(link);
+    link.click();
+    link.remove();
   }
 
   function desktopNoteHtml(entry){
@@ -1648,12 +1783,21 @@ body.arcade-ready .easy-landing{display:none!important}
     }
     return "";
   }
+  function adFreeBadgeHtml(entry){
+    if(entry.io && entry.adFree){
+      return '<span class="game-card-adfree">Werbefrei</span>';
+    }
+    return "";
+  }
   function cardMediaHtml(entry){
-    const note = desktopNoteHtml(entry);
+    const note = desktopNoteHtml(entry) + adFreeBadgeHtml(entry);
     if(entry.featured){
       const width = entry.playgama ? "448" : "1600";
       const height = entry.playgama ? "252" : "900";
       return '<div class="game-card-media"><img src="' + escapeHtml(entry.featured) + '" alt="' + escapeHtml(entry.featuredAlt || entry.name) + '" loading="lazy" decoding="async" width="' + width + '" height="' + height + '" onerror="this.style.opacity=.2">' + note + '</div>';
+    }
+    if(entry.io){
+      return '<div class="game-card-media"><div class="game-card-poster is-initial" aria-hidden="true"><span>' + escapeHtml(entry.initial || "·") + '</span></div>' + note + '</div>';
     }
     if(entry.playgama){
       return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Playgama</div>' + note + '</div>';
@@ -1673,12 +1817,14 @@ body.arcade-ready .easy-landing{display:none!important}
       const name = entry.listingName || entry.name;
       const desktopOnly = entry.playgama && entry.mobile === false;
       const desktop = desktopOnly ? ", desktop only" : "";
+      const external = entry.io && entry.embeddable === false;
       card.type = "button";
       card.className = "game-card ripple-host";
       card.dataset.gameId = entry.id;
       if(entry.playgama) card.dataset.playgama = "true";
+      if(entry.io) card.dataset.io = "true";
       card.setAttribute("role", "listitem");
-      card.setAttribute("aria-label", name + " spielen" + desktop);
+      card.setAttribute("aria-label", external ? (name + " in neuem Tab öffnen") : (name + " spielen" + desktop));
       card.style.animationDelay = Math.min(index, 12) * 28 + "ms";
       card.innerHTML =
         cardMediaHtml(entry) +
@@ -1686,11 +1832,92 @@ body.arcade-ready .easy-landing{display:none!important}
           '<div class="game-card-title">' + escapeHtml(name) + '</div>' +
           '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
           '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
-          '<span class="game-card-cta">Play</span>' +
+          '<span class="game-card-cta">' + (external ? "Öffnen" : "Play") + '</span>' +
         '</div>';
-      card.addEventListener("click", () => playGame(slotId, entry.id));
+      card.addEventListener("click", () => {
+        if(external) openExternalGame(entry.url);
+        else playGame(slotId, entry.id);
+      });
       container.append(card);
     });
+  }
+
+  function renderIoFilters(slotId){
+    const slot = slots[slotId];
+    if(!slot.ioFilters) return;
+    slot.ioFilters.replaceChildren();
+    if(!IO_ENTRIES.length){
+      slot.ioFilters.hidden = true;
+      return;
+    }
+    slot.ioFilters.hidden = false;
+    ["Alle", ...IO_CATEGORY_ORDER].forEach(label => {
+      const key = label === "Alle" ? "all" : label;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "portal-chip";
+      chip.textContent = label;
+      chip.setAttribute("aria-pressed", String(slot.ioFilterCategory === key));
+      chip.addEventListener("click", () => {
+        slot.ioFilterCategory = key;
+        slot.ioFilters.querySelectorAll(".portal-chip").forEach(item => {
+          item.setAttribute("aria-pressed", String(item === chip));
+        });
+        applyFilter(slotId);
+      });
+      slot.ioFilters.append(chip);
+    });
+  }
+
+  function renderIoGroups(slotId){
+    const slot = slots[slotId];
+    if(!slot.ioGroups) return;
+    slot.ioGroups.replaceChildren();
+    const byCategory = new Map(IO_CATEGORY_ORDER.map(label => [label, []]));
+    IO_ENTRIES.forEach(entry => {
+      if(!byCategory.has(entry.ioCategory)) byCategory.set(entry.ioCategory, []);
+      byCategory.get(entry.ioCategory).push(entry);
+    });
+    let cardIndex = 0;
+    IO_CATEGORY_ORDER.forEach(label => {
+      const entries = byCategory.get(label) || [];
+      if(!entries.length) return;
+      const group = document.createElement("div");
+      group.className = "io-group";
+      group.dataset.category = label;
+      const heading = document.createElement("h4");
+      heading.className = "io-group-heading";
+      heading.textContent = label;
+      const grid = document.createElement("div");
+      grid.className = "portal-grid";
+      grid.setAttribute("role", "list");
+      group.append(heading, grid);
+      appendGameCards(slotId, grid, entries);
+      grid.querySelectorAll(".game-card").forEach((card, index) => {
+        card.style.animationDelay = Math.min(cardIndex + index, 12) * 28 + "ms";
+      });
+      cardIndex += entries.length;
+      slot.ioGroups.append(group);
+    });
+  }
+
+  function visibleIoCardCount(slot, query, category){
+    if(!slot.ioGroups) return 0;
+    const ioCategory = slot.ioFilterCategory || "all";
+    let visible = 0;
+    slot.ioGroups.querySelectorAll(".io-group").forEach(group => {
+      let groupVisible = 0;
+      group.querySelectorAll(".game-card").forEach(card => {
+        const entry = entryById(card.dataset.gameId);
+        let show = Boolean(entry) && matchesFilter(entry, query, category);
+        if(show && ioCategory !== "all" && entry.ioCategory !== ioCategory) show = false;
+        card.hidden = !show;
+        if(show) groupVisible += 1;
+      });
+      group.hidden = groupVisible === 0;
+      visible += groupVisible;
+    });
+    return visible;
   }
 
   function matchesFilter(entry, query, category){
@@ -1745,13 +1972,21 @@ body.arcade-ready .easy-landing{display:none!important}
     const query = slot.search.value.trim();
     const category = slot.filterCategory || "all";
     const libraryCount = visibleCardCount(slot.grid, query, category);
+    const ioCount = visibleIoCardCount(slot, query, category);
     const playgamaCount = visibleCardCount(slot.playgamaGrid, query, category);
+    if(slot.ioCount) slot.ioCount.textContent = ioCount ? String(ioCount) : "";
     slot.playgamaCount.textContent = playgamaCount ? String(playgamaCount) : "";
+    const showIoError = ioStatus === "error" && category === "all" && !query;
     const showError = playgamaStatus === "error" && category === "all" && !query;
     slot.librarySection.hidden = libraryCount === 0;
+    if(slot.ioSection){
+      slot.ioSection.hidden = ioCount === 0 && !showIoError;
+      if(slot.ioNote) slot.ioNote.hidden = !showIoError;
+      if(slot.ioFilters) slot.ioFilters.hidden = !IO_ENTRIES.length || showIoError;
+    }
     slot.playgamaSection.hidden = playgamaCount === 0 && !showError;
     slot.playgamaNote.hidden = !showError;
-    slot.empty.hidden = libraryCount + playgamaCount > 0 || showError;
+    slot.empty.hidden = libraryCount + ioCount + playgamaCount > 0 || showError || showIoError;
     syncPlaygamaAdsGate();
   }
 
@@ -1760,7 +1995,10 @@ body.arcade-ready .easy-landing{display:none!important}
     slot.grid.replaceChildren();
     slot.playgamaGrid.replaceChildren();
     appendGameCards(slotId, slot.grid, LIBRARY);
+    renderIoGroups(slotId);
+    renderIoFilters(slotId);
     appendGameCards(slotId, slot.playgamaGrid, PLAYGAMA_ENTRIES);
+    if(slot.ioCount) slot.ioCount.textContent = IO_ENTRIES.length ? String(IO_ENTRIES.length) : "";
     slot.playgamaCount.textContent = PLAYGAMA_ENTRIES.length ? String(PLAYGAMA_ENTRIES.length) : "";
     renderFilters(slotId);
     applyFilter(slotId);

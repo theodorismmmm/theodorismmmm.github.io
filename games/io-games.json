@@ -1,0 +1,902 @@
+[
+  {
+    "name": "Deadshot.io",
+    "url": "https://deadshot.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Schneller 3D-Ego-Shooter",
+    "thumbnail": "https://deadshot.io/promo/thumbnail.png"
+  },
+  {
+    "name": "BOPZ.io",
+    "url": "https://bopz.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Taktischer 5v5-Top-Down-Shooter",
+    "thumbnail": null
+  },
+  {
+    "name": "Cryzen.io",
+    "url": "https://cryzen.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Moderner Multiplayer-Shooter",
+    "thumbnail": "https://cryzen.io/barrett-m82.jpg"
+  },
+  {
+    "name": "reKILL",
+    "url": "https://rekill.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Battle Royale gegen Zombiehorden",
+    "thumbnail": "https://rekill.io/resources/img/twitter-screen.jpg?rnd=109"
+  },
+  {
+    "name": "TOSIOS",
+    "url": "https://tosios.online/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Open-Source Top-Down-Shooter",
+    "thumbnail": "https://tosios.online/banner.jpg"
+  },
+  {
+    "name": "Apocalypse",
+    "url": "https://apocalypse.p3ntest.dev/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Open-Source Zombie-Shooter",
+    "thumbnail": null
+  },
+  {
+    "name": "Survev.io",
+    "url": "https://survev.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "2D-Battle-Royale im Surviv-Stil",
+    "thumbnail": "https://survev.io/img/survev_title.png"
+  },
+  {
+    "name": "Suroi",
+    "url": "https://suroi.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Open-Source 2D-Battle-Royale",
+    "thumbnail": "https://suroi.io/img/backgrounds/embed_background.png"
+  },
+  {
+    "name": "Surviv.io",
+    "url": "https://surviv.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Klassisches 2D-Battle-Royale",
+    "thumbnail": "https://surviv.io/img/title.png"
+  },
+  {
+    "name": "Krunker",
+    "url": "https://krunker.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Schneller Pixel-Ego-Shooter",
+    "thumbnail": "https://assets.krunker.io/promo/og_1200x630.jpg"
+  },
+  {
+    "name": "Shell Shockers",
+    "url": "https://shellshock.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Eier-Shooter mit Waffen",
+    "thumbnail": "https://www.shellshock.io/img/previewImage_shellShockers.webp"
+  },
+  {
+    "name": "Kirka.io",
+    "url": "https://kirka.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Voxel-Shooter im Krunker-Stil",
+    "thumbnail": null
+  },
+  {
+    "name": "Kour.io",
+    "url": "https://kour.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Block-Ego-Shooter online",
+    "thumbnail": "https://kour.io/TemplateData/background-og.webp"
+  },
+  {
+    "name": "ev.io",
+    "url": "https://ev.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Sci-Fi-Arena-Shooter",
+    "thumbnail": "https://ev.io/themes/ev/images/ev-io-og-image.png"
+  },
+  {
+    "name": "Venge.io",
+    "url": "https://venge.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Team-Shooter mit Fähigkeiten",
+    "thumbnail": "https://venge.io/thumbnail.jpg"
+  },
+  {
+    "name": "Narrow One",
+    "url": "https://narrow.one/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Bogenschießen: Capture the Flag",
+    "thumbnail": "https://narrow.one/static/img/thumb.png"
+  },
+  {
+    "name": "Voxiom.io",
+    "url": "https://voxiom.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Bauen, abbauen und schießen",
+    "thumbnail": null
+  },
+  {
+    "name": "Repuls.io",
+    "url": "https://repuls.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Sci-Fi-Ego-Shooter mit Fahrzeugen",
+    "thumbnail": "https://repuls.io/img/thumb_iogame_repuls.jpg"
+  },
+  {
+    "name": "Zombs Royale",
+    "url": "https://zombsroyale.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "100-Spieler-2D-Battle-Royale",
+    "thumbnail": null
+  },
+  {
+    "name": "BattleDudes.io",
+    "url": "https://battledudes.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "2D-Team-Shooter",
+    "thumbnail": null
+  },
+  {
+    "name": "SandStrike.io",
+    "url": "https://sandstrike.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "3D-Wüsten-Shooter",
+    "thumbnail": "https://SandStrike.io/content-creator/logoNoText.png"
+  },
+  {
+    "name": "LOLShot.io",
+    "url": "https://lolshot.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Bunter Ego-Shooter",
+    "thumbnail": "https://lolshot.io/ui/banners/banner-1200x630.png"
+  },
+  {
+    "name": "ShootUp.io",
+    "url": "https://shootup.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Zombie-Shooter mit Freunden",
+    "thumbnail": "https://shootup.io/img/banner.png"
+  },
+  {
+    "name": "JAMIR",
+    "url": "https://jamir.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Sci-Fi-Helden-Shooter",
+    "thumbnail": "https://d2sjggqnc2w7ft.cloudfront.net/v1.0/world/img/sprite/idle_scene/title.png"
+  },
+  {
+    "name": "Slay.one",
+    "url": "https://slay.one/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Top-Down-Shooter mit Modi",
+    "thumbnail": null
+  },
+  {
+    "name": "Lurkers.io",
+    "url": "https://lurkers.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Pixel-Shooter-Arena",
+    "thumbnail": "https://d2c8l7j8gwmuab.cloudfront.net/content/thumbnail.png"
+  },
+  {
+    "name": "Nugget Royale",
+    "url": "https://nuggetroyale.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Chicken-Nugget-Battle-Royale",
+    "thumbnail": "https://nuggetroyale.io/img/thumb.png"
+  },
+  {
+    "name": "florr.io",
+    "url": "https://florr.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Blumen-Arena mit Blütenblättern",
+    "thumbnail": null
+  },
+  {
+    "name": "Evades",
+    "url": "https://evades.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Koop: Gegnern ausweichen",
+    "thumbnail": null
+  },
+  {
+    "name": "Neblis.io",
+    "url": "https://neblis.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Physik-Arena mit Partikeln",
+    "thumbnail": "https://neblis.io/neblisio-og.png"
+  },
+  {
+    "name": "Diep.io",
+    "url": "https://diep.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Panzer leveln und ballern",
+    "thumbnail": null
+  },
+  {
+    "name": "Arras.io",
+    "url": "https://arras.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Panzer-Arena im Diep-Stil",
+    "thumbnail": null
+  },
+  {
+    "name": "Lordz.io",
+    "url": "https://lordz.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Armee aufbauen und kämpfen",
+    "thumbnail": "http://lordz.io/TemplateData/FB_Thumb.png"
+  },
+  {
+    "name": "Brutal.io",
+    "url": "https://brutal.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Gegner mit Flegel zerschmettern",
+    "thumbnail": "http://brutal.io/images/thumbnail.png"
+  },
+  {
+    "name": "Wings.io",
+    "url": "https://wings.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Flugzeug-Dogfights",
+    "thumbnail": "http://wings.io/images/thumbnail.png"
+  },
+  {
+    "name": "Gats.io",
+    "url": "https://gats.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Top-Down-Söldner-Arena",
+    "thumbnail": null
+  },
+  {
+    "name": "Sploop.io",
+    "url": "https://sploop.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Schnelle Kampf-Survival-Arena",
+    "thumbnail": "https://sploop.io/img/banners/banner-1920x1080.png"
+  },
+  {
+    "name": "digdig.io",
+    "url": "https://digdig.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Graben und Gegner fressen",
+    "thumbnail": null
+  },
+  {
+    "name": "Superhex.io",
+    "url": "https://super-hex.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Hexfelder erobern",
+    "thumbnail": "http://superhex.io/img/banniere1200x675.png"
+  },
+  {
+    "name": "Tank Wars",
+    "url": "https://tankwars.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Panzer-MMO-Arena",
+    "thumbnail": "https://tankwars.io/fbthumb2.jpg"
+  },
+  {
+    "name": "Tank Trouble",
+    "url": "https://tanktrouble.com/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Panzerduell im Labyrinth",
+    "thumbnail": "https://tanktrouble.com/share.jpg"
+  },
+  {
+    "name": "Bonk.io",
+    "url": "https://bonk.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Physik-Kugeln rausschubsen",
+    "thumbnail": null
+  },
+  {
+    "name": "Defly.io",
+    "url": "https://defly.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Helikopter baut Gebiet",
+    "thumbnail": "http://defly.io/img/facebook-share.png"
+  },
+  {
+    "name": "Copter.io",
+    "url": "https://copter.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Helikopter-Arena",
+    "thumbnail": "https://copter.io/img/facebook-share.png"
+  },
+  {
+    "name": "Starblast.io",
+    "url": "https://starblast.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Raumschiff-Arena",
+    "thumbnail": "https://starblast.io/static/img/starblast.png?2"
+  },
+  {
+    "name": "TagPro",
+    "url": "https://tagpro.koalabeast.com/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Capture the Flag mit Bällen",
+    "thumbnail": "https://static.koalabeast.com/images/thumbnail.png"
+  },
+  {
+    "name": "Betrayal.io",
+    "url": "https://betrayal.io/",
+    "category": "Battle/Arena",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Verräter-Spiel wie Among Us",
+    "thumbnail": null
+  },
+  {
+    "name": "Astroe2",
+    "url": "https://astroe.io/",
+    "category": "Battle/Arena",
+    "embeddable": false,
+    "adFree": false,
+    "description": "2D-Weltraumschlacht",
+    "thumbnail": "https://astroe.io/astroeiogame.jpg"
+  },
+  {
+    "name": "Anguis.io",
+    "url": "https://anguis.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Schnelles Multiplayer-Snake",
+    "thumbnail": "https://anguis.io/assets/preview.png"
+  },
+  {
+    "name": "Cytos.io",
+    "url": "https://cytos.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Zellen-Wachstumsspiel",
+    "thumbnail": null
+  },
+  {
+    "name": "ORN.IO",
+    "url": "https://orn.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": true,
+    "description": "3D-Kapsel frisst und wächst",
+    "thumbnail": "https://orn.io/og-image.png"
+  },
+  {
+    "name": "Wormate.io",
+    "url": "https://wormate.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Süßigkeiten-Wurm wächst",
+    "thumbnail": "https://wormate.io/images/og-share-img-3.png"
+  },
+  {
+    "name": "Little Big Snake",
+    "url": "https://littlebigsnake.com/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Schlangen-Abenteuer online",
+    "thumbnail": "https://littlebigsnake.com/img/sharing_img.png"
+  },
+  {
+    "name": "Mope.io",
+    "url": "https://mope.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Tiere entwickeln, überleben",
+    "thumbnail": "https://mope.io/assets/promo.webp"
+  },
+  {
+    "name": "Deeeep.io",
+    "url": "https://deeeep.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Meerestiere entwickeln",
+    "thumbnail": null
+  },
+  {
+    "name": "Stabfish.io",
+    "url": "https://stabfish.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Fisch-Schwertkampf",
+    "thumbnail": "https://stabfish.io/images/cover.png"
+  },
+  {
+    "name": "Oceanar.io",
+    "url": "https://oceanar.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Fisch frisst und wächst",
+    "thumbnail": "http://oceanar.io/images/og/logo.png"
+  },
+  {
+    "name": "EvoWorld.io",
+    "url": "https://evoworld.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Tiere fressen, evolvieren",
+    "thumbnail": "https://evoworld.io/evoworld-icon.png"
+  },
+  {
+    "name": "SlitherCraft.io",
+    "url": "https://slithercraft.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Snake trifft Minecraft",
+    "thumbnail": "https://slithercraft.io/games/slithercraft.io/images/previews/300x300.jpg"
+  },
+  {
+    "name": "Snake.io",
+    "url": "https://snake.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": false,
+    "adFree": false,
+    "description": "Klassisches Schlangen-io",
+    "thumbnail": "https://snake.io/app_icon_snakeio.png"
+  },
+  {
+    "name": "Wormax.io",
+    "url": "https://wormax.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": false,
+    "adFree": false,
+    "description": "Schlange mit Fähigkeiten",
+    "thumbnail": "https://wormax.io/images/sharing_image.png"
+  },
+  {
+    "name": "Agar.io",
+    "url": "https://agar.io/",
+    "category": "Snake & Wachsen",
+    "embeddable": false,
+    "adFree": false,
+    "description": "Zellen fressen und wachsen",
+    "thumbnail": "https://agar.io/img/1200x630.png"
+  },
+  {
+    "name": "Hexawar.io",
+    "url": "https://www.hexawar.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Open-Source Hexfeld-Eroberung",
+    "thumbnail": null
+  },
+  {
+    "name": "Conq.io",
+    "url": "https://www.conq.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Land erobern in Echtzeit",
+    "thumbnail": null
+  },
+  {
+    "name": "Splix.io",
+    "url": "https://splix.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Gebiet abstecken und klauen",
+    "thumbnail": "http://splix.io/static/img/fbthumb.png"
+  },
+  {
+    "name": "Paper.io 2 (paperio.site)",
+    "url": "https://paperio.site/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Fläche erobern wie Paper.io",
+    "thumbnail": null
+  },
+  {
+    "name": "PaperAnimals.io",
+    "url": "https://paperanimals.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Tiere erobern Gebiet im Paper.io-Stil",
+    "thumbnail": "https://paperanimals.io/assets/images/paperanimalsio-share.png"
+  },
+  {
+    "name": "Territorial.io",
+    "url": "https://territorial.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Weltkarte erobern",
+    "thumbnail": null
+  },
+  {
+    "name": "Powerline.io",
+    "url": "https://powerline.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Lichtschlangen schneiden ab",
+    "thumbnail": "http://powerline.io/images/thumbnail.png"
+  },
+  {
+    "name": "Yumy.io",
+    "url": "https://yumy.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Schwarzes Loch frisst alles",
+    "thumbnail": "https://yumy.io/TemplateData/img/Logo.png"
+  },
+  {
+    "name": "TileMan.io",
+    "url": "https://tileman.io/",
+    "category": "Territorium",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Kacheln einfärben, Gebiet gewinnen",
+    "thumbnail": "http://tileman.io/tileman-image2.png"
+  },
+  {
+    "name": "OpenFront",
+    "url": "https://openfront.io/",
+    "category": "Territorium",
+    "embeddable": false,
+    "adFree": false,
+    "description": "Weltkarten-Strategie-Eroberung",
+    "thumbnail": "https://cdn.ofedge.io/game_assets/_assets/images/KeyArt.685e710f0d1c.jpg"
+  },
+  {
+    "name": "Cube Wars",
+    "url": "https://cubewars.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Rundenstrategie mit Einheiten",
+    "thumbnail": null
+  },
+  {
+    "name": "Hordes.io",
+    "url": "https://hordes.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Fantasy-MMORPG im Browser",
+    "thumbnail": null
+  },
+  {
+    "name": "Xess.io",
+    "url": "https://xess.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Massen-Echtzeit-Schach",
+    "thumbnail": null
+  },
+  {
+    "name": "Zombs.io",
+    "url": "https://zombs.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Basis bauen gegen Zombies",
+    "thumbnail": null
+  },
+  {
+    "name": "MooMoo.io",
+    "url": "https://moomoo.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Basis bauen und überleben",
+    "thumbnail": "https://moomoo.io/img/og-image.jpg"
+  },
+  {
+    "name": "Starve.io",
+    "url": "https://starve.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Überleben in der Wildnis",
+    "thumbnail": "http://starve.io/img/share-banner.png"
+  },
+  {
+    "name": "Devast.io",
+    "url": "https://devast.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Endzeit-Survival mit Bauen",
+    "thumbnail": "https://devast.io/img/banner.png"
+  },
+  {
+    "name": "YoHoHo.io",
+    "url": "https://yohoho.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Piraten-Battle-Royale",
+    "thumbnail": "https://yohoho.io/img/banner1200x630.jpg"
+  },
+  {
+    "name": "Generals.io",
+    "url": "https://generals.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Schnelles Kriegsstrategiespiel",
+    "thumbnail": "http://generals.io/icon.png"
+  },
+  {
+    "name": "Taming.io",
+    "url": "https://taming.io/",
+    "category": "Strategie & Bauen",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Tiere zähmen und überleben",
+    "thumbnail": "https://taming.io/img/banner.png?5"
+  },
+  {
+    "name": "Teamball.io",
+    "url": "https://teamball.io/",
+    "category": "Racing & Sport",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Fußball-MMO mit Physik",
+    "thumbnail": "https://teamball.io/assets/social/teamball3-share-football-v1.png"
+  },
+  {
+    "name": "Pucks.io",
+    "url": "https://www.pucks.io/",
+    "category": "Racing & Sport",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Raketenauto-Hockey",
+    "thumbnail": "http://www.Pucks.io/External/facebook_share_pucks.jpg"
+  },
+  {
+    "name": "BumpyBall.io",
+    "url": "https://www.bumpyball.io/",
+    "category": "Racing & Sport",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Raketenauto-Fußball",
+    "thumbnail": "http://www.BumpyBall.io/External/facebook_share.jpg"
+  },
+  {
+    "name": "WorldOfKarts",
+    "url": "https://worldofkarts.com/",
+    "category": "Racing & Sport",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Online-Kartrennen",
+    "thumbnail": null
+  },
+  {
+    "name": "Smash Karts",
+    "url": "https://smashkarts.io/",
+    "category": "Racing & Sport",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Kart-Kampf mit Waffen",
+    "thumbnail": "https://smashkarts.io/images/icon-144.png"
+  },
+  {
+    "name": "NitroClash.io",
+    "url": "https://nitroclash.io/",
+    "category": "Racing & Sport",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Auto-Fußball-io",
+    "thumbnail": "http://nitroclash.io/img/facebook-banner.png"
+  },
+  {
+    "name": "HaxBall",
+    "url": "https://www.haxball.com/",
+    "category": "Racing & Sport",
+    "embeddable": false,
+    "adFree": false,
+    "description": "Physik-Fußball mit Freunden",
+    "thumbnail": null
+  },
+  {
+    "name": "JKLM.fun",
+    "url": "https://jklm.fun/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Wort- und Quizspiele",
+    "thumbnail": "https://jklm.fun/images/icon512.png"
+  },
+  {
+    "name": "Points4Words",
+    "url": "https://points4words.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Soziales Wortpuzzle",
+    "thumbnail": null
+  },
+  {
+    "name": "Avoids.io",
+    "url": "https://avoids.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": true,
+    "description": "Koop-Ausweichspiel",
+    "thumbnail": null
+  },
+  {
+    "name": "skribbl.io",
+    "url": "https://skribbl.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Malen und Erraten",
+    "thumbnail": "https://skribbl.io/img/thumbnail.png"
+  },
+  {
+    "name": "Gartic Phone",
+    "url": "https://garticphone.com/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Stille Post mit Zeichnen",
+    "thumbnail": "https://garticphone.com/images/thumb.png"
+  },
+  {
+    "name": "LOLBeans.io",
+    "url": "https://lolbeans.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Hindernislauf à la Fall Guys",
+    "thumbnail": "https://lolbeans.io/banners/1200x630.png"
+  },
+  {
+    "name": "Codenames",
+    "url": "https://codenames.game/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Wort-Ratespiel im Team",
+    "thumbnail": "https://codenames.game/img/ogimage.png"
+  },
+  {
+    "name": "OpenGuessr",
+    "url": "https://openguessr.com/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Orte auf Weltkarte erraten",
+    "thumbnail": "https://openguessr.com/img/og-image.jpg"
+  },
+  {
+    "name": "Sketchful.io",
+    "url": "https://sketchful.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Zeichnen und Raten",
+    "thumbnail": "https://sketchful.io/res/logo/thumbnail.png"
+  },
+  {
+    "name": "Richup.io",
+    "url": "https://richup.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Monopoly-ähnliches Brettspiel",
+    "thumbnail": null
+  },
+  {
+    "name": "TETR.IO",
+    "url": "https://tetr.io/",
+    "category": "Casual & Puzzle",
+    "embeddable": false,
+    "adFree": false,
+    "description": "Online-Tetris gegen andere",
+    "thumbnail": "https://tetr.io/res/tetrio_social.png"
+  }
+]
