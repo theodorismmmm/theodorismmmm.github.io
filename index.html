@@ -265,6 +265,27 @@ body:not(.is-playing) .game-controls{display:none}
   background:rgba(8,8,10,.78);color:#fff;
   border:1px solid rgba(255,255,255,.22);
 }
+.game-card.is-locked .game-card-media,
+.game-card.is-locked .game-card-body{
+  filter:blur(7px) saturate(.75);
+  transform:scale(1.01);
+}
+.game-card.is-locked .game-card-cta{opacity:.45}
+.game-card-lock{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:16px;text-align:center;
+  background:rgba(8,8,10,.42);
+  pointer-events:none;
+}
+.game-card-lock[hidden]{display:none!important}
+.game-card-lock strong{
+  font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+}
+.game-card-lock span{font-size:11px;line-height:1.45;color:rgba(255,255,255,.78);max-width:18ch}
+.portal-ads-note{margin-top:8px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.52)}
+.portal-ads-note[hidden]{display:none!important}
+.ads-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .portal-grid{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));
@@ -803,6 +824,7 @@ body.arcade-ready .easy-landing{display:none!important}
             <section class="portal-section" id="playgamaSectionA" aria-labelledby="playgamaHeadingA">
               <h3 id="playgamaHeadingA">Playgama Games <span class="portal-count" id="playgamaCountA"></span></h3>
               <p class="portal-note" id="playgamaNoteA" hidden>Playgama-Spiele konnten nicht geladen werden.</p>
+              <p class="portal-ads-note" id="playgamaAdsNoteA" hidden>Playgama-Spiele sind unscharf, bis du der Werbung zustimmst. Einmal reicht.</p>
               <div class="portal-grid" id="playgamaGridA" role="list"></div>
             </section>
             <p class="portal-empty" id="emptyA" hidden>Keine Spiele für diese Suche.</p>
@@ -857,6 +879,7 @@ body.arcade-ready .easy-landing{display:none!important}
             <section class="portal-section" id="playgamaSectionB" aria-labelledby="playgamaHeadingB">
               <h3 id="playgamaHeadingB">Playgama Games <span class="portal-count" id="playgamaCountB"></span></h3>
               <p class="portal-note" id="playgamaNoteB" hidden>Playgama-Spiele konnten nicht geladen werden.</p>
+              <p class="portal-ads-note" id="playgamaAdsNoteB" hidden>Playgama-Spiele sind unscharf, bis du der Werbung zustimmst. Einmal reicht.</p>
               <div class="portal-grid" id="playgamaGridB" role="list"></div>
             </section>
             <p class="portal-empty" id="emptyB" hidden>Keine Spiele für diese Suche.</p>
@@ -909,6 +932,15 @@ body.arcade-ready .easy-landing{display:none!important}
     <li>UI ausblenden beim Spielen.<br><span>Mehr Fläche fürs Spiel, mit einem Klick zurück.</span></li>
   </ul>
   <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
+</dialog>
+<dialog class="modal" id="playgamaAdsDialog" aria-labelledby="playgamaAdsTitle" aria-describedby="playgamaAdsDesc">
+  <div class="eyebrow">Playgama</div>
+  <h2 id="playgamaAdsTitle">Werbung in Playgama-Spielen</h2>
+  <p id="playgamaAdsDesc">Playgama-Spiele enthalten Werbung. Stimme einmal zu, dann werden alle Playgama-Karten freigeschaltet und nicht erneut gefragt.</p>
+  <div class="ads-dialog-actions">
+    <form method="dialog"><button type="submit" class="btn ripple-host" id="playgamaAdsCancelBtn">Nicht jetzt</button></form>
+    <button type="button" class="btn primary ripple-host" id="playgamaAdsAcceptBtn">Zustimmen und spielen</button>
+  </div>
 </dialog>
 <script>
 (() => {
@@ -1164,6 +1196,10 @@ body.arcade-ready .easy-landing{display:none!important}
     ...PLAYDAILY_ORDER.map(id => PLAYDAILY_GAMES[id])
   ];
   const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map(g => [g.id, g]));
+  const preferences = {
+    get(key){try{return localStorage.getItem(key)}catch(error){return null}},
+    set(key,value){try{localStorage.setItem(key,value)}catch(error){}}
+  };
   const FRAME_ALLOW = "fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write";
   const PLAYGAMA_ALLOW = "autoplay; fullscreen; gamepad";
   const PLAYGAMA_CATEGORY_LABELS = {
@@ -1191,6 +1227,9 @@ body.arcade-ready .easy-landing{display:none!important}
   let PLAYGAMA_ENTRIES = [];
   let PLAYGAMA_BY_ID = {};
   let playgamaStatus = "loading";
+  const PLAYGAMA_ADS_KEY = "playgamaAdsAccepted";
+  let playgamaAdsAccepted = preferences.get(PLAYGAMA_ADS_KEY) === "true";
+  let pendingPlaygama = null;
 
   function entryById(id){
     return LIBRARY_BY_ID[id] || PLAYGAMA_BY_ID[id] || null;
@@ -1266,11 +1305,6 @@ body.arcade-ready .easy-landing{display:none!important}
     });
   }
 
-  const preferences = {
-    get(key){try{return localStorage.getItem(key)}catch(error){return null}},
-    set(key,value){try{localStorage.setItem(key,value)}catch(error){}}
-  };
-
   const dualBtn = document.getElementById("dualBtn");
   const settingsBtn = document.getElementById("settingsBtn");
   const settingsPanel = document.getElementById("settingsPanel");
@@ -1283,6 +1317,8 @@ body.arcade-ready .easy-landing{display:none!important}
   const statusDot = document.getElementById("statusDot");
   const footerNote = document.getElementById("footerNote");
   const tutorial = document.getElementById("tutorial");
+  const playgamaAdsDialog = document.getElementById("playgamaAdsDialog");
+  const playgamaAdsAcceptBtn = document.getElementById("playgamaAdsAcceptBtn");
   const fullscreenBtn = document.getElementById("fullscreenBtn");
   const restartBtn = document.getElementById("restartBtn");
   const controlsRight = document.getElementById("controlsRight");
@@ -1300,6 +1336,52 @@ body.arcade-ready .easy-landing{display:none!important}
     a: createSlotState("a"),
     b: createSlotState("b")
   };
+
+  function syncPlaygamaLockState(){
+    document.querySelectorAll(".game-card[data-playgama='true']").forEach(card => {
+      const locked = !playgamaAdsAccepted;
+      const name = card.dataset.gameName || "Playgama";
+      const desktop = card.dataset.desktopOnly === "true" ? ", desktop only" : "";
+      card.classList.toggle("is-locked", locked);
+      const lock = card.querySelector(".game-card-lock");
+      if(lock) lock.hidden = !locked;
+      const cta = card.querySelector(".game-card-cta");
+      if(cta) cta.textContent = locked ? "Unlock" : "Play";
+      card.setAttribute(
+        "aria-label",
+        locked
+          ? name + " gesperrt · Werbung zustimmen" + desktop
+          : name + " spielen" + desktop
+      );
+    });
+    Object.values(slots).forEach(slot => {
+      if(!slot.playgamaAdsNote) return;
+      const sectionVisible = slot.playgamaSection && !slot.playgamaSection.hidden;
+      slot.playgamaAdsNote.hidden = playgamaAdsAccepted || !sectionVisible || playgamaStatus === "error";
+    });
+  }
+  function setPlaygamaAdsAccepted(accepted){
+    playgamaAdsAccepted = Boolean(accepted);
+    preferences.set(PLAYGAMA_ADS_KEY, String(playgamaAdsAccepted));
+    syncPlaygamaLockState();
+  }
+  function openPlaygamaAdsConsent(slotId, gameId){
+    pendingPlaygama = {slotId, gameId};
+    setSettingsOpen(false);
+    cancelGameFocus();
+    if(typeof playgamaAdsDialog.showModal === "function") playgamaAdsDialog.showModal();
+  }
+  playgamaAdsAcceptBtn.addEventListener("click", () => {
+    const pending = pendingPlaygama;
+    pendingPlaygama = null;
+    setPlaygamaAdsAccepted(true);
+    playgamaAdsDialog.close();
+    if(pending) playGame(pending.slotId, pending.gameId);
+  });
+  playgamaAdsDialog.addEventListener("close", () => {
+    pendingPlaygama = null;
+    requestGameFocus();
+  });
 
   function createSlotState(id){
     return {
@@ -1324,6 +1406,7 @@ body.arcade-ready .easy-landing{display:none!important}
       playgamaGrid: document.getElementById("playgamaGrid" + id.toUpperCase()),
       playgamaCount: document.getElementById("playgamaCount" + id.toUpperCase()),
       playgamaNote: document.getElementById("playgamaNote" + id.toUpperCase()),
+      playgamaAdsNote: document.getElementById("playgamaAdsNote" + id.toUpperCase()),
       empty: document.getElementById("empty" + id.toUpperCase()),
       filterCategory: "all",
       viewport: document.getElementById("viewport" + id.toUpperCase()),
@@ -1511,12 +1594,24 @@ body.arcade-ready .easy-landing{display:none!important}
     entries.forEach((entry, index) => {
       const card = document.createElement("button");
       const name = entry.listingName || entry.name;
-      const desktop = entry.playgama && entry.mobile === false ? ", desktop only" : "";
+      const desktopOnly = entry.playgama && entry.mobile === false;
+      const desktop = desktopOnly ? ", desktop only" : "";
+      const locked = entry.playgama && !playgamaAdsAccepted;
       card.type = "button";
-      card.className = "game-card ripple-host";
+      card.className = "game-card ripple-host" + (locked ? " is-locked" : "");
       card.dataset.gameId = entry.id;
+      if(entry.playgama){
+        card.dataset.playgama = "true";
+        card.dataset.gameName = name;
+        card.dataset.desktopOnly = String(desktopOnly);
+      }
       card.setAttribute("role", "listitem");
-      card.setAttribute("aria-label", name + " spielen" + desktop);
+      card.setAttribute(
+        "aria-label",
+        locked
+          ? name + " gesperrt · Werbung zustimmen" + desktop
+          : name + " spielen" + desktop
+      );
       card.style.animationDelay = Math.min(index, 12) * 28 + "ms";
       card.innerHTML =
         cardMediaHtml(entry) +
@@ -1524,9 +1619,18 @@ body.arcade-ready .easy-landing{display:none!important}
           '<div class="game-card-title">' + escapeHtml(name) + '</div>' +
           '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
           '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
-          '<span class="game-card-cta">Play</span>' +
-        '</div>';
-      card.addEventListener("click", () => playGame(slotId, entry.id));
+          '<span class="game-card-cta">' + (locked ? "Unlock" : "Play") + '</span>' +
+        '</div>' +
+        (entry.playgama
+          ? '<span class="game-card-lock"' + (locked ? "" : " hidden") + '><strong>Werbung</strong><span>Zustimmen, um freizuschalten</span></span>'
+          : "");
+      card.addEventListener("click", () => {
+        if(entry.playgama && !playgamaAdsAccepted){
+          openPlaygamaAdsConsent(slotId, entry.id);
+          return;
+        }
+        playGame(slotId, entry.id);
+      });
       container.append(card);
     });
   }
@@ -1589,6 +1693,9 @@ body.arcade-ready .easy-landing{display:none!important}
     slot.librarySection.hidden = libraryCount === 0;
     slot.playgamaSection.hidden = playgamaCount === 0 && !showError;
     slot.playgamaNote.hidden = !showError;
+    if(slot.playgamaAdsNote){
+      slot.playgamaAdsNote.hidden = playgamaAdsAccepted || slot.playgamaSection.hidden || showError;
+    }
     slot.empty.hidden = libraryCount + playgamaCount > 0 || showError;
   }
 
@@ -1601,6 +1708,7 @@ body.arcade-ready .easy-landing{display:none!important}
     slot.playgamaCount.textContent = PLAYGAMA_ENTRIES.length ? String(PLAYGAMA_ENTRIES.length) : "";
     renderFilters(slotId);
     applyFilter(slotId);
+    syncPlaygamaLockState();
   }
 
   function clearSlotTimers(slot){
@@ -1700,6 +1808,10 @@ body.arcade-ready .easy-landing{display:none!important}
     const slot = slots[slotId];
     const entry = entryById(gameId);
     if(!entry) return;
+    if(entry.playgama && !playgamaAdsAccepted){
+      openPlaygamaAdsConsent(slotId, gameId);
+      return;
+    }
     activeSlot = slotId;
     if(slot.gameId && slot.gameId !== gameId) unloadSlot(slot);
     else if(forceReload) unloadSlot(slot);
