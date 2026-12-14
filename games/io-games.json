@@ -1,5 +1,14 @@
 [
   {
+    "name": "CS2 Retakes",
+    "url": "https://retakes.io/",
+    "category": "Shooter",
+    "embeddable": true,
+    "adFree": false,
+    "description": "Browser-FPS im Retake-Stil (retakes.io) — mit Werbung und Original-Framing.",
+    "thumbnail": "https://retakes.io/social-preview.png"
+  },
+  {
     "name": "Deadshot.io",
     "url": "https://deadshot.io/",
     "category": "Shooter",
