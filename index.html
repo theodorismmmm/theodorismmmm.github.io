@@ -368,7 +368,7 @@ body.low-effects .playgama-ads-gate.is-releasing{transition:none}
   border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;
   background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(10,10,12,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 28px rgba(0,0,0,.28);
-  min-height:100%;
+  min-height:100%;cursor:pointer;
   opacity:0;transform:translateY(12px) scale(.985);
   animation:card-in .55s var(--ease-out) forwards;
   transition:transform .32s var(--ease-out),border-color .28s,box-shadow .32s;
@@ -418,6 +418,57 @@ body.low-effects .playgama-ads-gate.is-releasing{transition:none}
   border:1px solid rgba(255,255,255,.28);
   background:linear-gradient(160deg,#fff,#d8d8d8);color:#0a0a0b;font-size:12px;font-weight:700;
 }
+.game-card-actions{
+  margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.game-card-actions .game-card-cta{margin-top:0}
+.game-card-votes{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.vote-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:34px;min-height:32px;padding:4px 8px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(8,8,10,.55);color:#fff;font-size:14px;line-height:1;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.vote-btn:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12)}
+.vote-btn.is-active{
+  background:linear-gradient(160deg,#fff,#d8d8d8);color:#0a0a0b;border-color:#fff;
+}
+.vote-btn:disabled{opacity:.55}
+body.light-theme .vote-btn{
+  background:rgba(255,255,255,.7);color:#121214;border-color:rgba(0,0,0,.12);
+}
+body.light-theme .vote-btn:hover{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.22)}
+body.light-theme .vote-btn.is-active{
+  background:linear-gradient(160deg,#1a1a1a,#333);color:#fff;border-color:#1a1a1a;
+}
+.top-like-count{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;letter-spacing:.2px;
+  color:rgba(255,255,255,.72);
+}
+body.light-theme .top-like-count{color:rgba(0,0,0,.58)}
+.top-games-tabs{margin:0 0 12px}
+.vote-toast{
+  position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(12px);
+  z-index:90;padding:11px 15px;border-radius:12px;
+  border:1px solid var(--glass-border);
+  background:rgba(18,18,20,.94);
+  backdrop-filter:blur(18px) saturate(1.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 14px 36px rgba(0,0,0,.42);
+  font-size:12px;font-weight:650;line-height:1.4;text-align:center;
+  max-width:min(420px,calc(100vw - 28px));
+  opacity:0;pointer-events:none;
+  transition:opacity .28s var(--ease-out),transform .28s var(--ease-out);
+}
+.vote-toast.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}
+body.light-theme .vote-toast{
+  background:rgba(255,255,255,.96);color:#121214;
+  box-shadow:0 14px 36px rgba(0,0,0,.16);
+}
+body.low-effects .vote-toast{transition:none}
 .loading-overlay{
   position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
   background:#050506;flex-direction:column;gap:10px;
@@ -889,6 +940,12 @@ body.arcade-ready .easy-landing{display:none!important}
               </label>
               <div class="portal-filters" id="filtersA" role="group" aria-label="Kategorien"></div>
             </div>
+            <section class="portal-section" id="topGamesSectionA" aria-labelledby="topGamesHeadingA" hidden>
+              <h3 id="topGamesHeadingA">Beliebteste Games <span class="portal-count" id="topGamesCountA"></span></h3>
+              <div class="portal-filters top-games-tabs" id="topGamesTabsA" role="tablist" aria-label="Zeitraum"></div>
+              <div class="portal-grid" id="topGamesGridA" role="list"></div>
+              <p class="portal-empty" id="topGamesEmptyA" hidden>Noch keine Likes – sei der Erste!</p>
+            </section>
             <section class="portal-section" id="librarySectionA" aria-labelledby="libraryHeadingA">
               <h3 id="libraryHeadingA">Arcade</h3>
               <div class="portal-grid" id="gridA" role="list"></div>
@@ -959,6 +1016,12 @@ body.arcade-ready .easy-landing{display:none!important}
               </label>
               <div class="portal-filters" id="filtersB" role="group" aria-label="Kategorien"></div>
             </div>
+            <section class="portal-section" id="topGamesSectionB" aria-labelledby="topGamesHeadingB" hidden>
+              <h3 id="topGamesHeadingB">Beliebteste Games <span class="portal-count" id="topGamesCountB"></span></h3>
+              <div class="portal-filters top-games-tabs" id="topGamesTabsB" role="tablist" aria-label="Zeitraum"></div>
+              <div class="portal-grid" id="topGamesGridB" role="list"></div>
+              <p class="portal-empty" id="topGamesEmptyB" hidden>Noch keine Likes – sei der Erste!</p>
+            </section>
             <section class="portal-section" id="librarySectionB" aria-labelledby="libraryHeadingB">
               <h3 id="libraryHeadingB">Arcade</h3>
               <div class="portal-grid" id="gridB" role="list"></div>
@@ -1035,6 +1098,7 @@ body.arcade-ready .easy-landing{display:none!important}
   </ul>
   <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
 </dialog>
+<div class="vote-toast" id="voteToast" role="status" aria-live="polite" hidden></div>
 <script>
 (() => {
   "use strict";
@@ -1297,10 +1361,28 @@ body.arcade-ready .easy-landing{display:none!important}
     ...PLAYDAILY_ORDER.map(id => PLAYDAILY_GAMES[id])
   ];
   const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map(g => [g.id, g]));
+  LIBRARY.forEach(entry => {
+    if(entry.original) entry.voteId = "orig:" + entry.id;
+    else if(entry.catalog) entry.voteId = "cls:" + entry.id;
+    else if(entry.era) entry.voteId = "era:" + entry.id;
+    else if(entry.playdaily) entry.voteId = "pd:" + entry.id;
+    else entry.voteId = "lib:" + entry.id;
+  });
   const preferences = {
     get(key){try{return localStorage.getItem(key)}catch(error){return null}},
     set(key,value){try{localStorage.setItem(key,value)}catch(error){}}
   };
+  const SUPABASE_URL = "https://tmpjmupnewgvduppevru.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_1KXeUYL33-2l4Lg39prKUQ_j-hL6zpJ";
+  const VOTE_DEVICE_KEY = "voteDeviceId";
+  let VOTE_BY_ID = {};
+  let votesEnabled = false;
+  let votesBooted = false;
+  let myVotesToday = new Map();
+  let topPeriod = "today";
+  let topCache = {today:null, week:null};
+  let voteToastTimer = null;
+  let voteBusy = new Set();
   const FRAME_ALLOW = "fullscreen; autoplay; pointer-lock; encrypted-media; picture-in-picture; gamepad; clipboard-read; clipboard-write";
   const PLAYGAMA_ALLOW = "autoplay; fullscreen; gamepad";
   const PLAYGAMA_CATEGORY_LABELS = {
@@ -1358,6 +1440,61 @@ body.arcade-ready .easy-landing{display:none!important}
   function entryById(id){
     return LIBRARY_BY_ID[id] || IO_BY_ID[id] || PLAYGAMA_BY_ID[id] || null;
   }
+  function rebuildVoteIndex(){
+    VOTE_BY_ID = {};
+    [...LIBRARY, ...IO_ENTRIES, ...PLAYGAMA_ENTRIES].forEach(entry => {
+      if(entry && entry.voteId) VOTE_BY_ID[entry.voteId] = entry;
+    });
+  }
+  function getVoteDeviceId(){
+    let id = preferences.get(VOTE_DEVICE_KEY);
+    if(!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){
+      id = (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, ch => {
+            const r = Math.random() * 16 | 0;
+            const v = ch === "x" ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+          });
+      preferences.set(VOTE_DEVICE_KEY, id);
+    }
+    return id;
+  }
+  async function supabaseRpc(fn, body){
+    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+      method:"POST",
+      headers:{
+        apikey:SUPABASE_ANON_KEY,
+        Authorization:"Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify(body || {})
+    });
+    if(!response.ok) throw new Error("rpc");
+    const text = await response.text();
+    if(!text) return null;
+    try{ return JSON.parse(text); }catch(error){ return text; }
+  }
+  function showVoteToast(message){
+    const toast = document.getElementById("voteToast");
+    if(!toast) return;
+    toast.hidden = false;
+    toast.textContent = message;
+    requestAnimationFrame(() => toast.classList.add("is-visible"));
+    window.clearTimeout(voteToastTimer);
+    voteToastTimer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+      voteToastTimer = window.setTimeout(() => { toast.hidden = true; }, 280);
+    }, 2600);
+  }
+  function slugifyVoteName(name){
+    return String(name || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "game";
+  }
   function playgamaCategoryLabel(slug){
     if(PLAYGAMA_CATEGORY_LABELS[slug]) return PLAYGAMA_CATEGORY_LABELS[slug];
     return String(slug || "Arcade").replace(/-/g, " ").replace(/\b\p{L}/gu, ch => ch.toUpperCase());
@@ -1388,6 +1525,7 @@ body.arcade-ready .easy-landing{display:none!important}
       direct:"https://playgama.com/export/game/" + slug,
       featured:image,
       featuredAlt:title + " thumbnail",
+      voteId:"pg:" + slug,
       persist:false
     };
   }
@@ -1436,6 +1574,7 @@ body.arcade-ready .easy-landing{display:none!important}
       featured:image,
       featuredAlt:name + " Vorschaubild",
       initial:ioInitial(name),
+      voteId:"io:" + slugifyVoteName(name),
       persist:false
     };
   }
@@ -1460,11 +1599,13 @@ body.arcade-ready .easy-landing{display:none!important}
       PLAYGAMA_BY_ID = {};
       playgamaStatus = "error";
     }
+    rebuildVoteIndex();
     ["a", "b"].forEach(id => {
       const slot = slots[id];
       if(!slot || slot.gameId) return;
       if(slot.grid.childElementCount || playgamaStatus === "error") renderPortal(id);
     });
+    maybeInitVotes();
   }
   async function loadIoGames(){
     try{
@@ -1490,11 +1631,13 @@ body.arcade-ready .easy-landing{display:none!important}
       IO_BY_ID = {};
       ioStatus = "error";
     }
+    rebuildVoteIndex();
     ["a", "b"].forEach(id => {
       const slot = slots[id];
       if(!slot || slot.gameId) return;
       if(slot.grid.childElementCount || ioStatus === "error") renderPortal(id);
     });
+    maybeInitVotes();
   }
 
   const dualBtn = document.getElementById("dualBtn");
@@ -1541,6 +1684,11 @@ body.arcade-ready .easy-landing{display:none!important}
       search: document.getElementById("search" + id.toUpperCase()),
       filters: document.getElementById("filters" + id.toUpperCase()),
       librarySection: document.getElementById("librarySection" + id.toUpperCase()),
+      topGamesSection: document.getElementById("topGamesSection" + id.toUpperCase()),
+      topGamesTabs: document.getElementById("topGamesTabs" + id.toUpperCase()),
+      topGamesGrid: document.getElementById("topGamesGrid" + id.toUpperCase()),
+      topGamesCount: document.getElementById("topGamesCount" + id.toUpperCase()),
+      topGamesEmpty: document.getElementById("topGamesEmpty" + id.toUpperCase()),
       ioSection: document.getElementById("ioSection" + id.toUpperCase()),
       ioFilters: document.getElementById("ioFilters" + id.toUpperCase()),
       ioGroups: document.getElementById("ioGroups" + id.toUpperCase()),
@@ -1811,35 +1959,98 @@ body.arcade-ready .easy-landing{display:none!important}
     return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Arcade</div></div>';
   }
 
-  function appendGameCards(slotId, container, entries){
+  function voteButtonsHtml(entry){
+    if(!votesEnabled || !entry.voteId) return "";
+    const current = myVotesToday.get(entry.voteId);
+    const likeActive = current === 1 ? " is-active" : "";
+    const dislikeActive = current === -1 ? " is-active" : "";
+    const disabled = current === 1 || current === -1 ? " disabled" : "";
+    return '<div class="game-card-votes" data-vote-id="' + escapeHtml(entry.voteId) + '">' +
+      '<button type="button" class="vote-btn' + likeActive + '" data-vote="1" aria-label="Like"' + disabled + '>👍</button>' +
+      '<button type="button" class="vote-btn' + dislikeActive + '" data-vote="-1" aria-label="Dislike"' + disabled + '>👎</button>' +
+    '</div>';
+  }
+  function bindVoteButtons(root){
+    if(!votesEnabled || !root) return;
+    root.querySelectorAll(".game-card-votes .vote-btn").forEach(button => {
+      if(button.dataset.bound === "1") return;
+      button.dataset.bound = "1";
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const wrap = button.closest(".game-card-votes");
+        const voteId = wrap && wrap.getAttribute("data-vote-id");
+        const vote = Number(button.getAttribute("data-vote"));
+        if(!voteId || (vote !== 1 && vote !== -1)) return;
+        castGameVote(voteId, vote, button);
+      });
+    });
+  }
+  function syncVoteButtons(voteId){
+    if(!voteId) return;
+    const current = myVotesToday.get(voteId);
+    document.querySelectorAll('.game-card-votes[data-vote-id="' + voteId + '"]').forEach(wrap => {
+      wrap.querySelectorAll(".vote-btn").forEach(button => {
+        const vote = Number(button.getAttribute("data-vote"));
+        const active = current === vote;
+        button.classList.toggle("is-active", active);
+        button.disabled = current === 1 || current === -1;
+      });
+    });
+  }
+  function openEntry(slotId, entry){
+    if(!entry) return;
+    if(entry.io && entry.embeddable === false) openExternalGame(entry.url);
+    else playGame(slotId, entry.id);
+  }
+  function appendGameCards(slotId, container, entries, options = {}){
+    const {likeCounts = null} = options;
     entries.forEach((entry, index) => {
-      const card = document.createElement("button");
+      const card = document.createElement("article");
       const name = entry.listingName || entry.name;
       const desktopOnly = entry.playgama && entry.mobile === false;
       const desktop = desktopOnly ? ", desktop only" : "";
       const external = entry.io && entry.embeddable === false;
-      card.type = "button";
+      const likes = likeCounts && likeCounts[entry.voteId] != null ? likeCounts[entry.voteId] : null;
       card.className = "game-card ripple-host";
+      card.tabIndex = 0;
       card.dataset.gameId = entry.id;
+      if(entry.voteId) card.dataset.voteId = entry.voteId;
       if(entry.playgama) card.dataset.playgama = "true";
       if(entry.io) card.dataset.io = "true";
       card.setAttribute("role", "listitem");
       card.setAttribute("aria-label", external ? (name + " in neuem Tab öffnen") : (name + " spielen" + desktop));
       card.style.animationDelay = Math.min(index, 12) * 28 + "ms";
+      const likeHtml = likes != null
+        ? '<div class="top-like-count" aria-label="' + likes + ' Likes">👍 ' + escapeHtml(String(likes)) + '</div>'
+        : "";
       card.innerHTML =
         cardMediaHtml(entry) +
         '<div class="game-card-body">' +
           '<div class="game-card-title">' + escapeHtml(name) + '</div>' +
           '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
           '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
-          '<span class="game-card-cta">' + (external ? "Öffnen" : "Play") + '</span>' +
+          '<div class="game-card-actions">' +
+            '<span class="game-card-cta">' + (external ? "Öffnen" : "Play") + '</span>' +
+            likeHtml +
+            voteButtonsHtml(entry) +
+          '</div>' +
         '</div>';
-      card.addEventListener("click", () => {
-        if(external) openExternalGame(entry.url);
-        else playGame(slotId, entry.id);
+      const activate = () => openEntry(slotId, entry);
+      card.addEventListener("click", event => {
+        if(event.target.closest(".vote-btn")) return;
+        activate();
+      });
+      card.addEventListener("keydown", event => {
+        if(event.target.closest(".vote-btn")) return;
+        if(event.key === "Enter" || event.key === " "){
+          event.preventDefault();
+          activate();
+        }
       });
       container.append(card);
     });
+    bindVoteButtons(container);
   }
 
   function renderIoFilters(slotId){
@@ -1986,12 +2197,152 @@ body.arcade-ready .easy-landing{display:none!important}
     }
     slot.playgamaSection.hidden = playgamaCount === 0 && !showError;
     slot.playgamaNote.hidden = !showError;
+    if(slot.topGamesSection) slot.topGamesSection.hidden = !votesEnabled;
     slot.empty.hidden = libraryCount + ioCount + playgamaCount > 0 || showError || showIoError;
     syncPlaygamaAdsGate();
   }
 
+  function resolvedTopRows(period){
+    const rows = Array.isArray(topCache[period]) ? topCache[period] : [];
+    return rows.filter(row => row && row.game_id && VOTE_BY_ID[row.game_id]);
+  }
+  function renderTopGamesTabs(slotId){
+    const slot = slots[slotId];
+    if(!slot.topGamesTabs) return;
+    slot.topGamesTabs.replaceChildren();
+    [
+      {key:"today", label:"Heute"},
+      {key:"week", label:"Woche"}
+    ].forEach(tab => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "portal-chip";
+      chip.setAttribute("role", "tab");
+      chip.textContent = tab.label;
+      chip.setAttribute("aria-selected", String(topPeriod === tab.key));
+      chip.setAttribute("aria-pressed", String(topPeriod === tab.key));
+      chip.addEventListener("click", () => {
+        if(topPeriod === tab.key) return;
+        topPeriod = tab.key;
+        ensureTopPeriod(tab.key).then(() => {
+          Object.keys(slots).forEach(id => renderTopGames(id));
+        });
+      });
+      slot.topGamesTabs.append(chip);
+    });
+  }
+  function renderTopGames(slotId){
+    const slot = slots[slotId];
+    if(!slot.topGamesSection || !slot.topGamesGrid) return;
+    if(!votesEnabled){
+      slot.topGamesSection.hidden = true;
+      return;
+    }
+    slot.topGamesSection.hidden = false;
+    renderTopGamesTabs(slotId);
+    const rows = resolvedTopRows(topPeriod);
+    const likeCounts = {};
+    rows.forEach(row => { likeCounts[row.game_id] = Number(row.likes) || 0; });
+    const entries = rows.map(row => VOTE_BY_ID[row.game_id]).filter(Boolean);
+    slot.topGamesGrid.replaceChildren();
+    appendGameCards(slotId, slot.topGamesGrid, entries, {likeCounts});
+    if(slot.topGamesCount) slot.topGamesCount.textContent = entries.length ? String(entries.length) : "";
+    if(slot.topGamesEmpty) slot.topGamesEmpty.hidden = entries.length > 0;
+  }
+  async function ensureTopPeriod(period){
+    if(Array.isArray(topCache[period])) return topCache[period];
+    try{
+      const rows = await supabaseRpc("top_games", {p_period:period, p_limit:20});
+      topCache[period] = Array.isArray(rows) ? rows : [];
+    }catch(error){
+      topCache[period] = [];
+    }
+    return topCache[period];
+  }
+  async function refreshTopGames(){
+    topCache.today = null;
+    topCache.week = null;
+    await ensureTopPeriod(topPeriod);
+    Object.keys(slots).forEach(id => {
+      if(!slots[id].gameId) renderTopGames(id);
+    });
+  }
+  async function castGameVote(voteId, vote, sourceButton){
+    if(!votesEnabled || voteBusy.has(voteId)) return;
+    if(myVotesToday.has(voteId)){
+      syncVoteButtons(voteId);
+      showVoteToast("Heute schon abgestimmt");
+      return;
+    }
+    voteBusy.add(voteId);
+    if(sourceButton) sourceButton.disabled = true;
+    try{
+      const result = await supabaseRpc("cast_vote", {
+        p_game_id:voteId,
+        p_device_id:getVoteDeviceId(),
+        p_vote:vote
+      });
+      if(result === "ok"){
+        myVotesToday.set(voteId, vote);
+        syncVoteButtons(voteId);
+        showVoteToast("Danke! Morgen kannst du wieder abstimmen.");
+        refreshTopGames();
+      }else if(result === "already_voted"){
+        showVoteToast("Heute schon abgestimmt");
+        try{
+          const mine = await supabaseRpc("my_votes_today", {p_device_id:getVoteDeviceId()});
+          if(Array.isArray(mine)){
+            myVotesToday = new Map(mine.map(row => [row.game_id, Number(row.vote)]));
+            document.querySelectorAll(".game-card-votes[data-vote-id]").forEach(wrap => {
+              syncVoteButtons(wrap.getAttribute("data-vote-id"));
+            });
+          }else{
+            syncVoteButtons(voteId);
+          }
+        }catch(error){
+          syncVoteButtons(voteId);
+        }
+      }else{
+        if(sourceButton) sourceButton.disabled = false;
+      }
+    }catch(error){
+      if(sourceButton) sourceButton.disabled = false;
+    }finally{
+      voteBusy.delete(voteId);
+    }
+  }
+  function maybeInitVotes(){
+    if(votesBooted) return;
+    if(playgamaStatus === "loading" || ioStatus === "loading") return;
+    votesBooted = true;
+    initVotes();
+  }
+  async function initVotes(){
+    rebuildVoteIndex();
+    try{
+      const deviceId = getVoteDeviceId();
+      const [mine, today] = await Promise.all([
+        supabaseRpc("my_votes_today", {p_device_id:deviceId}),
+        supabaseRpc("top_games", {p_period:"today", p_limit:20})
+      ]);
+      myVotesToday = new Map((Array.isArray(mine) ? mine : []).map(row => [row.game_id, Number(row.vote)]));
+      topCache.today = Array.isArray(today) ? today : [];
+      votesEnabled = true;
+    }catch(error){
+      votesEnabled = false;
+      myVotesToday = new Map();
+      topCache = {today:null, week:null};
+    }
+    ["a", "b"].forEach(id => {
+      const slot = slots[id];
+      if(!slot || slot.gameId) return;
+      renderPortal(id);
+    });
+  }
+
   function renderPortal(slotId){
     const slot = slots[slotId];
+    rebuildVoteIndex();
     slot.grid.replaceChildren();
     slot.playgamaGrid.replaceChildren();
     appendGameCards(slotId, slot.grid, LIBRARY);
@@ -2001,6 +2352,7 @@ body.arcade-ready .easy-landing{display:none!important}
     if(slot.ioCount) slot.ioCount.textContent = IO_ENTRIES.length ? String(IO_ENTRIES.length) : "";
     slot.playgamaCount.textContent = PLAYGAMA_ENTRIES.length ? String(PLAYGAMA_ENTRIES.length) : "";
     renderFilters(slotId);
+    renderTopGames(slotId);
     applyFilter(slotId);
     syncPlaygamaAdsGate();
   }
