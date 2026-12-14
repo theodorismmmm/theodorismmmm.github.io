@@ -1,0 +1,527 @@
+[
+  {
+    "t": "BayDay.io",
+    "s": "baydayio",
+    "img": "https://static.playgama.com/p-img/pg/preview/775580a1bbcd44ac8245a42eae4d2eac?width=448",
+    "c": "simulation",
+    "m": true
+  },
+  {
+    "t": "Piece of Cake: Merge & Bake",
+    "s": "piece-of-cake-merge--bake",
+    "img": "https://static.playgama.com/p-img/pg/piece-of-cake-merge--bake/big_preview/b772122937124aa6b59d6e130537c8a8?width=448",
+    "c": "merge",
+    "m": true
+  },
+  {
+    "t": "Arrow Puzzle",
+    "s": "arrow-puzzle",
+    "img": "https://static.playgama.com/p-img/pg/arrow-puzzle/big-preview/6f9c8fc74f8a4dd39e6700bc24fce9ce?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "TB World",
+    "s": "tb-world",
+    "img": "https://static.playgama.com/p-img/pg/tb-world/big_preview/af8743dadae94cfcb657a3580f7fc149?width=448",
+    "c": "beauty-games",
+    "m": true
+  },
+  {
+    "t": "Mahjong Classic",
+    "s": "mahjong-classic",
+    "img": "https://static.playgama.com/p-img/pg/mahjong-classic/big-preview/730f65084d864a9baffefa86e110b106?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "PVZ Fusion Cheats",
+    "s": "plants-vs-zombies-fusion-edition",
+    "img": "https://static.playgama.com/p-img/pg/plants-vs-zombies-fusion-edition/big_preview/0a3f694494fd4b469429f9c8baf0cb93?width=448",
+    "c": "strategy",
+    "m": true
+  },
+  {
+    "t": "Secret Hall: Hidden Objects",
+    "s": "secret-hall-hidden-objects",
+    "img": "https://static.playgama.com/p-img/pg/secret-hall-hidden-objects/big_preview/879ba9c1460549c9a93bd24beab49316?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Obby: +1 Speed Keyboard Escape",
+    "s": "obby-1-speed-keyboard-escape",
+    "img": "https://static.playgama.com/p-img/pg/preview/41cee513f18f4aacb23d62e9c345f6b9?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Deadly Descent",
+    "s": "deadly-descent",
+    "img": "https://static.playgama.com/p-img/pg/deadly-descent/big-preview/cd3969f230d54e6abe01716483d55c8a?width=448",
+    "c": "driving",
+    "m": true
+  },
+  {
+    "t": "Hidden Object: Clues and Mysteries",
+    "s": "hidden-object-clues-and-mysteries",
+    "img": "https://static.playgama.com/p-img/pg/hidden-object-clues-and-mysteries/big-preview/918efb60143240eb99d962fecc6cdaf8?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Mahjong Lines",
+    "s": "mahjong-lines",
+    "img": "https://static.playgama.com/p-img/pg/mahjong-lines/big_preview/96269817997541b48d15ed462ff66d47?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Hidden Object: Street Of Secrets",
+    "s": "hidden-object-street-of-secrets",
+    "img": "https://static.playgama.com/p-img/pg/hidden-object-street-of-secrets/big_preview/b4e56a265daf458f9027f9fa24f4f10d?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Clash of Heroes: RPG Adventure",
+    "s": "clash-of-heroes-rpg-adventure",
+    "img": "https://static.playgama.com/p-img/pg/clash-of-heroes-rpg-adventure/big_preview/59944546fb034d13a8c46ef1496c5686?width=448",
+    "c": "strategy",
+    "m": true
+  },
+  {
+    "t": "Good Sort Master: Triple Match",
+    "s": "good-sort-master",
+    "img": "https://static.playgama.com/p-img/pg/good-sort-master/big-preview/87153c5702e14ce994b208df2c0a5f61?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Ride Your Pet!",
+    "s": "ride-your-pet",
+    "img": "https://static.playgama.com/p-img/pg/ride-your-pet/big_preview/103ff09e27a248bf9a83b8c3943957b0?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Steal an Egg!",
+    "s": "steal-an-egg",
+    "img": "https://static.playgama.com/p-img/pg/steal-an-egg/big_preview/f904ccb352d947f6b793a8937817352f?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Sprunki Sandbox: Ragdoll Playground Mode",
+    "s": "sprunki-sandbox-ragdoll-playground-mode-d3fe-1",
+    "img": "https://static.playgama.com/p-img/pg/sprunki-sandbox-ragdoll-playground-mode-d3fe-1/big_preview/4b22e0f490ef433fa1d7656a711542ed?width=448",
+    "c": "ragdoll",
+    "m": true
+  },
+  {
+    "t": "Extreme Car Driving Simulator",
+    "s": "extreme-car-driving-simulator",
+    "img": "https://static.playgama.com/p-img/pg/extreme-car-driving-simulator/big_preview/86f903c9f6234e62be4d6805a9429e7b?width=448",
+    "c": "driving",
+    "m": true
+  },
+  {
+    "t": "Idol Livestream: Doll Dress Up",
+    "s": "idol-livestream-doll-dress-up",
+    "img": "https://static.playgama.com/p-img/pg/idol-livestream-doll-dress-up/big_preview/6d0fa2792f7e4f3a995b2c5a2f1bec7a?width=448",
+    "c": "beauty-games",
+    "m": true
+  },
+  {
+    "t": "Obby: +1 Sword Power per Click",
+    "s": "obby-1-sword-power-per-click",
+    "img": "https://static.playgama.com/p-img/pg/preview/37495de881b543d4a3208205ae40d83d?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Nuts Puzzle: Sort By Color",
+    "s": "nuts-puzzle-sort-by-color",
+    "img": "https://static.playgama.com/p-img/pg/nuts-puzzle-sort-by-color/big_preview/faab3ed519024179b5a31afb72cdf675?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Hidden Objects: Island Secrets",
+    "s": "hidden-objects-island-secrets",
+    "img": "https://static.playgama.com/p-img/pg/hidden-objects-island-secrets/big-preview/b3ce353c3ceb41be990ddee1759a2144?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Paper Doll Makeover & Dress Up",
+    "s": "paper-doll-makeover--dress-up",
+    "img": "https://static.playgama.com/p-img/pg/paper-doll-makeover--dress-up/big_preview/c46a01a7131f4ee8b2c6281d92230b44?width=448",
+    "c": "beauty-games",
+    "m": true
+  },
+  {
+    "t": "Vector Parkour Run",
+    "s": "vector-parkour-run",
+    "img": "https://static.playgama.com/p-img/pg/preview/83a5642f72fb4fb0a4f7faba84e549ff?width=448",
+    "c": "arcade",
+    "m": true
+  },
+  {
+    "t": "Hedgies",
+    "s": "hedgies",
+    "img": "https://static.playgama.com/p-img/pg/hedgies/big_preview/82348afa3e7b4db0bf915c835c40a8bd?width=448",
+    "c": "simulation",
+    "m": true
+  },
+  {
+    "t": "Numicolor",
+    "s": "numicolor",
+    "img": "https://static.playgama.com/p-img/pg/preview/c2baef5d652a44b2900f383c159b1a92?width=448",
+    "c": "drawing",
+    "m": true
+  },
+  {
+    "t": "RIVALS FPS: Online Shooter",
+    "s": "rivals-fps-online-shooter",
+    "img": "https://static.playgama.com/p-img/pg/rivals-fps-online-shooter/big_preview/f09adf25db724a509d28d6427dfd4d7c?width=448",
+    "c": "first-person-shooter",
+    "m": true
+  },
+  {
+    "t": "My Perfect Farm: Idle Tycoon",
+    "s": "my-perfect-farm-idle-tycoon",
+    "img": "https://static.playgama.com/p-img/pg/preview/49db82cd330c47de905a56b603b6ba6a?width=448",
+    "c": "management",
+    "m": true
+  },
+  {
+    "t": "Stickman Rebirth",
+    "s": "stickman-rebirth",
+    "img": "https://static.playgama.com/p-img/pg/stickman-rebirth/big_preview/1fc2877255aa4e00baefbb37a2999096?width=448",
+    "c": "action",
+    "m": true
+  },
+  {
+    "t": "Wreckbox: Robot Fighting",
+    "s": "wreckbox-robot-fighting",
+    "img": "https://static.playgama.com/p-img/pg/wreckbox-robot-fighting/big_preview/53c10712faed4a6889ed34ff407377fb?width=448",
+    "c": "action",
+    "m": true
+  },
+  {
+    "t": "Soccer Random",
+    "s": "soccer-random",
+    "img": "https://static.playgama.com/p-img/pg/soccer-random/big-preview/6f59ef235c1e42198225c02473d66943?width=448",
+    "c": "sports",
+    "m": true
+  },
+  {
+    "t": "Age of Heroes",
+    "s": "age-of-heroes",
+    "img": "https://static.playgama.com/p-img/pg/age-of-heroes/big_preview/2edf00207ba34813b41dd9b22da461c4?width=448",
+    "c": "strategy",
+    "m": true
+  },
+  {
+    "t": "FRAGEN",
+    "s": "fragen",
+    "img": "https://static.playgama.com/p-img/pg/preview/76e1f6a548204f12ae5720e19e5b8fd3?width=448",
+    "c": "first-person-shooter",
+    "m": true
+  },
+  {
+    "t": "Gas Station",
+    "s": "gas-station",
+    "img": "https://static.playgama.com/p-img/pg/gas-station/big_preview/5f102238e733414b9f60dbe71341689c?width=448",
+    "c": "management",
+    "m": true
+  },
+  {
+    "t": "AOD - Art Of Defense",
+    "s": "aod--art-of-defense",
+    "img": "https://static.playgama.com/p-img/pg/aod--art-of-defense/big_preview/748d6b91ce3c4a309fd6df323115b434?width=448",
+    "c": "strategy",
+    "m": true
+  },
+  {
+    "t": "Merge Defense: Army Behind the Wall",
+    "s": "merge-defense-army-behind-the-wall",
+    "img": "https://static.playgama.com/p-img/pg/merge-defense-army-behind-the-wall/big_preview/ba078bbffeaf437a912f0ff3d718f520?width=448",
+    "c": "strategy",
+    "m": true
+  },
+  {
+    "t": "Bottle Jump 3D",
+    "s": "bottle-jump-3d",
+    "img": "https://static.playgama.com/p-img/pg/bottle-jump-3d/big_preview/845373a9035146028a44366f2e2bbdae?width=448",
+    "c": "arcade",
+    "m": true
+  },
+  {
+    "t": "Sprunki World Online RP - Play with Friends!",
+    "s": "sprunki-world-online-rp--play-with-friends",
+    "img": "https://static.playgama.com/p-img/pg/preview/bcdafab3d3b649bb85f7dd872c4879f2?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Obby: +1 Digging Power per Click",
+    "s": "obby-1-digging-power-per-click",
+    "img": "https://static.playgama.com/p-img/pg/preview/32e7a892836f42cea85359f4387c105e?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Hook A Brainrot",
+    "s": "hook-a-brainrot",
+    "img": "https://static.playgama.com/p-img/pg/hook-a-brainrot/big_preview/991c28e8457d4ced9e542e0db7c3ec67?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "My Town Home: Family Playhouse",
+    "s": "my-town-home-family-playhouse",
+    "img": "https://static.playgama.com/p-img/pg/my-town-home-family-playhouse/big_preview/7cfc3b9750e84aceb634888d9518f8d3?width=448",
+    "c": "beauty-games",
+    "m": true
+  },
+  {
+    "t": "Master Chess",
+    "s": "master-chess",
+    "img": "https://static.playgama.com/p-img/pg/master-chess/big-preview/52cdd471a5044f1e94c36787ee523746?width=448",
+    "c": "board",
+    "m": true
+  },
+  {
+    "t": "Hidden Objects",
+    "s": "hidden-objects",
+    "img": "https://static.playgama.com/p-img/pg/hidden-objects/big_preview/f08cd1f8c53a4009a52067e2c7b1ab0f?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Bubble Shooter: Tap & Pop",
+    "s": "bubble-shooter-tap--pop",
+    "img": "https://static.playgama.com/p-img/pg/bubble-shooter-tap--pop/big-preview/c64cb16afcdf4a9b8aa6dde6b6cec88d?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Basketball Stars",
+    "s": "basketball-stars",
+    "img": "https://static.playgama.com/p-img/pg/basketball-stars/big_preview/2e0653c710ad43e09c40d1ba5968e447?width=448",
+    "c": "sports",
+    "m": true
+  },
+  {
+    "t": "Mystery Dumpling Go: Merge IO",
+    "s": "mystery-dumpling-go-merge-io",
+    "img": "https://static.playgama.com/p-img/pg/mystery-dumpling-go-merge-io/big_preview/8750aaf5c1994826b8156399b0907a6c?width=448",
+    "c": "io",
+    "m": true
+  },
+  {
+    "t": "Hazmob FPS: Online Shooter",
+    "s": "hazmob-fps-online-shooter",
+    "img": "https://static.playgama.com/p-img/pg/hazmob-fps-online-shooter/big_preview/df01c609f8c44052b837b336d0e63617?width=448",
+    "c": "first-person-shooter",
+    "m": true
+  },
+  {
+    "t": "Hidden Object: My Hotel",
+    "s": "hidden-object-my-hotel",
+    "img": "https://static.playgama.com/p-img/pg/hidden-object-my-hotel/big-preview/94eab6bba922419d904b5872c8a1fb52?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Playground Man! Ragdoll Show!",
+    "s": "playground-man-ragdoll-show",
+    "img": "https://static.playgama.com/p-img/pg/playground-man-ragdoll-show/big-preview/02200d9a409548de91fdde8bbd455692?width=448",
+    "c": "ragdoll",
+    "m": true
+  },
+  {
+    "t": "Snake 2048",
+    "s": "snake-2048-64be-1",
+    "img": "https://static.playgama.com/p-img/pg/snake-2048-64be-1/big-preview/ac8a1a98a2a14b65a0a04ee3f82ef222?width=448",
+    "c": "io",
+    "m": true
+  },
+  {
+    "t": "Geometry Arrow 2",
+    "s": "geometry-arrow-2",
+    "img": "https://static.playgama.com/p-img/pg/geometry-arrow-2/big-preview/fa9899500c7145d3a791954f399fcb3b?width=448",
+    "c": "arcade",
+    "m": true
+  },
+  {
+    "t": "The Farmers: Grace's Island",
+    "s": "the-farmers-graces-island",
+    "img": "https://static.playgama.com/p-img/pg/preview/b2eb01a548d949028c91dd9b1afe5029?width=448",
+    "c": "simulation",
+    "m": false
+  },
+  {
+    "t": "Chess Online Multiplayer",
+    "s": "chess-online-multiplayer",
+    "img": "https://static.playgama.com/p-img/pg/preview/dd9781afd09a46418fea5d992bb7edfa?width=448",
+    "c": "board",
+    "m": true
+  },
+  {
+    "t": "Backgammon",
+    "s": "backgammon-multiplayer",
+    "img": "https://static.playgama.com/p-img/pg/preview/59a0122104b84019b1fbec9f1478c444?width=448",
+    "c": "board",
+    "m": true
+  },
+  {
+    "t": "Fruit Merge: Juicy Drop Game",
+    "s": "fruit-merge-playgama",
+    "img": "https://static.playgama.com/p-img/pg/fruit-merge-playgama/big_preview/f88e2107d6554e668566d486ba0518a4?width=448",
+    "c": "merge",
+    "m": true
+  },
+  {
+    "t": "Car Destruction King",
+    "s": "car-destruction-king",
+    "img": "https://static.playgama.com/p-img/pg/car-destruction-king/big_preview/0ca8f4094cfd4826b9888ea1d094bdd7?width=448",
+    "c": "driving",
+    "m": true
+  },
+  {
+    "t": "Bubble Blast",
+    "s": "bubble-blast",
+    "img": "https://static.playgama.com/p-img/pg/bubble-blast/big-preview/48be0e1ca5354daa8378d69daea53114?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Word Search Hidden Words",
+    "s": "word-search-hidden-words",
+    "img": "https://static.playgama.com/p-img/pg/word-search-hidden-words/big-preview/ec39a0b3c0e0496b906fa2b63a7162f2?width=448",
+    "c": "words",
+    "m": true
+  },
+  {
+    "t": "Find the Frog - Hidden Objects",
+    "s": "find-the-frog--hidden-objects",
+    "img": "https://static.playgama.com/p-img/pg/preview/d7db319a5bfe4f69997161c68891d37c?width=448",
+    "c": "hidden-object",
+    "m": true
+  },
+  {
+    "t": "Age of Tanks Warriors: TD War",
+    "s": "age-of-tanks-warriors-td-war",
+    "img": "https://static.playgama.com/p-img/pg/age-of-tanks-warriors-td-war/big-preview/5061aadf18094454bc3abd61cef1477e?width=448",
+    "c": "strategy",
+    "m": true
+  },
+  {
+    "t": "Vega Mix 2: Adventure",
+    "s": "vega-mix-2-adventure",
+    "img": "https://static.playgama.com/p-img/pg/vega-mix-2-adventure/big-preview/46f5bcaca15b411382afc96ac1c38132?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Gym Simulator Online, Escape",
+    "s": "gym-simulator-online-escape",
+    "img": "https://static.playgama.com/p-img/pg/gym-simulator-online-escape/big_preview/c86dc8829aa6427eadcf81f662e549de?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Home Design: Decorate House",
+    "s": "home-design-decorate-house",
+    "img": "https://static.playgama.com/p-img/pg/home-design-decorate-house/big_preview/732dcf8246c241bbb8bee665c08a5321?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Animal Hair Salon",
+    "s": "animal-hair-salon",
+    "img": "https://static.playgama.com/p-img/pg/animal-hair-salon/big-preview/8ac649a2cf904f6091271cdecbab4055?width=448",
+    "c": "beauty-games",
+    "m": true
+  },
+  {
+    "t": "Color Pixels - Coloring by Numbers",
+    "s": "color-pixels-coloring-by-numbers",
+    "img": "https://static.playgama.com/p-img/pg/color-pixels-coloring-by-numbers/big-preview/549956d9cbc04d79abf3be99ad2a5e26?width=448",
+    "c": "drawing",
+    "m": true
+  },
+  {
+    "t": "Emerland Solitaire",
+    "s": "emerland-solitaire",
+    "img": "https://static.playgama.com/p-img/pg/emerland-solitaire/big-preview/a28ad092fa0846c2a837bfdbf4024a0d?width=448",
+    "c": "cards",
+    "m": true
+  },
+  {
+    "t": "Italian Brainrot Find the Difference",
+    "s": "italian-brainrot-find-the-difference",
+    "img": "https://static.playgama.com/p-img/pg/italian-brainrot-find-the-difference/big-preview/631d6272edb849768c1fef6ce240b8fb?width=448",
+    "c": "puzzle",
+    "m": true
+  },
+  {
+    "t": "Obby: Mini-Games VS 1000",
+    "s": "obby-minigames-vs-1000",
+    "img": "https://static.playgama.com/p-img/pg/obby-minigames-vs-1000/big-preview/2aee5acec97e44c0abfc6788c3366e5a?width=448",
+    "c": "obby",
+    "m": true
+  },
+  {
+    "t": "Wood Blocks Jam",
+    "s": "wood-blocks-jam",
+    "img": "https://static.playgama.com/p-img/pg/wood-blocks-jam/big-preview/f8a46a136d1043fd8ab89994b49ec933?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Word Solitaire",
+    "s": "word-solitaire",
+    "img": "https://static.playgama.com/p-img/pg/word-solitaire/big_preview/4d5b96263605435ea229215ef523a0f4?width=448",
+    "c": "cards",
+    "m": true
+  },
+  {
+    "t": "Millionaire Life",
+    "s": "millionaire-life",
+    "img": "https://static.playgama.com/p-img/pg/preview/352a9b903c1e4ecd9161497ad961bd9f?width=448",
+    "c": "simulation",
+    "m": true
+  },
+  {
+    "t": "Popping Candies",
+    "s": "popping-candies",
+    "img": "https://static.playgama.com/p-img/pg/popping-candies/big-preview/7546f1f72f59475487a53c82adfb7c89?width=448",
+    "c": "matching",
+    "m": true
+  },
+  {
+    "t": "Idle Train Empire Tycoon",
+    "s": "idle-train-empire",
+    "img": "https://static.playgama.com/p-img/pg/idle-train-empire/big-preview/e3802898026944ec8bd00e4beea2ca24?width=448",
+    "c": "management",
+    "m": true
+  },
+  {
+    "t": "Sticker Art Book Puzzle",
+    "s": "sticker-art-book-puzzle",
+    "img": "https://static.playgama.com/p-img/pg/sticker-art-book-puzzle/big-preview/dee5b7da5ae240e6a8b03370e6eb8faa?width=448",
+    "c": "drawing",
+    "m": true
+  },
+  {
+    "t": "Find Out Hidden Object",
+    "s": "find-out-hidden-object",
+    "img": "https://static.playgama.com/p-img/pg/find-out-hidden-object/big-preview/7d83bf75c3254e38872ba1bc8a712434?width=448",
+    "c": "hidden-object",
+    "m": true
+  }
+]
