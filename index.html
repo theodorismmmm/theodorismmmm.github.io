@@ -460,6 +460,12 @@ body.light-theme .top-like-count{color:rgba(0,0,0,.58)}
   color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums;
 }
 body.light-theme .vote-countdown{color:rgba(0,0,0,.48)}
+.vote-status{
+  margin:-2px 0 10px;
+  font-size:12px;font-weight:650;line-height:1.4;
+  color:rgba(255,255,255,.55);
+}
+body.light-theme .vote-status{color:rgba(0,0,0,.55)}
 .top-games-tabs{margin:0 0 12px}
 .vote-toast{
   position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));
@@ -956,6 +962,7 @@ body.arcade-ready .easy-landing{display:none!important}
             </div>
             <section class="portal-section" id="topGamesSectionA" aria-labelledby="topGamesHeadingA" hidden>
               <h3 id="topGamesHeadingA">Beliebteste Games <span class="portal-count" id="topGamesCountA"></span><span class="vote-countdown" id="voteCountdownA" hidden></span></h3>
+              <p class="vote-status" id="voteStatusA" hidden></p>
               <div class="portal-filters top-games-tabs" id="topGamesTabsA" role="tablist" aria-label="Zeitraum"></div>
               <div class="portal-grid" id="topGamesGridA" role="list"></div>
               <p class="portal-empty" id="topGamesEmptyA" hidden>Noch keine Stimmen – sei der Erste!</p>
@@ -1032,6 +1039,7 @@ body.arcade-ready .easy-landing{display:none!important}
             </div>
             <section class="portal-section" id="topGamesSectionB" aria-labelledby="topGamesHeadingB" hidden>
               <h3 id="topGamesHeadingB">Beliebteste Games <span class="portal-count" id="topGamesCountB"></span><span class="vote-countdown" id="voteCountdownB" hidden></span></h3>
+              <p class="vote-status" id="voteStatusB" hidden></p>
               <div class="portal-filters top-games-tabs" id="topGamesTabsB" role="tablist" aria-label="Zeitraum"></div>
               <div class="portal-grid" id="topGamesGridB" role="list"></div>
               <p class="portal-empty" id="topGamesEmptyB" hidden>Noch keine Stimmen – sei der Erste!</p>
@@ -1396,7 +1404,7 @@ body.arcade-ready .easy-landing{display:none!important}
   let topPeriod = "today";
   let topCache = {today:null, week:null};
   let voteToastTimer = null;
-  let voteBusy = new Set();
+  let voteCastInFlight = false;
   let voteCountdownTimer = null;
   let trackedBerlinDay = null;
   let voteDayRefreshing = false;
@@ -1567,11 +1575,38 @@ body.arcade-ready .easy-landing{display:none!important}
   function voteCountdownLabel(ms = msUntilBerlinMidnight()){
     return "Neue Stimmen in " + formatCountdown(ms);
   }
+  function alreadyVotedToastLabel(ms = msUntilBerlinMidnight()){
+    return "Du hast heute schon abgestimmt – neue Stimme in " + formatCountdown(ms);
+  }
+  function todaysVote(){
+    for(const [gameId, vote] of myVotesToday){
+      return {gameId, vote:Number(vote)};
+    }
+    return null;
+  }
+  function hasVotedToday(){
+    return myVotesToday.size > 0;
+  }
   function updateVoteCountdownLabels(ms = msUntilBerlinMidnight()){
     const label = voteCountdownLabel(ms);
     document.querySelectorAll(".vote-countdown").forEach(el => {
       el.hidden = !votesEnabled;
       el.textContent = label;
+    });
+    updateVoteStatusLines();
+  }
+  function updateVoteStatusLines(){
+    const today = todaysVote();
+    const entry = today ? VOTE_BY_ID[today.gameId] : null;
+    const name = entry ? (entry.listingName || entry.name) : "";
+    document.querySelectorAll(".vote-status").forEach(el => {
+      if(!votesEnabled || !name){
+        el.hidden = true;
+        el.textContent = "";
+        return;
+      }
+      el.hidden = false;
+      el.textContent = "Deine Stimme heute: " + name;
     });
   }
   function showVoteToast(message){
@@ -1587,10 +1622,9 @@ body.arcade-ready .easy-landing{display:none!important}
     }, 3200);
   }
   function applyMyVotesFromServer(mine){
-    myVotesToday = new Map((Array.isArray(mine) ? mine : []).map(row => [row.game_id, Number(row.vote)]));
-    document.querySelectorAll(".game-card-votes[data-vote-id]").forEach(wrap => {
-      syncVoteButtons(wrap.getAttribute("data-vote-id"));
-    });
+    const rows = Array.isArray(mine) ? mine.slice(0, 1) : [];
+    myVotesToday = new Map(rows.map(row => [row.game_id, Number(row.vote)]));
+    syncAllVoteButtons();
   }
   async function refreshVotesForNewBerlinDay(){
     if(voteDayRefreshing || !votesEnabled) return;
@@ -1634,6 +1668,7 @@ body.arcade-ready .easy-landing{display:none!important}
     window.clearInterval(voteCountdownTimer);
     voteCountdownTimer = null;
     document.querySelectorAll(".vote-countdown").forEach(el => { el.hidden = true; });
+    document.querySelectorAll(".vote-status").forEach(el => { el.hidden = true; el.textContent = ""; });
   }
   function thumbsIconHtml(kind){
     const id = kind === "down" ? "icon-thumbs-down" : "icon-thumbs-up";
@@ -2113,10 +2148,12 @@ body.arcade-ready .easy-landing{display:none!important}
 
   function voteButtonsHtml(entry){
     if(!votesEnabled || !entry.voteId) return "";
-    const current = myVotesToday.get(entry.voteId);
+    const today = todaysVote();
+    const locked = Boolean(today);
+    const current = today && today.gameId === entry.voteId ? today.vote : null;
     const likeActive = current === 1 ? " is-active" : "";
     const dislikeActive = current === -1 ? " is-active" : "";
-    const disabled = current === 1 || current === -1 ? " disabled" : "";
+    const disabled = locked ? " disabled" : "";
     return '<div class="game-card-votes" data-vote-id="' + escapeHtml(entry.voteId) + '">' +
       '<button type="button" class="vote-btn' + likeActive + '" data-vote="1" aria-label="Gefällt mir"' + disabled + '>' + thumbsIconHtml("up") + '</button>' +
       '<button type="button" class="vote-btn' + dislikeActive + '" data-vote="-1" aria-label="Gefällt mir nicht"' + disabled + '>' + thumbsIconHtml("down") + '</button>' +
@@ -2138,17 +2175,19 @@ body.arcade-ready .easy-landing{display:none!important}
       });
     });
   }
-  function syncVoteButtons(voteId){
-    if(!voteId) return;
-    const current = myVotesToday.get(voteId);
-    document.querySelectorAll('.game-card-votes[data-vote-id="' + voteId + '"]').forEach(wrap => {
+  function syncAllVoteButtons(){
+    const today = todaysVote();
+    const locked = Boolean(today);
+    document.querySelectorAll(".game-card-votes[data-vote-id]").forEach(wrap => {
+      const voteId = wrap.getAttribute("data-vote-id");
       wrap.querySelectorAll(".vote-btn").forEach(button => {
         const vote = Number(button.getAttribute("data-vote"));
-        const active = current === vote;
+        const active = Boolean(today) && today.gameId === voteId && today.vote === vote;
         button.classList.toggle("is-active", active);
-        button.disabled = current === 1 || current === -1;
+        button.disabled = locked;
       });
     });
+    updateVoteStatusLines();
   }
   function openEntry(slotId, entry){
     if(!entry) return;
@@ -2420,13 +2459,13 @@ body.arcade-ready .easy-landing{display:none!important}
     });
   }
   async function castGameVote(voteId, vote, sourceButton){
-    if(!votesEnabled || voteBusy.has(voteId)) return;
-    if(myVotesToday.has(voteId)){
-      syncVoteButtons(voteId);
-      showVoteToast("Heute schon abgestimmt. " + voteCountdownLabel() + ".");
+    if(!votesEnabled || voteCastInFlight) return;
+    if(hasVotedToday()){
+      syncAllVoteButtons();
+      showVoteToast(alreadyVotedToastLabel());
       return;
     }
-    voteBusy.add(voteId);
+    voteCastInFlight = true;
     if(sourceButton) sourceButton.disabled = true;
     try{
       const result = await supabaseRpc("cast_vote", {
@@ -2441,23 +2480,23 @@ body.arcade-ready .easy-landing{display:none!important}
         }catch(error){
           applyMyVotesFromServer([{game_id:voteId, vote}]);
         }
-        showVoteToast("Danke! " + voteCountdownLabel() + ".");
+        showVoteToast(alreadyVotedToastLabel());
         refreshTopGames();
       }else if(result === "already_voted"){
-        showVoteToast("Heute schon abgestimmt. " + voteCountdownLabel() + ".");
+        showVoteToast(alreadyVotedToastLabel());
         try{
           const mine = await supabaseRpc("my_votes_today", {p_device_id:getVoteDeviceId()});
           applyMyVotesFromServer(mine);
         }catch(error){
           applyMyVotesFromServer([]);
         }
-      }else{
-        if(sourceButton) sourceButton.disabled = false;
+      }else if(sourceButton && !hasVotedToday()){
+        sourceButton.disabled = false;
       }
     }catch(error){
-      if(sourceButton) sourceButton.disabled = false;
+      if(sourceButton && !hasVotedToday()) sourceButton.disabled = false;
     }finally{
-      voteBusy.delete(voteId);
+      voteCastInFlight = false;
     }
   }
   function maybeInitVotes(){
