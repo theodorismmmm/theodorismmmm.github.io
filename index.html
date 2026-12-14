@@ -164,6 +164,81 @@ body.light-theme .settings-panel{background:rgba(255,255,255,.94)}
 .setting-row input{width:19px;height:19px;accent-color:#fff;flex:none;cursor:pointer}
 .settings-panel p{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
 .settings-note{padding-top:12px;border-top:1px solid var(--line)}
+.settings-beta{
+  margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px;
+}
+.settings-beta-label{
+  font-size:10px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--muted);
+}
+.settings-beta-label span{
+  display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid var(--line);
+  border-radius:4px;font-size:9px;letter-spacing:1px;vertical-align:middle;
+}
+.share-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:32px;padding:6px 10px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(8,8,10,.45);color:#fff;
+  font:inherit;font-size:11px;font-weight:700;cursor:pointer;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.share-btn:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12)}
+.share-btn .vote-icon{width:14px;height:14px}
+body.light-theme .share-btn{
+  background:rgba(255,255,255,.7);color:#121214;border-color:rgba(0,0,0,.12);
+}
+body.light-theme .share-btn:hover{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.22)}
+.game-card-actions-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.coplay-shell{
+  position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;gap:0;
+  background:rgba(5,5,6,.96);color:var(--text);
+}
+body.light-theme .coplay-shell{background:rgba(236,236,236,.98);color:#121214}
+.coplay-shell[hidden]{display:none!important}
+.coplay-bar{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);
+}
+.coplay-bar-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.coplay-bar-title{font-size:13px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coplay-status{
+  font-size:11px;font-weight:650;color:rgba(255,255,255,.55);
+  font-variant-numeric:tabular-nums;
+}
+body.light-theme .coplay-status{color:rgba(0,0,0,.55)}
+.coplay-status[data-state="verbunden"]{color:var(--green)}
+.coplay-bar-actions{display:flex;gap:8px;flex:none}
+.coplay-split{
+  flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+}
+.coplay-pane{
+  position:relative;min-width:0;min-height:0;background:#050506;display:flex;flex-direction:column;
+}
+.coplay-pane-label{
+  position:absolute;top:10px;left:10px;z-index:3;
+  padding:4px 8px;border:1px solid var(--line);border-radius:6px;
+  background:rgba(8,8,10,.72);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  pointer-events:none;
+}
+body.light-theme .coplay-pane-label{background:rgba(255,255,255,.88);color:#121214}
+.coplay-local-host,.coplay-remote-host{
+  flex:1;min-height:0;position:relative;overflow:hidden;
+}
+.coplay-remote-host video{
+  width:100%;height:100%;object-fit:contain;background:#000;display:block;
+}
+.coplay-hint{
+  position:absolute;inset:auto 12px 12px 12px;z-index:4;
+  padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:rgba(18,18,20,.92);font-size:12px;line-height:1.5;color:rgba(255,255,255,.78);
+}
+body.light-theme .coplay-hint{background:rgba(255,255,255,.94);color:rgba(0,0,0,.72)}
+.coplay-hint[hidden]{display:none!important}
+@media(max-width:820px){
+  .coplay-split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+}
 .main{min-height:0;flex:1;display:flex;flex-direction:column;gap:12px}
 .player-shell{
   flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:12px;
@@ -812,6 +887,8 @@ body.arcade-ready .easy-landing{display:none!important}
   <symbol id="icon-split" viewBox="0 0 24 24"><path d="M12 3v18M4 7h5v10H4zm11 0h5v10h-5z"/></symbol>
   <symbol id="icon-thumbs-up" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
   <symbol id="icon-thumbs-down" viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></symbol>
+  <symbol id="icon-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 3.9M15.4 6.6l-6.8 3.9"/></symbol>
+  <symbol id="icon-leave" viewBox="0 0 24 24"><path d="M10 17 5 12l5-5M5 12h11"/><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4"/></symbol>
 </svg>
 <div class="easy-landing" id="easyLanding">
   <header class="easy-top">
@@ -927,6 +1004,11 @@ body.arcade-ready .easy-landing{display:none!important}
           <p id="bayChromeDescription">Blendet Leisten aus, damit das Spiel den ganzen Bildschirm nutzt.</p>
           <label class="setting-row" for="perfBoostToggle">FPS-Boost fürs Spiel<input id="perfBoostToggle" type="checkbox" aria-describedby="perfBoostDescription" checked></label>
           <p id="perfBoostDescription">Gibt dem iframe mehr GPU-Luft. Menü-Animationen bleiben beim Bedienen erhalten.</p>
+          <div class="settings-beta" aria-labelledby="betaFeaturesLabel">
+            <div class="settings-beta-label" id="betaFeaturesLabel">Beta-Features <span>Beta</span></div>
+            <label class="setting-row" for="coPlayToggle">Zusammen spielen<input id="coPlayToggle" type="checkbox" aria-describedby="coPlayDescription"></label>
+            <p id="coPlayDescription">Live Side-by-Side mit einem Freund (Originals + CS2 Retakes). Experimentell — Verbindung über WebRTC.</p>
+          </div>
           <p class="settings-note">Zwei Spiele gleichzeitig: Dual aktivieren, dann in jedem Slot ein Spiel starten.</p>
         </section>
       </div>
@@ -1121,6 +1203,34 @@ body.arcade-ready .easy-landing{display:none!important}
   <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
 </dialog>
 <div class="vote-toast" id="voteToast" role="status" aria-live="polite" hidden></div>
+<div class="coplay-shell" id="coPlayShell" hidden>
+  <div class="coplay-bar">
+    <div class="coplay-bar-meta">
+      <div class="coplay-bar-title" id="coPlayTitle">Zusammen spielen</div>
+      <div class="coplay-status" id="coPlayStatus" data-state="wartet auf Freund">wartet auf Freund</div>
+    </div>
+    <div class="coplay-bar-actions">
+      <button type="button" class="btn ripple-host" id="coPlayLeaveBtn" aria-label="Raum verlassen">
+        <svg class="icon" aria-hidden="true"><use href="#icon-leave"/></svg>
+        <span class="settings-label">Verlassen</span>
+      </button>
+    </div>
+  </div>
+  <div class="coplay-split">
+    <section class="coplay-pane" aria-label="Dein Spiel">
+      <div class="coplay-pane-label">Du</div>
+      <div class="coplay-local-host" id="coPlayLocalHost"></div>
+      <p class="coplay-hint" id="coPlayHint" hidden></p>
+    </section>
+    <section class="coplay-pane" aria-label="Freund">
+      <div class="coplay-pane-label">Freund</div>
+      <div class="coplay-remote-host" id="coPlayRemoteHost">
+        <video id="coPlayRemoteVideo" autoplay playsinline muted></video>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="coplay.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1760,7 +1870,8 @@ body.arcade-ready .easy-landing{display:none!important}
       featuredAlt:name + " Vorschaubild",
       initial:ioInitial(name),
       voteId:"io:" + slugifyVoteName(name),
-      persist:false
+      persist:false,
+      coPlay:/retakes\.io/i.test(url) || /cs2\s*retakes/i.test(name)
     };
   }
   async function loadPlaygama(){
@@ -1832,6 +1943,21 @@ body.arcade-ready .easy-landing{display:none!important}
   const themeBtn = document.getElementById("themeBtn");
   const bayChromeToggle = document.getElementById("bayChromeToggle");
   const perfBoostToggle = document.getElementById("perfBoostToggle");
+  const coPlayToggle = document.getElementById("coPlayToggle");
+  const coPlayShell = document.getElementById("coPlayShell");
+  const coPlayTitle = document.getElementById("coPlayTitle");
+  const coPlayStatus = document.getElementById("coPlayStatus");
+  const coPlayLeaveBtn = document.getElementById("coPlayLeaveBtn");
+  const coPlayLocalHost = document.getElementById("coPlayLocalHost");
+  const coPlayRemoteVideo = document.getElementById("coPlayRemoteVideo");
+  const coPlayHint = document.getElementById("coPlayHint");
+  const CoPlay = window.ArcadeCoPlay || null;
+  let coPlayEnabled = CoPlay ? CoPlay.isEnabled() : false;
+  let coPlaySession = null;
+  let coPlayActive = false;
+  let coPlayPendingInvite = CoPlay ? CoPlay.readInviteFromLocation() : null;
+  let coPlayLocalStream = null;
+  let coPlayCaptureTimer = null;
   const bayRevealBtn = document.getElementById("bayRevealBtn");
   const statusText = document.getElementById("statusText");
   const statusDot = document.getElementById("statusDot");
@@ -1997,6 +2123,24 @@ body.arcade-ready .easy-landing{display:none!important}
     preferences.set("webEmbedPerfBoost", String(perfBoostToggle.checked));
   });
 
+  function setCoPlayEnabled(enabled, {rerender = true} = {}){
+    coPlayEnabled = Boolean(enabled);
+    if(CoPlay) CoPlay.setEnabled(coPlayEnabled);
+    if(coPlayToggle) coPlayToggle.checked = coPlayEnabled;
+    if(rerender){
+      ["a", "b"].forEach(id => {
+        const slot = slots[id];
+        if(slot && !slot.gameId) renderPortal(id);
+      });
+    }
+  }
+  if(coPlayToggle){
+    coPlayToggle.checked = coPlayEnabled;
+    coPlayToggle.addEventListener("change", () => {
+      setCoPlayEnabled(coPlayToggle.checked);
+    });
+  }
+
   function setMenuHot(hot){
     document.body.classList.toggle("menu-hot", hot);
     window.clearTimeout(menuHotTimer);
@@ -2010,7 +2154,8 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   ["pointerenter","focusin"].forEach(type => {
     document.addEventListener(type, event => {
-      if(event.target.closest(".topbar, .settings-wrap, .game-controls, .bay-reveal-btn, .footer, .slot-bar")){
+      const target = event.target && event.target.nodeType === 1 ? event.target : event.target && event.target.parentElement;
+      if(target && target.closest && target.closest(".topbar, .settings-wrap, .game-controls, .bay-reveal-btn, .footer, .slot-bar")){
         setMenuHot(true);
       }
     }, true);
@@ -2023,7 +2168,8 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   settingsBtn.addEventListener("click", () => setSettingsOpen(settingsPanel.hidden));
   document.addEventListener("click", event => {
-    if(!event.target.closest(".settings-wrap")) setSettingsOpen(false);
+    const target = event.target && event.target.nodeType === 1 ? event.target : event.target && event.target.parentElement;
+    if(!(target && target.closest && target.closest(".settings-wrap"))) setSettingsOpen(false);
   });
 
   function setDualMode(enabled){
@@ -2189,6 +2335,29 @@ body.arcade-ready .easy-landing{display:none!important}
     if(entry.io && entry.embeddable === false) openExternalGame(entry.url);
     else playGame(slotId, entry.id);
   }
+  function coPlayGameKey(entry){
+    if(!entry) return "";
+    return entry.voteId || entry.id;
+  }
+  function resolveCoPlayEntry(gameKey){
+    if(!gameKey) return null;
+    if(VOTE_BY_ID[gameKey]) return VOTE_BY_ID[gameKey];
+    const byId = entryById(gameKey);
+    if(byId) return byId;
+    const needle = String(gameKey).toLowerCase();
+    return [...LIBRARY, ...IO_ENTRIES, ...PLAYGAMA_ENTRIES].find(entry => {
+      return coPlayGameKey(entry).toLowerCase() === needle
+        || String(entry.id).toLowerCase() === needle
+        || String(entry.name).toLowerCase() === needle;
+    }) || null;
+  }
+  function shareButtonHtml(entry){
+    if(!CoPlay || !coPlayEnabled || !CoPlay.isSupportedEntry(entry)) return "";
+    return '<button type="button" class="share-btn" data-coplay-share="1" aria-label="Zusammen spielen: Link teilen">' +
+      '<svg class="vote-icon" aria-hidden="true"><use href="#icon-share"/></svg>' +
+      '<span>Teilen</span>' +
+    '</button>';
+  }
   function appendGameCards(slotId, container, entries, options = {}){
     const {likeCounts = null} = options;
     entries.forEach((entry, index) => {
@@ -2217,23 +2386,34 @@ body.arcade-ready .easy-landing{display:none!important}
           '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
           '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
           '<div class="game-card-actions">' +
-            '<span class="game-card-cta">' + (external ? "Öffnen" : "Play") + '</span>' +
+            '<div class="game-card-actions-left">' +
+              '<span class="game-card-cta">' + (external ? "Öffnen" : "Play") + '</span>' +
+              shareButtonHtml(entry) +
+            '</div>' +
             likeHtml +
             voteButtonsHtml(entry) +
           '</div>' +
         '</div>';
       const activate = () => openEntry(slotId, entry);
       card.addEventListener("click", event => {
-        if(event.target.closest(".vote-btn")) return;
+        if(event.target.closest(".vote-btn, [data-coplay-share]")) return;
         activate();
       });
       card.addEventListener("keydown", event => {
-        if(event.target.closest(".vote-btn")) return;
+        if(event.target.closest(".vote-btn, [data-coplay-share]")) return;
         if(event.key === "Enter" || event.key === " "){
           event.preventDefault();
           activate();
         }
       });
+      const shareBtn = card.querySelector("[data-coplay-share]");
+      if(shareBtn){
+        shareBtn.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          startCoPlayShare(slotId, entry);
+        });
+      }
       container.append(card);
     });
     bindVoteButtons(container);
@@ -3004,6 +3184,188 @@ body.arcade-ready .easy-landing{display:none!important}
     if(event.persisted) showMathCover();
   });
 
+  function setCoPlayStatus(label){
+    if(!coPlayStatus) return;
+    coPlayStatus.textContent = label;
+    coPlayStatus.dataset.state = label;
+  }
+  function showCoPlayHint(message){
+    if(!coPlayHint) return;
+    if(!message){
+      coPlayHint.hidden = true;
+      coPlayHint.textContent = "";
+      return;
+    }
+    coPlayHint.hidden = false;
+    coPlayHint.textContent = message;
+  }
+  function mountCoPlayViewport(slot){
+    if(!coPlayLocalHost || !slot || !slot.viewport) return;
+    if(coPlayLocalHost.contains(slot.viewport)) return;
+    coPlayLocalHost.appendChild(slot.viewport);
+    slot.viewport.style.height = "100%";
+  }
+  function restoreCoPlayViewport(slot){
+    if(!slot || !slot.viewport || !slot.root) return;
+    if(slot.root.contains(slot.viewport)) return;
+    const bar = slot.root.querySelector(".slot-bar");
+    if(bar && bar.nextSibling) slot.root.insertBefore(slot.viewport, bar.nextSibling);
+    else slot.root.appendChild(slot.viewport);
+    slot.viewport.style.height = "";
+  }
+  function stopCoPlayCaptureWatch(){
+    window.clearTimeout(coPlayCaptureTimer);
+    coPlayCaptureTimer = null;
+  }
+  async function leaveCoPlaySession({openPortalAfter = true} = {}){
+    stopCoPlayCaptureWatch();
+    if(coPlaySession){
+      try{ await coPlaySession.dispose(); }catch(error){}
+      coPlaySession = null;
+    }
+    if(CoPlay) CoPlay.stopStream(coPlayLocalStream);
+    coPlayLocalStream = null;
+    if(coPlayRemoteVideo){
+      coPlayRemoteVideo.srcObject = null;
+    }
+    const slot = slots.a;
+    restoreCoPlayViewport(slot);
+    if(coPlayShell) coPlayShell.hidden = true;
+    coPlayActive = false;
+    showCoPlayHint("");
+    setCoPlayStatus("getrennt");
+    document.body.classList.remove("coplay-active");
+    if(openPortalAfter) openPortal("a");
+  }
+  async function beginLocalCapture(entry, slot){
+    if(!CoPlay) throw new Error("coplay");
+    const frame = entry.persist ? slot.bay : slot.frame;
+    const cropEl = slot.viewport;
+    const captured = await CoPlay.captureLocalStream(entry, frame, cropEl, message => {
+      showCoPlayHint(message);
+      showVoteToast(message);
+    });
+    coPlayLocalStream = captured.stream;
+    if(captured.mode === "canvas") showCoPlayHint("");
+    else showCoPlayHint("Bildschirmfreigabe aktiv — nur dieser Tab wird geteilt.");
+    const videoTrack = coPlayLocalStream.getVideoTracks()[0];
+    if(videoTrack){
+      videoTrack.addEventListener("ended", () => {
+        showVoteToast("Freigabe beendet");
+        leaveCoPlaySession();
+      });
+    }
+    return captured;
+  }
+  async function enterCoPlaySession({entry, roomId, isHost}){
+    if(!CoPlay || !entry) return;
+    if(entry.io && entry.embeddable === false){
+      showVoteToast("Dieses Spiel öffnet nur in einem neuen Tab");
+      return;
+    }
+    rebuildVoteIndex();
+    await leaveCoPlaySession({openPortalAfter:false});
+    setCoPlayEnabled(true, {rerender:false});
+    if(dualMode) setDualMode(false);
+    setSettingsOpen(false);
+    document.body.classList.add("coplay-active");
+    coPlayActive = true;
+    if(coPlayTitle) coPlayTitle.textContent = (entry.listingName || entry.name) + " · Zusammen";
+    setCoPlayStatus("wartet auf Freund");
+    if(coPlayShell) coPlayShell.hidden = false;
+    mountCoPlayViewport(slots.a);
+    playGame("a", entry.id, {forceReload:true});
+
+    const waitReady = () => new Promise(resolve => {
+      if(typeof window.__coPlayTestCapture === "function"){
+        resolve();
+        return;
+      }
+      const started = Date.now();
+      const tick = () => {
+        if(slots.a.ready || Date.now() - started > 12000){
+          resolve();
+          return;
+        }
+        coPlayCaptureTimer = window.setTimeout(tick, 250);
+      };
+      tick();
+    });
+    await waitReady();
+
+    try{
+      await beginLocalCapture(entry, slots.a);
+    }catch(error){
+      showVoteToast("Freigabe abgebrochen");
+      await leaveCoPlaySession();
+      return;
+    }
+
+    try{
+      coPlaySession = CoPlay.createSession({
+        supabaseUrl:SUPABASE_URL,
+        supabaseKey:SUPABASE_ANON_KEY,
+        roomId,
+        gameKey:coPlayGameKey(entry),
+        isHost,
+        onStatus:(label) => setCoPlayStatus(label),
+        onRemoteStream:(stream) => {
+          if(coPlayRemoteVideo){
+            coPlayRemoteVideo.srcObject = stream;
+            coPlayRemoteVideo.play().catch(() => {});
+          }
+        },
+        onPeerLeft:() => {
+          showVoteToast("Freund hat verlassen");
+          setCoPlayStatus("getrennt");
+        },
+        onRoomFull:() => {
+          showVoteToast("Raum ist voll (max. 2)");
+          leaveCoPlaySession();
+        },
+        onError:() => {
+          showVoteToast("Verbindung fehlgeschlagen");
+          setCoPlayStatus("getrennt");
+        }
+      });
+      await coPlaySession.start(coPlayLocalStream);
+    }catch(error){
+      showVoteToast("Realtime nicht erreichbar");
+      await leaveCoPlaySession();
+    }
+  }
+  async function startCoPlayShare(slotId, entry){
+    if(!CoPlay || !coPlayEnabled || !CoPlay.isSupportedEntry(entry)) return;
+    const roomId = CoPlay.randomRoomId();
+    const gameKey = coPlayGameKey(entry);
+    const invite = CoPlay.buildInviteUrl(roomId, gameKey);
+    try{
+      await CoPlay.copyText(invite);
+      showVoteToast("Link kopiert");
+    }catch(error){
+      showVoteToast("Link konnte nicht kopiert werden");
+    }
+    await enterCoPlaySession({entry, roomId, isHost:true});
+  }
+  async function consumeCoPlayInvite(){
+    if(!CoPlay || !coPlayPendingInvite) return;
+    const invite = coPlayPendingInvite;
+    coPlayPendingInvite = null;
+    CoPlay.clearInviteFromLocation();
+    setCoPlayEnabled(true, {rerender:true});
+    if(!IO_ENTRIES.length) await loadIoGames();
+    rebuildVoteIndex();
+    const entry = resolveCoPlayEntry(invite.gameKey);
+    if(!entry || !CoPlay.isSupportedEntry(entry)){
+      showVoteToast("Spiel für Zusammen spielen nicht gefunden");
+      return;
+    }
+    await enterCoPlaySession({entry, roomId:invite.roomId, isHost:false});
+  }
+  if(coPlayLeaveBtn){
+    coPlayLeaveBtn.addEventListener("click", () => leaveCoPlaySession());
+  }
+
   function bootArcade(){
     if(arcadeBooted) return;
     arcadeBooted = true;
@@ -3015,6 +3377,15 @@ body.arcade-ready .easy-landing{display:none!important}
       // Stay on portal by default after overhaul — user picks from cards.
     }
     if(!preferences.get("tutorialSeen")) openTutorial();
+    if(coPlayPendingInvite){
+      window.setTimeout(() => {
+        if(tutorial && tutorial.open){
+          tutorial.addEventListener("close", () => { consumeCoPlayInvite(); }, {once:true});
+        }else{
+          consumeCoPlayInvite();
+        }
+      }, 60);
+    }
   }
 
   function enterArcadeFromLanding(){
