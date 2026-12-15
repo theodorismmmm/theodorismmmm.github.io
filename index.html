@@ -193,11 +193,26 @@ body.light-theme .share-btn{
 body.light-theme .share-btn:hover{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.22)}
 .game-card-actions-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .coplay-shell{
-  position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;gap:0;
-  background:rgba(5,5,6,.96);color:var(--text);
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;gap:0;
+  width:100%;height:100%;height:100dvh;max-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing:border-box;
+  background:#050506;color:var(--text);
+  overflow:hidden;
 }
-body.light-theme .coplay-shell{background:rgba(236,236,236,.98);color:#121214}
+body.light-theme .coplay-shell{background:#ececec;color:#121214}
 .coplay-shell[hidden]{display:none!important}
+body.coplay-active{
+  overflow:hidden!important;
+}
+body.coplay-active .app-wrap{
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body.coplay-active .coplay-shell{
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
 .coplay-bar{
   flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);
@@ -216,6 +231,7 @@ body.light-theme .coplay-status{color:rgba(0,0,0,.55)}
 }
 .coplay-pane{
   position:relative;min-width:0;min-height:0;background:#050506;display:flex;flex-direction:column;
+  overflow:hidden;
 }
 .coplay-pane-label{
   position:absolute;top:10px;left:10px;z-index:3;
@@ -225,7 +241,10 @@ body.light-theme .coplay-status{color:rgba(0,0,0,.55)}
 }
 body.light-theme .coplay-pane-label{background:rgba(255,255,255,.88);color:#121214}
 .coplay-local-host,.coplay-remote-host{
-  flex:1;min-height:0;position:relative;overflow:hidden;
+  flex:1;min-height:0;position:relative;overflow:hidden;width:100%;height:100%;
+}
+.coplay-local-host .slot-viewport{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;flex:none!important;
 }
 .coplay-remote-host video{
   width:100%;height:100%;object-fit:contain;background:#000;display:block;
@@ -238,7 +257,17 @@ body.light-theme .coplay-pane-label{background:rgba(255,255,255,.88);color:#1212
 body.light-theme .coplay-hint{background:rgba(255,255,255,.94);color:rgba(0,0,0,.72)}
 .coplay-hint[hidden]{display:none!important}
 @media(max-width:820px){
-  .coplay-split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .coplay-split{
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0,1.15fr) minmax(0,0.85fr);
+  }
+  .coplay-pane[aria-label="Dein Spiel"]{order:1}
+  .coplay-pane[aria-label="Freund"]{order:2}
+  .coplay-bar{padding:8px 10px}
+  .coplay-bar-title{font-size:12px}
+  .top-actions{gap:6px}
+  .portal-filters{gap:6px}
+  .portal-chip{padding:7px 10px;font-size:11px}
 }
 .main{min-height:0;flex:1;display:flex;flex-direction:column;gap:12px}
 .player-shell{
@@ -917,9 +946,21 @@ body.arcade-ready .easy-landing{display:none!important}
   .brand-sub{display:none}
   .settings-label{display:none}
   .portal-grid{grid-template-columns:1fr 1fr}
+  .app-wrap{
+    padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    gap:8px;
+  }
+  .topbar{gap:8px;align-items:flex-start}
+  .top-actions{flex:1;justify-content:flex-end;max-width:100%}
+  .btn{min-height:40px;padding:8px 10px}
+  .portal{padding:12px 10px 18px}
+  .portal-filters{display:flex;flex-wrap:wrap}
+  body.dual-mode .player-shell{gap:8px}
 }
 @media(max-width:520px){
   .portal-grid{grid-template-columns:1fr}
+  .game-controls{padding:8px 10px;gap:8px}
+  .controls-right{gap:6px}
 }
 </style>
 </head>
@@ -3476,6 +3517,16 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   async function beginLocalCapture(entry, slot){
     if(!CoPlay) throw new Error("coplay");
+    // Mobile browsers open a broken tab/screen picker; use a quiet placeholder stream instead.
+    if(isMobileDevice()){
+      const stream = CoPlay.fakeColorStream
+        ? CoPlay.fakeColorStream("#141418")
+        : null;
+      if(!stream) throw new Error("mobile-capture");
+      coPlayLocalStream = stream;
+      showCoPlayHint("Handy: Bildschirm wird nicht geteilt — Freund sieht einen Platzhalter. Du spielst normal.");
+      return {stream, mode:"mobile-placeholder"};
+    }
     const frame = entry.persist ? slot.bay : slot.frame;
     const cropEl = slot.viewport;
     const captured = await CoPlay.captureLocalStream(entry, frame, cropEl, message => {
@@ -3598,6 +3649,8 @@ body.arcade-ready .easy-landing{display:none!important}
         showVoteToast("Link konnte nicht geteilt werden");
       }
     }
+    // Let iOS dismiss the share sheet before mutating layout into co-play.
+    if(isMobileDevice()) await new Promise(resolve => window.setTimeout(resolve, 350));
     await enterCoPlaySession({entry, roomId, isHost:true});
   }
   async function consumeCoPlayInvite(){
