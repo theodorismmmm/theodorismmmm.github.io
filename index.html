@@ -164,6 +164,7 @@ body.light-theme .settings-panel{background:rgba(255,255,255,.94)}
 .setting-row input{width:19px;height:19px;accent-color:#fff;flex:none;cursor:pointer}
 .settings-panel p{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px}
 .settings-note{padding-top:12px;border-top:1px solid var(--line)}
+.settings-help-btn{width:100%;margin-top:12px;justify-content:center}
 .settings-beta{
   margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
   display:flex;flex-direction:column;gap:8px;
@@ -615,8 +616,6 @@ body.low-effects .vote-toast{transition:none}
 .status-dot.ready{background:var(--green)}
 #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .controls-right{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;font-size:10px;color:var(--muted)}
-.footer button{background:transparent;color:var(--muted);font-size:11px;min-height:28px;text-decoration:underline;text-underline-offset:4px}
 .modal,.reset-dialog{
   position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 40px);
   overflow:auto;padding:30px;border:1px solid rgba(255,255,255,.18);border-radius:20px;
@@ -657,7 +656,6 @@ body.low-effects .vote-toast{transition:none}
 }
 body.bay-focus .topbar,
 body.bay-focus .game-controls,
-body.bay-focus .footer,
 body.bay-focus .slot-bar{display:none!important}
 body.bay-focus .app-wrap{max-width:none;padding:0;gap:0}
 body.bay-focus .main{gap:0}
@@ -1033,6 +1031,7 @@ body.arcade-ready .easy-landing{display:none!important}
             <p id="coPlayDescription">Live Side-by-Side mit einem Freund (Originals + CS2 Retakes). Experimentell — Verbindung über WebRTC.</p>
           </div>
           <p class="settings-note">Zwei Spiele gleichzeitig: Dual aktivieren, dann in jedem Slot ein Spiel starten.</p>
+          <button type="button" class="btn ripple-host settings-help-btn" id="helpBtn">Über Arcade</button>
         </section>
       </div>
       <button type="button" class="btn icon-btn ripple-host" id="themeBtn" aria-label="Hellmodus einschalten" title="Hellmodus einschalten" aria-pressed="false"><svg class="icon" aria-hidden="true"><use id="themeIcon" href="#icon-sun"/></svg></button>
@@ -1204,7 +1203,6 @@ body.arcade-ready .easy-landing{display:none!important}
       </div>
     </div>
   </main>
-  <footer class="footer"><span id="footerNote">Nur Spiele · Play lädt den Player.</span><button type="button" id="helpBtn">Über Arcade</button></footer>
 </div>
 <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogDesc">
   <h2 id="resetDialogTitle">Alles zurücksetzen?</h2>
@@ -1989,7 +1987,6 @@ body.arcade-ready .easy-landing{display:none!important}
   const bayRevealBtn = document.getElementById("bayRevealBtn");
   const statusText = document.getElementById("statusText");
   const statusDot = document.getElementById("statusDot");
-  const footerNote = document.getElementById("footerNote");
   const tutorial = document.getElementById("tutorial");
   const fullscreenBtn = document.getElementById("fullscreenBtn");
   const restartBtn = document.getElementById("restartBtn");
@@ -2184,7 +2181,7 @@ body.arcade-ready .easy-landing{display:none!important}
   ["pointerenter","focusin"].forEach(type => {
     document.addEventListener(type, event => {
       const target = event.target && event.target.nodeType === 1 ? event.target : event.target && event.target.parentElement;
-      if(target && target.closest && target.closest(".topbar, .settings-wrap, .game-controls, .bay-reveal-btn, .footer, .slot-bar")){
+      if(target && target.closest && target.closest(".topbar, .settings-wrap, .game-controls, .bay-reveal-btn, .slot-bar")){
         setMenuHot(true);
       }
     }, true);
@@ -2864,7 +2861,6 @@ body.arcade-ready .easy-landing{display:none!important}
     activeSlot = slotId;
     statusText.textContent = dualMode ? ("Portal · Slot " + slotId.toUpperCase()) : "Portal bereit";
     statusDot.classList.add("ready");
-    footerNote.textContent = "Nur Spiele · Play lädt den Player.";
   }
 
   function finishReady(slot, entry, status){
@@ -2875,7 +2871,6 @@ body.arcade-ready .easy-landing{display:none!important}
     slot.ready = true;
     statusText.textContent = slot.mystery ? "Zufallsspiel · bereit" : status;
     statusDot.classList.add("ready");
-    footerNote.textContent = slot.mystery ? "Zufälliges Spiel — Name verborgen." : entry.description;
   }
 
   function playGame(slotId, gameId, {forceReload = false, mystery} = {}){
@@ -3247,7 +3242,13 @@ body.arcade-ready .easy-landing{display:none!important}
       closeTutorial({forever:true});
     });
   }
-  document.getElementById("helpBtn").addEventListener("click", openTutorial);
+  const helpBtn = document.getElementById("helpBtn");
+  if(helpBtn){
+    helpBtn.addEventListener("click", () => {
+      setSettingsOpen(false);
+      openTutorial();
+    });
+  }
 
   function onSchoolCoverKey(event){
     if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
