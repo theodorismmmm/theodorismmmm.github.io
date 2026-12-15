@@ -3245,8 +3245,36 @@ body.arcade-ready .easy-landing{display:none!important}
   const tutorialNeverBtn = document.getElementById("tutorialNeverBtn");
   const tutorialOkBtn = document.getElementById("tutorialOkBtn");
   const tutorialHint = document.getElementById("tutorialHint");
+  const tutorialTitle = document.getElementById("tutorialTitle");
+  const tutorialDesc = document.getElementById("tutorialDesc");
+  const tutorialList = tutorial ? tutorial.querySelector("ul") : null;
   let tutorialZPressed = false;
-
+  function isMobileDevice(){
+    try{
+      if(window.matchMedia("(pointer: coarse) and (max-width: 900px)").matches) return true;
+      if(window.matchMedia("(hover: none) and (pointer: coarse)").matches) return true;
+    }catch(error){}
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  }
+  function applyTutorialContent(mobile){
+    if(tutorialTitle){
+      tutorialTitle.textContent = mobile ? "Portal & Dual Play." : "Schnell weg mit Z";
+    }
+    if(tutorialDesc){
+      tutorialDesc.innerHTML = mobile
+        ? "Keine Tastatur-Taste nötig auf dem Handy. Wähle ein Spiel und starte mit Play."
+        : 'Mit der Taste <kbd>Z</kbd> öffnest du verdeckt itslearning — praktisch, wenn jemand vorbeikommt.';
+    }
+    if(tutorialList){
+      tutorialList.innerHTML = mobile
+        ? "<li>Karten wählen &amp; spielen.<br><span>Originals, .io, Playgama und mehr im Portal.</span></li>"
+          + "<li>Dual Play.<br><span>Zwei Spiele gleichzeitig in Slot A und B.</span></li>"
+          + "<li>UI ausblenden.<br><span>Mehr Fläche fürs Spiel auf dem Display.</span></li>"
+        : "<li>Am besten im <strong>Vollbild</strong>.<br><span>Nur dann greift Z zuverlässig mitten im Spiel (sonst schluckt der Player die Taste).</span></li>"
+          + "<li>UI ausblenden beim Spielen.<br><span>Mehr Fläche — und Z bleibt im Vollbild aktiv.</span></li>"
+          + "<li>Portal &amp; Dual Play.<br><span>Karten wählen, Dual für zwei Slots gleichzeitig.</span></li>";
+    }
+  }
   function setTutorialZUnlocked(unlocked){
     tutorialZPressed = Boolean(unlocked);
     if(tutorialOkBtn){
@@ -3259,9 +3287,13 @@ body.arcade-ready .easy-landing{display:none!important}
     }
     if(tutorialHint){
       tutorialHint.classList.toggle("is-done", tutorialZPressed);
-      tutorialHint.innerHTML = tutorialZPressed
-        ? "Z erkannt — jetzt <strong>Verstanden</strong> oder <strong>Nicht mehr anzeigen</strong>."
-        : 'Drücke jetzt <kbd>Z</kbd>, dann kannst du bestätigen.';
+      if(isMobileDevice()){
+        tutorialHint.innerHTML = "Bereit — tippe <strong>Verstanden</strong> oder <strong>Nicht mehr anzeigen</strong>.";
+      }else{
+        tutorialHint.innerHTML = tutorialZPressed
+          ? "Z erkannt — jetzt <strong>Verstanden</strong> oder <strong>Nicht mehr anzeigen</strong>."
+          : 'Drücke jetzt <kbd>Z</kbd>, dann kannst du bestätigen.';
+      }
     }
   }
   function closeTutorial({forever = true} = {}){
@@ -3276,7 +3308,9 @@ body.arcade-ready .easy-landing{display:none!important}
     cancelGameFocus();
     setSettingsOpen(false);
     helpReturnFocus = document.activeElement;
-    setTutorialZUnlocked(false);
+    const mobile = isMobileDevice();
+    applyTutorialContent(mobile);
+    setTutorialZUnlocked(mobile);
     tutorial.showModal();
     if(tutorialOkBtn) tutorialOkBtn.focus();
   }
@@ -3341,7 +3375,8 @@ body.arcade-ready .easy-landing{display:none!important}
       requestGameFocus();
     }
   });
-  setTutorialZUnlocked(false);
+  applyTutorialContent(isMobileDevice());
+  setTutorialZUnlocked(isMobileDevice());
 
   function updateVisibility(){
     document.body.classList.toggle("page-hidden", document.hidden);
@@ -3541,11 +3576,27 @@ body.arcade-ready .easy-landing{display:none!important}
     const roomId = CoPlay.randomRoomId();
     const gameKey = coPlayGameKey(entry);
     const invite = CoPlay.buildInviteUrl(roomId, gameKey);
+    const gameName = entry.listingName || entry.name || "Arcade";
     try{
-      await CoPlay.copyText(invite);
-      showVoteToast("Link kopiert");
+      const preferShare = isMobileDevice() && CoPlay.canNativeShare && CoPlay.canNativeShare();
+      const result = preferShare && CoPlay.shareOrCopyInvite
+        ? await CoPlay.shareOrCopyInvite(invite, {
+            title: "Zusammen spielen",
+            text: "Spiel mit mir bei " + gameName + ":"
+          })
+        : (await CoPlay.copyText(invite), "copied");
+      if(result === "shared") showVoteToast("Geteilt");
+      else if(result === "copied") showVoteToast("Link kopiert");
+      else if(result === "cancelled"){
+        /* User closed the share sheet — still start the room so the host waits. */
+      }
     }catch(error){
-      showVoteToast("Link konnte nicht kopiert werden");
+      try{
+        await CoPlay.copyText(invite);
+        showVoteToast("Link kopiert");
+      }catch(copyError){
+        showVoteToast("Link konnte nicht geteilt werden");
+      }
     }
     await enterCoPlaySession({entry, roomId, isHost:true});
   }
