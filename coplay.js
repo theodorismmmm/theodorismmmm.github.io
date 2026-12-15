@@ -158,10 +158,24 @@
     return canvas.captureStream(30);
   }
 
+  function isLikelyMobile() {
+    try {
+      if (global.matchMedia("(pointer: coarse) and (max-width: 900px)").matches) return true;
+      if (global.matchMedia("(hover: none) and (pointer: coarse)").matches) return true;
+    } catch (error) {}
+    return /Android|iPhone|iPad|iPod|Mobile/i.test((global.navigator && global.navigator.userAgent) || "");
+  }
+
   async function captureLocalStream(entry, frame, cropElement, onExplain) {
     if (typeof global.__coPlayTestCapture === "function") {
       const stream = await global.__coPlayTestCapture(entry);
       if (stream) return { stream, mode: "test" };
+    }
+    if (isLikelyMobile()) {
+      if (typeof onExplain === "function") {
+        onExplain("Handy: Bildschirmfreigabe wird übersprungen.");
+      }
+      return { stream: fakeColorStream("#141418"), mode: "mobile-placeholder" };
     }
     if (!needsDisplayCapture(entry)) {
       try {
