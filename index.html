@@ -352,6 +352,40 @@ body.light-theme .game-card-adfree{
   background:rgba(10,10,12,.88);color:#fff;
   border-color:rgba(0,0,0,.14);
 }
+.game-card.is-mdm-blocked .game-card-media{filter:grayscale(.35) brightness(.82)}
+.game-card-mdm{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(48,0,0,.22);
+}
+.game-card-mdm::before,
+.game-card-mdm::after{
+  content:"";position:absolute;left:10%;right:10%;height:3px;
+  top:50%;background:#e53935;border-radius:2px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.25);
+}
+.game-card-mdm::before{transform:rotate(28deg)}
+.game-card-mdm::after{transform:rotate(-28deg)}
+.game-card-mdm-label{
+  position:relative;z-index:1;
+  font-family:"Cocomat Pro",system-ui,-apple-system,sans-serif;
+  font-size:13px;font-weight:800;letter-spacing:-.2px;
+  color:#e53935;
+  padding:7px 10px;
+  background:rgba(8,8,10,.82);
+  border:1px solid rgba(229,57,53,.6);
+  text-align:center;
+  line-height:1.2;
+}
+body.light-theme .game-card-mdm-label{
+  background:rgba(255,255,255,.92);
+  border-color:rgba(229,57,53,.45);
+}
+.game-card.is-mdm-blocked .game-card-cta{
+  background:rgba(229,57,53,.16);
+  border-color:rgba(229,57,53,.55);
+  color:#ff6b6b;
+}
 .game-card-poster.is-initial{
   font-size:clamp(40px,8vw,64px);
   font-weight:800;
@@ -1277,12 +1311,14 @@ body.arcade-ready .easy-landing{display:none!important}
   const ERA54_GAMES = {
     bayday:{
       id:"bayday", name:"BAYDAY.IO", loaderName:"bayday.io", era:true,
+      listingName:"Bay Day Classic",
       description:"Explore an open-world Tel Aviv from your browser. Take on story missions and side jobs, race through the city, or grab a car, bike, or aircraft and see where it takes you.",
       categories:["Open world","Driving","Story"],
       url:"https://bayday.io/",
       featured:ERA54_ASSET + "/assets/games/bayday/bayday-coastal.webp",
       featuredAlt:"Bayday coastal artwork",
-      persist:true
+      persist:true,
+      mdmBlocked:true
     },
     retakes:{
       id:"retakes", name:"retakes cs2", loaderName:"retakes cs2", listingName:"Retakes.io", era:true,
@@ -1833,6 +1869,7 @@ body.arcade-ready .easy-landing{display:none!important}
         if(parsed.protocol === "https:" && parsed.hostname === "static.playgama.com") image = parsed.href;
       }catch(error){}
     }
+    const mdmBlocked = slug === "baydayio" || /bay\s*day/i.test(title);
     return {
       id:"pg-" + slug,
       name:title,
@@ -1846,7 +1883,8 @@ body.arcade-ready .easy-landing{display:none!important}
       featured:image,
       featuredAlt:title + " thumbnail",
       voteId:"pg:" + slug,
-      persist:false
+      persist:false,
+      mdmBlocked
     };
   }
   function filterCategories(){
@@ -2295,8 +2333,12 @@ body.arcade-ready .easy-landing{display:none!important}
     }
     return "";
   }
+  function mdmBlockedHtml(entry){
+    if(!entry || !entry.mdmBlocked) return "";
+    return '<div class="game-card-mdm" aria-hidden="true"><span class="game-card-mdm-label">Blocked by MDM</span></div>';
+  }
   function cardMediaHtml(entry){
-    const note = desktopNoteHtml(entry) + adFreeBadgeHtml(entry);
+    const note = desktopNoteHtml(entry) + adFreeBadgeHtml(entry) + mdmBlockedHtml(entry);
     if(entry.featured){
       const width = entry.playgama ? "448" : "1600";
       const height = entry.playgama ? "252" : "900";
@@ -2309,12 +2351,12 @@ body.arcade-ready .easy-landing{display:none!important}
       return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Playgama</div>' + note + '</div>';
     }
     if(entry.original){
-      return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Originals</div></div>';
+      return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Originals</div>' + note + '</div>';
     }
     if(entry.catalog){
-      return '<div class="game-card-media"><div class="game-card-poster is-catalog" aria-hidden="true">Classics</div></div>';
+      return '<div class="game-card-media"><div class="game-card-poster is-catalog" aria-hidden="true">Classics</div>' + note + '</div>';
     }
-    return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Arcade</div></div>';
+    return '<div class="game-card-media"><div class="game-card-poster" aria-hidden="true">Arcade</div>' + note + '</div>';
   }
 
   function voteButtonsHtml(entry){
@@ -2359,20 +2401,24 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   function openEntry(slotId, entry){
     if(!entry) return;
+    if(entry.mdmBlocked){
+      showVoteToast("Blocked by MDM");
+      return;
+    }
     if(entry.io && entry.embeddable === false) openExternalGame(entry.url);
     else playGame(slotId, entry.id, {mystery:false});
   }
   function randomPlayableEntries(excludeId){
     const pool = [];
     LIBRARY.forEach(entry => {
-      if(entry) pool.push(entry);
+      if(entry && !entry.mdmBlocked) pool.push(entry);
     });
     IO_ENTRIES.forEach(entry => {
-      if(entry && entry.embeddable !== false) pool.push(entry);
+      if(entry && entry.embeddable !== false && !entry.mdmBlocked) pool.push(entry);
     });
     if(playgamaAdsAccepted){
       PLAYGAMA_ENTRIES.forEach(entry => {
-        if(entry) pool.push(entry);
+        if(entry && !entry.mdmBlocked) pool.push(entry);
       });
     }
     if(excludeId){
@@ -2422,19 +2468,24 @@ body.arcade-ready .easy-landing{display:none!important}
       const desktopOnly = entry.playgama && entry.mobile === false;
       const desktop = desktopOnly ? ", desktop only" : "";
       const external = entry.io && entry.embeddable === false;
+      const blocked = Boolean(entry.mdmBlocked);
       const likes = likeCounts && likeCounts[entry.voteId] != null ? likeCounts[entry.voteId] : null;
-      card.className = "game-card ripple-host";
+      card.className = "game-card ripple-host" + (blocked ? " is-mdm-blocked" : "");
       card.tabIndex = 0;
       card.dataset.gameId = entry.id;
       if(entry.voteId) card.dataset.voteId = entry.voteId;
       if(entry.playgama) card.dataset.playgama = "true";
       if(entry.io) card.dataset.io = "true";
+      if(blocked) card.dataset.mdmBlocked = "true";
       card.setAttribute("role", "listitem");
-      card.setAttribute("aria-label", external ? (name + " in neuem Tab öffnen") : (name + " spielen" + desktop));
+      card.setAttribute("aria-label", blocked
+        ? (name + " — Blocked by MDM")
+        : (external ? (name + " in neuem Tab öffnen") : (name + " spielen" + desktop)));
       card.style.animationDelay = Math.min(index, 12) * 28 + "ms";
       const likeHtml = likes != null
         ? '<div class="top-like-count" aria-label="' + likes + ' Stimmen">' + thumbsIconHtml("up") + '<span>' + escapeHtml(String(likes)) + '</span></div>'
         : "";
+      const ctaLabel = blocked ? "Blocked" : (external ? "Öffnen" : "Play");
       card.innerHTML =
         cardMediaHtml(entry) +
         '<div class="game-card-body">' +
@@ -2443,8 +2494,8 @@ body.arcade-ready .easy-landing{display:none!important}
           '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
           '<div class="game-card-actions">' +
             '<div class="game-card-actions-left">' +
-              '<span class="game-card-cta">' + (external ? "Öffnen" : "Play") + '</span>' +
-              shareButtonHtml(entry) +
+              '<span class="game-card-cta">' + ctaLabel + '</span>' +
+              (blocked ? "" : shareButtonHtml(entry)) +
             '</div>' +
             likeHtml +
             voteButtonsHtml(entry) +
@@ -2877,6 +2928,10 @@ body.arcade-ready .easy-landing{display:none!important}
     const slot = slots[slotId];
     const entry = entryById(gameId);
     if(!entry) return;
+    if(entry.mdmBlocked){
+      showVoteToast("Blocked by MDM");
+      return;
+    }
     if(entry.playgama && !playgamaAdsAccepted){
       activeSlot = slotId;
       statusText.textContent = "Playgama · zuerst Werbung zustimmen";
