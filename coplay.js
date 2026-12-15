@@ -158,6 +158,15 @@
     return canvas.captureStream(30);
   }
 
+  function isIPad() {
+    const nav = global.navigator || {};
+    const ua = nav.userAgent || "";
+    if (/iPad/i.test(ua)) return true;
+    // iPadOS 13+ often reports as Macintosh with multi-touch.
+    if (nav.platform === "MacIntel" && (nav.maxTouchPoints || 0) > 1) return true;
+    return false;
+  }
+
   function isLikelyMobile() {
     try {
       if (global.matchMedia("(pointer: coarse) and (max-width: 900px)").matches) return true;
@@ -166,12 +175,17 @@
     return /Android|iPhone|iPad|iPod|Mobile/i.test((global.navigator && global.navigator.userAgent) || "");
   }
 
+  // Phones open a broken tab picker for display capture; iPad keeps real streaming.
+  function isPhoneCaptureBlocked() {
+    return isLikelyMobile() && !isIPad();
+  }
+
   async function captureLocalStream(entry, frame, cropElement, onExplain) {
     if (typeof global.__coPlayTestCapture === "function") {
       const stream = await global.__coPlayTestCapture(entry);
       if (stream) return { stream, mode: "test" };
     }
-    if (isLikelyMobile()) {
+    if (isPhoneCaptureBlocked()) {
       if (typeof onExplain === "function") {
         onExplain("Handy: Bildschirmfreigabe wird übersprungen.");
       }
@@ -571,6 +585,8 @@
     copyText,
     canNativeShare,
     shareOrCopyInvite,
-    loadSupabase
+    loadSupabase,
+    isIPad,
+    isPhoneCaptureBlocked
   };
 })(typeof window !== "undefined" ? window : globalThis);
