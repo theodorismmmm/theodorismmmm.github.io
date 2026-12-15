@@ -3290,12 +3290,24 @@ body.arcade-ready .easy-landing{display:none!important}
   const tutorialDesc = document.getElementById("tutorialDesc");
   const tutorialList = tutorial ? tutorial.querySelector("ul") : null;
   let tutorialZPressed = false;
+  function isIPadDevice(){
+    if(CoPlay && typeof CoPlay.isIPad === "function") return CoPlay.isIPad();
+    const ua = navigator.userAgent || "";
+    if(/iPad/i.test(ua)) return true;
+    // iPadOS 13+ often reports as Macintosh with multi-touch.
+    if(navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;
+    return false;
+  }
   function isMobileDevice(){
     try{
       if(window.matchMedia("(pointer: coarse) and (max-width: 900px)").matches) return true;
       if(window.matchMedia("(hover: none) and (pointer: coarse)").matches) return true;
     }catch(error){}
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  }
+  function isPhoneCaptureBlocked(){
+    if(CoPlay && typeof CoPlay.isPhoneCaptureBlocked === "function") return CoPlay.isPhoneCaptureBlocked();
+    return isMobileDevice() && !isIPadDevice();
   }
   function applyTutorialContent(mobile){
     if(tutorialTitle){
@@ -3517,8 +3529,8 @@ body.arcade-ready .easy-landing{display:none!important}
   }
   async function beginLocalCapture(entry, slot){
     if(!CoPlay) throw new Error("coplay");
-    // Mobile browsers open a broken tab/screen picker; use a quiet placeholder stream instead.
-    if(isMobileDevice()){
+    // Phones open a broken tab/screen picker; iPad keeps real canvas / display streaming.
+    if(isPhoneCaptureBlocked()){
       const stream = CoPlay.fakeColorStream
         ? CoPlay.fakeColorStream("#141418")
         : null;
@@ -3529,10 +3541,25 @@ body.arcade-ready .easy-landing{display:none!important}
     }
     const frame = entry.persist ? slot.bay : slot.frame;
     const cropEl = slot.viewport;
-    const captured = await CoPlay.captureLocalStream(entry, frame, cropEl, message => {
-      showCoPlayHint(message);
-      showVoteToast(message);
-    });
+    let captured;
+    try{
+      captured = await CoPlay.captureLocalStream(entry, frame, cropEl, message => {
+        showCoPlayHint(message);
+        showVoteToast(message);
+      });
+    }catch(error){
+      // Older iPadOS / Safari without working display capture: fall back quietly.
+      if(isIPadDevice()){
+        const stream = CoPlay.fakeColorStream
+          ? CoPlay.fakeColorStream("#141418")
+          : null;
+        if(!stream) throw error;
+        coPlayLocalStream = stream;
+        showCoPlayHint("iPad: Freigabe nicht verfügbar — Freund sieht einen Platzhalter. Du spielst normal.");
+        return {stream, mode:"mobile-placeholder"};
+      }
+      throw error;
+    }
     coPlayLocalStream = captured.stream;
     if(captured.mode === "canvas") showCoPlayHint("");
     else showCoPlayHint("Bildschirmfreigabe aktiv — nur dieser Tab wird geteilt.");
