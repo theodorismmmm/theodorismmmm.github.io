@@ -512,6 +512,32 @@
     area.remove();
   }
 
+  function canNativeShare() {
+    return typeof navigator.share === "function";
+  }
+
+  async function shareOrCopyInvite(url, options) {
+    const title = (options && options.title) || "Zusammen spielen";
+    const text = (options && options.text) || "Spiel mit mir — Link öffnen:";
+    if (canNativeShare()) {
+      try {
+        const payload = { title, text, url };
+        if (navigator.canShare && !navigator.canShare(payload)) {
+          await navigator.share({ title, url });
+        } else {
+          await navigator.share(payload);
+        }
+        return "shared";
+      } catch (error) {
+        if (error && (error.name === "AbortError" || error.name === "NotAllowedError")) {
+          return "cancelled";
+        }
+      }
+    }
+    await copyText(url);
+    return "copied";
+  }
+
   global.ArcadeCoPlay = {
     STORAGE_KEY,
     isEnabled,
@@ -529,6 +555,8 @@
     readInviteFromLocation,
     clearInviteFromLocation,
     copyText,
+    canNativeShare,
+    shareOrCopyInvite,
     loadSupabase
   };
 })(typeof window !== "undefined" ? window : globalThis);
