@@ -643,6 +643,13 @@ body.low-effects .vote-toast{transition:none}
 }
 .tutorial-actions .btn{flex:1 1 140px;justify-content:center}
 .tutorial-actions .primary{margin-top:0;width:auto}
+.tutorial-actions .btn:disabled{
+  opacity:.45;cursor:not-allowed;transform:none;
+}
+.tutorial-hint{
+  margin-top:10px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.55);
+}
+.tutorial-hint.is-done{color:var(--green)}
 .reset-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .reset-confirm-btn{
   min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,120,120,.35);
@@ -1211,9 +1218,10 @@ body.arcade-ready .easy-landing{display:none!important}
     <li>UI ausblenden beim Spielen.<br><span>Mehr Fläche — und Z bleibt im Vollbild aktiv.</span></li>
     <li>Portal & Dual Play.<br><span>Karten wählen, Dual für zwei Slots gleichzeitig.</span></li>
   </ul>
+  <p class="tutorial-hint" id="tutorialHint">Drücke jetzt <kbd>Z</kbd>, dann kannst du bestätigen.</p>
   <div class="tutorial-actions">
-    <button type="button" class="btn ripple-host" id="tutorialNeverBtn">Nicht mehr anzeigen</button>
-    <button type="button" class="btn primary ripple-host" id="tutorialOkBtn" autofocus>Verstanden <span aria-hidden="true">→</span></button>
+    <button type="button" class="btn ripple-host" id="tutorialNeverBtn" hidden disabled>Nicht mehr anzeigen</button>
+    <button type="button" class="btn primary ripple-host" id="tutorialOkBtn" disabled aria-disabled="true">Verstanden <span aria-hidden="true">→</span></button>
   </div>
 </dialog>
 <div class="vote-toast" id="voteToast" role="status" aria-live="polite" hidden></div>
@@ -3127,13 +3135,74 @@ body.arcade-ready .easy-landing{display:none!important}
     })();
     return schoolCoverArmPromise;
   }
+  const TUTORIAL_SEEN_KEY = "tutorialSeenV2";
+  const tutorialNeverBtn = document.getElementById("tutorialNeverBtn");
+  const tutorialOkBtn = document.getElementById("tutorialOkBtn");
+  const tutorialHint = document.getElementById("tutorialHint");
+  let tutorialZPressed = false;
+
+  function setTutorialZUnlocked(unlocked){
+    tutorialZPressed = Boolean(unlocked);
+    if(tutorialOkBtn){
+      tutorialOkBtn.disabled = !tutorialZPressed;
+      tutorialOkBtn.setAttribute("aria-disabled", String(!tutorialZPressed));
+    }
+    if(tutorialNeverBtn){
+      tutorialNeverBtn.hidden = !tutorialZPressed;
+      tutorialNeverBtn.disabled = !tutorialZPressed;
+    }
+    if(tutorialHint){
+      tutorialHint.classList.toggle("is-done", tutorialZPressed);
+      tutorialHint.innerHTML = tutorialZPressed
+        ? "Z erkannt — jetzt <strong>Verstanden</strong> oder <strong>Nicht mehr anzeigen</strong>."
+        : 'Drücke jetzt <kbd>Z</kbd>, dann kannst du bestätigen.';
+    }
+  }
+  function closeTutorial({forever = true} = {}){
+    if(forever){
+      preferences.set(TUTORIAL_SEEN_KEY, "true");
+      preferences.set("tutorialSeen", "true");
+    }
+    if(tutorial.open) tutorial.close();
+  }
+  function openTutorial(){
+    if(tutorial.open || typeof tutorial.showModal !== "function") return;
+    cancelGameFocus();
+    setSettingsOpen(false);
+    helpReturnFocus = document.activeElement;
+    setTutorialZUnlocked(false);
+    tutorial.showModal();
+    if(tutorialOkBtn) tutorialOkBtn.focus();
+  }
+  tutorial.addEventListener("close", () => {
+    setTutorialZUnlocked(false);
+    if(helpReturnFocus === document.getElementById("helpBtn")) helpReturnFocus.focus();
+    else requestGameFocus();
+  });
+  if(tutorialOkBtn){
+    tutorialOkBtn.addEventListener("click", () => {
+      if(!tutorialZPressed || tutorialOkBtn.disabled) return;
+      closeTutorial({forever:true});
+    });
+  }
+  if(tutorialNeverBtn){
+    tutorialNeverBtn.addEventListener("click", () => {
+      if(!tutorialZPressed || tutorialNeverBtn.disabled) return;
+      closeTutorial({forever:true});
+    });
+  }
+  document.getElementById("helpBtn").addEventListener("click", openTutorial);
+
   function onSchoolCoverKey(event){
     if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if(!(event.key === "z" || event.key === "Z" || event.code === "KeyZ")) return;
     if(isEditableTarget(event.target)) return;
-    // Allow trying Z while the tip dialog is open (do not require Z to dismiss).
     event.preventDefault();
     event.stopImmediatePropagation();
+    if(tutorial.open){
+      setTutorialZUnlocked(true);
+      if(tutorialOkBtn) tutorialOkBtn.focus();
+    }
     openSchoolCover();
   }
   document.addEventListener("keydown", onSchoolCoverKey, true);
@@ -3144,6 +3213,7 @@ body.arcade-ready .easy-landing{display:none!important}
   });
   document.addEventListener("keydown", event => {
     if(event.key !== "Escape") return;
+    if(tutorial.open) return;
     if(!settingsPanel.hidden){
       setSettingsOpen(false, true);
       event.preventDefault();
@@ -3159,35 +3229,7 @@ body.arcade-ready .easy-landing{display:none!important}
       requestGameFocus();
     }
   });
-
-  const TUTORIAL_SEEN_KEY = "tutorialSeenV2";
-  const tutorialNeverBtn = document.getElementById("tutorialNeverBtn");
-  const tutorialOkBtn = document.getElementById("tutorialOkBtn");
-  function closeTutorial({forever = true} = {}){
-    if(forever){
-      preferences.set(TUTORIAL_SEEN_KEY, "true");
-      preferences.set("tutorialSeen", "true");
-    }
-    if(tutorial.open) tutorial.close();
-  }
-  function openTutorial(){
-    if(tutorial.open || typeof tutorial.showModal !== "function") return;
-    cancelGameFocus();
-    setSettingsOpen(false);
-    helpReturnFocus = document.activeElement;
-    tutorial.showModal();
-  }
-  tutorial.addEventListener("close", () => {
-    if(helpReturnFocus === document.getElementById("helpBtn")) helpReturnFocus.focus();
-    else requestGameFocus();
-  });
-  if(tutorialOkBtn){
-    tutorialOkBtn.addEventListener("click", () => closeTutorial({forever:true}));
-  }
-  if(tutorialNeverBtn){
-    tutorialNeverBtn.addEventListener("click", () => closeTutorial({forever:true}));
-  }
-  document.getElementById("helpBtn").addEventListener("click", openTutorial);
+  setTutorialZUnlocked(false);
 
   function updateVisibility(){
     document.body.classList.toggle("page-hidden", document.hidden);
