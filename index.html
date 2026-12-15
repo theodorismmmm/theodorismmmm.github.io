@@ -632,6 +632,17 @@ body.low-effects .vote-toast{transition:none}
 .modal li span{color:rgba(255,255,255,.55)}
 .modal .eyebrow{color:rgba(255,255,255,.5)}
 .modal .primary{width:100%;margin-top:8px}
+.modal kbd{
+  display:inline-block;min-width:1.6em;padding:2px 7px;margin:0 2px;
+  border:1px solid rgba(255,255,255,.28);border-radius:6px;
+  background:rgba(255,255,255,.1);font:700 12px/1.4 ui-monospace,Menlo,Consolas,monospace;
+  color:#fff;text-align:center;
+}
+.tutorial-actions{
+  display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;
+}
+.tutorial-actions .btn{flex:1 1 140px;justify-content:center}
+.tutorial-actions .primary{margin-top:0;width:auto}
 .reset-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .reset-confirm-btn{
   min-height:42px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,120,120,.35);
@@ -1192,15 +1203,18 @@ body.arcade-ready .easy-landing{display:none!important}
   </div>
 </dialog>
 <dialog class="modal" id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialDesc">
-  <div class="eyebrow">Willkommen</div>
-  <h2 id="tutorialTitle">Portal & Dual Play.</h2>
-  <p id="tutorialDesc">Keine Tab-Leiste mehr. Jedes Spiel hat eine Karte mit Beschreibung und Play.</p>
+  <div class="eyebrow">Tipp</div>
+  <h2 id="tutorialTitle">Schnell weg mit Z</h2>
+  <p id="tutorialDesc">Mit der Taste <kbd>Z</kbd> öffnest du verdeckt itslearning — praktisch, wenn jemand vorbeikommt.</p>
   <ul>
-    <li>Bay Liquid-Glass UI überall.<br><span>Schwarz-weißes Glas für den ganzen Player.</span></li>
-    <li>Zwei Spiele gleichzeitig.<br><span>Dual einschalten und in Slot A sowie Slot B je ein Spiel starten.</span></li>
-    <li>UI ausblenden beim Spielen.<br><span>Mehr Fläche fürs Spiel, mit einem Klick zurück.</span></li>
+    <li>Am besten im <strong>Vollbild</strong>.<br><span>Nur dann greift Z zuverlässig mitten im Spiel (sonst schluckt der Player die Taste).</span></li>
+    <li>UI ausblenden beim Spielen.<br><span>Mehr Fläche — und Z bleibt im Vollbild aktiv.</span></li>
+    <li>Portal & Dual Play.<br><span>Karten wählen, Dual für zwei Slots gleichzeitig.</span></li>
   </ul>
-  <form method="dialog"><button type="submit" class="btn primary" autofocus>Los geht's <span aria-hidden="true">→</span></button></form>
+  <div class="tutorial-actions">
+    <button type="button" class="btn ripple-host" id="tutorialNeverBtn">Nicht mehr anzeigen</button>
+    <button type="button" class="btn primary ripple-host" id="tutorialOkBtn" autofocus>Verstanden <span aria-hidden="true">→</span></button>
+  </div>
 </dialog>
 <div class="vote-toast" id="voteToast" role="status" aria-live="polite" hidden></div>
 <div class="coplay-shell" id="coPlayShell" hidden>
@@ -2202,6 +2216,7 @@ body.arcade-ready .easy-landing{display:none!important}
       slot.hideBtn.querySelector("use").setAttribute("href", hidden ? "#icon-eye" : "#icon-eye-off");
     });
     if(persist) preferences.set("bayChromeHidden", String(hidden));
+    if(active) armSchoolCoverKey();
   }
   function syncChrome(){
     Object.values(slots).forEach(slot => {
@@ -2924,6 +2939,7 @@ body.arcade-ready .easy-landing{display:none!important}
     if(!frame || !frame.isConnected || document.hidden || !document.hasFocus() || tutorial.open || !settingsPanel.hidden) return;
     frame.focus({preventScroll:true});
     try{ if(frame.contentWindow) frame.contentWindow.focus(); }catch(error){}
+    armSchoolCoverKey();
   }
   function requestGameFocus(){
     cancelGameFocus();
@@ -2933,6 +2949,7 @@ body.arcade-ready .easy-landing{display:none!important}
       focusAnimationFrame = null;
       const active = document.activeElement;
       if(active === frame || active === document.body) focusGameFrame(frame);
+      armSchoolCoverKey();
     });
   }
 
@@ -3092,23 +3109,39 @@ body.arcade-ready .easy-landing{display:none!important}
       try{ cover.focus(); }catch(error){}
     }
   }
+  let schoolCoverArmPromise = null;
   async function armSchoolCoverKey(){
-    try{
-      if(navigator.keyboard && typeof navigator.keyboard.lock === "function"){
+    if(!(navigator.keyboard && typeof navigator.keyboard.lock === "function")) return false;
+    // Keyboard Lock only delivers KeyZ while a game iframe has focus if we are fullscreen.
+    if(!document.fullscreenElement && !fullscreenFallback) return false;
+    if(schoolCoverArmPromise) return schoolCoverArmPromise;
+    schoolCoverArmPromise = (async () => {
+      try{
         await navigator.keyboard.lock(["KeyZ"]);
+        return true;
+      }catch(error){
+        return false;
+      }finally{
+        schoolCoverArmPromise = null;
       }
-    }catch(error){}
+    })();
+    return schoolCoverArmPromise;
   }
   function onSchoolCoverKey(event){
     if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if(!(event.key === "z" || event.key === "Z" || event.code === "KeyZ")) return;
-    if(isEditableTarget(event.target) || tutorial.open) return;
+    if(isEditableTarget(event.target)) return;
+    // Allow trying Z while the tip dialog is open (do not require Z to dismiss).
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
     openSchoolCover();
   }
   document.addEventListener("keydown", onSchoolCoverKey, true);
   window.addEventListener("keydown", onSchoolCoverKey, true);
+  window.addEventListener("focus", () => { if(anyPlaying()) armSchoolCoverKey(); });
+  document.addEventListener("fullscreenchange", () => {
+    if(document.fullscreenElement) armSchoolCoverKey();
+  });
   document.addEventListener("keydown", event => {
     if(event.key !== "Escape") return;
     if(!settingsPanel.hidden){
@@ -3127,6 +3160,16 @@ body.arcade-ready .easy-landing{display:none!important}
     }
   });
 
+  const TUTORIAL_SEEN_KEY = "tutorialSeenV2";
+  const tutorialNeverBtn = document.getElementById("tutorialNeverBtn");
+  const tutorialOkBtn = document.getElementById("tutorialOkBtn");
+  function closeTutorial({forever = true} = {}){
+    if(forever){
+      preferences.set(TUTORIAL_SEEN_KEY, "true");
+      preferences.set("tutorialSeen", "true");
+    }
+    if(tutorial.open) tutorial.close();
+  }
   function openTutorial(){
     if(tutorial.open || typeof tutorial.showModal !== "function") return;
     cancelGameFocus();
@@ -3135,10 +3178,15 @@ body.arcade-ready .easy-landing{display:none!important}
     tutorial.showModal();
   }
   tutorial.addEventListener("close", () => {
-    preferences.set("tutorialSeen", "true");
     if(helpReturnFocus === document.getElementById("helpBtn")) helpReturnFocus.focus();
     else requestGameFocus();
   });
+  if(tutorialOkBtn){
+    tutorialOkBtn.addEventListener("click", () => closeTutorial({forever:true}));
+  }
+  if(tutorialNeverBtn){
+    tutorialNeverBtn.addEventListener("click", () => closeTutorial({forever:true}));
+  }
   document.getElementById("helpBtn").addEventListener("click", openTutorial);
 
   function updateVisibility(){
@@ -3376,7 +3424,7 @@ body.arcade-ready .easy-landing{display:none!important}
     if(saved && LIBRARY_BY_ID[saved] && saved !== "playgama" && saved !== "youtube" && saved !== "era54" && saved !== "bay"){
       // Stay on portal by default after overhaul — user picks from cards.
     }
-    if(!preferences.get("tutorialSeen")) openTutorial();
+    if(!preferences.get(TUTORIAL_SEEN_KEY)) openTutorial();
     if(coPlayPendingInvite){
       window.setTimeout(() => {
         if(tutorial && tutorial.open){
