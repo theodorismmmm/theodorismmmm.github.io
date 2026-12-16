@@ -158,12 +158,21 @@
     return canvas.captureStream(30);
   }
 
+  function touchScreenMinSide() {
+    const width = (global.screen && global.screen.width) || 0;
+    const height = (global.screen && global.screen.height) || 0;
+    return Math.min(width, height);
+  }
+
   function isIPad() {
     const nav = global.navigator || {};
     const ua = nav.userAgent || "";
     if (/iPad/i.test(ua)) return true;
-    // iPadOS 13+ often reports as Macintosh with multi-touch.
-    if (nav.platform === "MacIntel" && (nav.maxTouchPoints || 0) > 1) return true;
+    // iPadOS 13+ desktop site: Macintosh + multi-touch. Screen min-side separates iPhone desktop mode.
+    const macTouch =
+      ((nav.platform === "MacIntel") || /Macintosh/i.test(ua)) &&
+      (nav.maxTouchPoints || 0) > 1;
+    if (macTouch && touchScreenMinSide() >= 600) return true;
     return false;
   }
 
@@ -175,9 +184,27 @@
     return /Android|iPhone|iPad|iPod|Mobile/i.test((global.navigator && global.navigator.userAgent) || "");
   }
 
-  // Phones open a broken tab picker for display capture; iPad keeps real streaming.
+  // Only block real phones (tab picker is broken there). iPad / tablets / desktop keep the OS stream prompt.
   function isPhoneCaptureBlocked() {
-    return isLikelyMobile() && !isIPad();
+    if (isIPad()) return false;
+    const nav = global.navigator || {};
+    const ua = nav.userAgent || "";
+    if (/iPhone|iPod/i.test(ua)) return true;
+    // iPhone "Request Desktop Website": Macintosh + touch + phone-sized screen.
+    const macTouch =
+      ((nav.platform === "MacIntel") || /Macintosh/i.test(ua)) &&
+      (nav.maxTouchPoints || 0) > 1;
+    if (macTouch && touchScreenMinSide() < 600) return true;
+    if (/Android/i.test(ua) && /Mobile/i.test(ua)) return true;
+    return false;
+  }
+
+  function canDisplayCapture() {
+    return !!(
+      global.navigator &&
+      global.navigator.mediaDevices &&
+      typeof global.navigator.mediaDevices.getDisplayMedia === "function"
+    );
   }
 
   async function captureLocalStream(entry, frame, cropElement, onExplain) {
@@ -191,7 +218,10 @@
       }
       return { stream: fakeColorStream("#141418"), mode: "mobile-placeholder" };
     }
-    if (!needsDisplayCapture(entry)) {
+    // iPad: always go through the OS stream picker so sharing is explicit.
+    // Desktop Originals can use silent canvas capture; cross-origin still needs display capture.
+    const forceDisplay = isIPad() || needsDisplayCapture(entry);
+    if (!forceDisplay) {
       try {
         const canvasStream = await captureCanvasStream(frame);
         if (canvasStream) return { stream: canvasStream, mode: "canvas" };
@@ -202,7 +232,13 @@
         onExplain("Kein Canvas erreichbar — bitte diesen Tab für die Freigabe wählen.");
       }
     } else if (typeof onExplain === "function") {
-      onExplain("CS2 Retakes ist cross-origin — bitte diesen Tab freigeben.");
+      if (isIPad()) onExplain("iPad: Bitte diesen Tab für die Bildschirmfreigabe wählen.");
+      else onExplain("CS2 Retakes ist cross-origin — bitte diesen Tab freigeben.");
+    }
+    if (!canDisplayCapture()) {
+      const err = new Error("display-unsupported");
+      err.code = "display-unsupported";
+      throw err;
     }
     const stream = await captureDisplayStream(cropElement, null);
     return { stream, mode: "display" };
@@ -587,6 +623,7 @@
     shareOrCopyInvite,
     loadSupabase,
     isIPad,
-    isPhoneCaptureBlocked
+    isPhoneCaptureBlocked,
+    canDisplayCapture
   };
 })(typeof window !== "undefined" ? window : globalThis);
