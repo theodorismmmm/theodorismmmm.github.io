@@ -347,10 +347,6 @@ body:not(.is-playing) .game-controls{display:none}
 .featured-game-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .featured-game-card .game-card-media{aspect-ratio:16/9;min-height:180px}
 .featured-game-card .game-card-body{justify-content:center;padding:18px 18px 16px}
-.featured-game-kicker{
-  font-size:10px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase;
-  color:rgba(255,255,255,.52);
-}
 .featured-game-card .game-card-title{font-size:22px;font-weight:800;letter-spacing:-.4px}
 .featured-game-card .game-card-desc{font-size:13px}
 @media(hover:hover) and (pointer:fine){
@@ -2635,7 +2631,6 @@ body.arcade-ready .easy-landing{display:none!important}
     card.innerHTML =
       cardMediaHtml(entry) +
       '<div class="game-card-body">' +
-        '<div class="featured-game-kicker">Immer oben</div>' +
         '<div class="game-card-title">' + escapeHtml(name) + '</div>' +
         '<p class="game-card-desc">' + escapeHtml(entry.description) + '</p>' +
         '<div class="game-card-tags">' + entry.categories.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
