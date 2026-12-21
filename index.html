@@ -1419,7 +1419,8 @@ body.arcade-ready .easy-landing{display:none!important}
       url:"https://carmania.io/",
       featured:ERA54_ASSET + "/assets/games/carmania/v2-thumb-v2-attempt5.webp",
       featuredAlt:"CarMania halfpipe artwork",
-      persist:false
+      persist:false,
+      adFree:true
     },
     turball:{
       id:"turball", name:"Turball.io", loaderName:"turball.io", era:true,
@@ -2415,7 +2416,7 @@ body.arcade-ready .easy-landing{display:none!important}
     return "";
   }
   function adFreeBadgeHtml(entry){
-    if(entry.io && entry.adFree){
+    if(entry.adFree){
       return '<span class="game-card-adfree">Werbefrei</span>';
     }
     return "";
