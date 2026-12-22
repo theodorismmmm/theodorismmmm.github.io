@@ -148,9 +148,7 @@ body.watching .browse{display:none}
     });
   }
 
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const value = input.value;
+  async function runSearch(value) {
     const id = videoId(value);
     if (id) {
       openVideo(id, "ad free yt");
@@ -165,7 +163,25 @@ body.watching .browse{display:none}
     } catch (error) {
       hint.textContent = "Die Suche konnte nicht geladen werden.";
     }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    await runSearch(input.value);
   });
+
+  try {
+    const boot = new URL(location.href);
+    const bootId = boot.searchParams.get("v") || "";
+    const bootQuery = boot.searchParams.get("q") || "";
+    if (bootId) {
+      input.value = bootId;
+      openVideo(bootId, "ad free yt");
+    } else if (bootQuery) {
+      input.value = bootQuery;
+      runSearch(bootQuery);
+    }
+  } catch (error) {}
 
   document.getElementById("back").addEventListener("click", () => {
     screen.pause();

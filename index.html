@@ -133,6 +133,41 @@ button:disabled{opacity:.5;cursor:default}
 }
 .keyboard-intro.is-visible{opacity:1;pointer-events:auto}
 .keyboard-intro[hidden]{display:none!important}
+.proxy-browser{
+  position:fixed;inset:0;z-index:140;
+  display:flex;flex-direction:column;
+  background:#0b0b0c;color:#f5f5f5;
+  font-family:"Inter",system-ui,-apple-system,sans-serif;
+}
+.proxy-browser[hidden]{display:none!important}
+.proxy-browser-bar{
+  display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;
+  padding:10px 12px;
+  padding-top:max(10px,env(safe-area-inset-top));
+  border-bottom:1px solid rgba(255,255,255,.12);
+  background:#121214;
+}
+.proxy-browser-bar button,
+.proxy-browser-bar input{
+  min-height:40px;border:1px solid rgba(255,255,255,.16);
+  background:#0b0b0c;color:#f5f5f5;
+  font:500 13px/1 "Inter",system-ui,-apple-system,sans-serif;
+}
+.proxy-browser-bar button{
+  padding:0 12px;cursor:pointer;border-radius:8px;flex:none;
+}
+.proxy-browser-bar button:hover{border-color:rgba(255,255,255,.34)}
+.proxy-browser-bar input{
+  flex:1;min-width:0;padding:0 12px;border-radius:8px;outline:none;
+}
+@media(max-width:720px){
+  .proxy-browser-bar{padding:8px}
+  .proxy-browser-bar input{flex:1 1 100%;order:5;width:100%}
+}
+.proxy-browser-frame{
+  flex:1;width:100%;border:0;background:#fff;min-height:0;
+}
+body.proxy-browser-open{overflow:hidden!important}
 .keyboard-intro-panel{
   width:min(560px,100%);
   background:#0b0b0c;
@@ -1443,6 +1478,16 @@ body.arcade-ready .easy-landing{display:none!important}
     <p class="keyboard-intro-copy" id="keyboardIntroCopy">Game compatible with keyboard</p>
     <button type="button" class="keyboard-intro-ok" id="keyboardIntroOk">Okay</button>
   </div>
+</div>
+<div class="proxy-browser" id="proxyBrowser" hidden aria-hidden="true">
+  <form class="proxy-browser-bar" id="proxyBrowserForm">
+    <button type="button" id="proxyBrowserBack" aria-label="Zurück">Zurück</button>
+    <button type="button" id="proxyBrowserYoutube">YouTube</button>
+    <input id="proxyBrowserUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Adresse oder YouTube-Suche" aria-label="Adresse">
+    <button type="submit">Los</button>
+    <button type="button" id="proxyBrowserClose" aria-label="Schließen">Schließen</button>
+  </form>
+  <iframe class="proxy-browser-frame" id="proxyBrowserFrame" title="Proxy Browser" referrerpolicy="no-referrer" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
 </div>
 <div class="coplay-shell" id="coPlayShell" hidden>
   <div class="coplay-bar">
@@ -3636,6 +3681,7 @@ body.arcade-ready .easy-landing{display:none!important}
   });
   document.addEventListener("keydown", event => {
     if(event.key !== "Escape") return;
+    if(proxyBrowserOpen) return;
     if(tutorial.open) return;
     if(!settingsPanel.hidden){
       setSettingsOpen(false, true);
@@ -4114,6 +4160,171 @@ body.arcade-ready .easy-landing{display:none!important}
     event.preventDefault();
     event.stopPropagation();
     dismissKeyboardIntro();
+  }, true);
+
+  const proxyBrowser = document.getElementById("proxyBrowser");
+  const proxyBrowserForm = document.getElementById("proxyBrowserForm");
+  const proxyBrowserUrl = document.getElementById("proxyBrowserUrl");
+  const proxyBrowserFrame = document.getElementById("proxyBrowserFrame");
+  const proxyBrowserBack = document.getElementById("proxyBrowserBack");
+  const proxyBrowserYoutube = document.getElementById("proxyBrowserYoutube");
+  const proxyBrowserClose = document.getElementById("proxyBrowserClose");
+  let proxyBrowserOpen = false;
+  let proxyBrowseHistory = [];
+  let proxyBrowserShown = "https://www.youtube.com/";
+  const gbChord = {buffer:"", at:0};
+
+  function isYoutubeHost(host){
+    const value = String(host || "").toLowerCase();
+    return value === "youtube.com" || value.endsWith(".youtube.com")
+      || value === "youtu.be" || value === "youtube-nocookie.com" || value.endsWith(".youtube-nocookie.com");
+  }
+  function normalizeBrowseInput(raw){
+    const value = String(raw || "").trim();
+    if(!value) return "";
+    if(/^https?:\/\//i.test(value)) return value;
+    if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(value)) return "https://" + value;
+    return value;
+  }
+  function youtubePlayerUrl(target){
+    try{
+      const url = new URL(target);
+      const id = url.searchParams.get("v");
+      if(id && /^[\w-]{11}$/.test(id)) return "yt.html?v=" + encodeURIComponent(id);
+      if(url.hostname === "youtu.be"){
+        const shortId = url.pathname.replace(/^\//, "").slice(0, 11);
+        if(/^[\w-]{11}$/.test(shortId)) return "yt.html?v=" + encodeURIComponent(shortId);
+      }
+      const parts = url.pathname.split("/");
+      const index = parts.findIndex(part => part === "shorts" || part === "embed" || part === "live");
+      if(index >= 0 && /^[\w-]{11}$/.test(parts[index + 1] || "")){
+        return "yt.html?v=" + encodeURIComponent(parts[index + 1]);
+      }
+      const query = url.searchParams.get("search_query") || url.searchParams.get("q") || "";
+      if(query) return "yt.html?q=" + encodeURIComponent(query);
+    }catch(error){}
+    return "yt.html";
+  }
+  function browseFrameUrl(raw){
+    const trimmed = String(raw || "").trim();
+    if(!trimmed || trimmed === "yt.html" || trimmed.startsWith("yt.html?")) return trimmed || "yt.html";
+    if(/\s/.test(trimmed)) return "yt.html?q=" + encodeURIComponent(trimmed);
+    const value = normalizeBrowseInput(trimmed);
+    if(!value) return "yt.html";
+    if(!/^https?:\/\//i.test(value)){
+      return "yt.html?q=" + encodeURIComponent(value);
+    }
+    let parsed;
+    try{ parsed = new URL(value); }catch(error){ return ""; }
+    if(isYoutubeHost(parsed.hostname)) return youtubePlayerUrl(parsed.href);
+    const host = parsed.hostname.toLowerCase();
+    if(host === "twoplayergames.org" || host.endsWith(".twoplayergames.org") || host === "playgama.com" || host.endsWith(".playgama.com")){
+      return adfreePage(parsed.href);
+    }
+    return playerOrigin() + "/api/browse?url=" + encodeURIComponent(parsed.href);
+  }
+  function setProxyBrowserOpen(open){
+    proxyBrowserOpen = Boolean(open);
+    if(!proxyBrowser) return;
+    proxyBrowser.hidden = !proxyBrowserOpen;
+    proxyBrowser.setAttribute("aria-hidden", String(!proxyBrowserOpen));
+    document.body.classList.toggle("proxy-browser-open", proxyBrowserOpen);
+    if(proxyBrowserOpen){
+      if(proxyBrowserUrl) proxyBrowserUrl.focus();
+    }else if(proxyBrowserFrame){
+      proxyBrowserFrame.removeAttribute("src");
+    }
+  }
+  function openProxyBrowser(start){
+    proxyBrowseHistory = [];
+    setProxyBrowserOpen(true);
+    navigateProxyBrowser(start || "yt.html", {replace:true});
+    if(proxyBrowserUrl && (!start || start === "yt.html")) proxyBrowserUrl.value = "https://www.youtube.com/";
+  }
+  function closeProxyBrowser(){
+    setProxyBrowserOpen(false);
+  }
+  function navigateProxyBrowser(raw, {replace = false} = {}){
+    const frameUrl = browseFrameUrl(raw);
+    if(!frameUrl || !proxyBrowserFrame) return;
+    const shown = String(raw || "").trim() === "yt.html"
+      ? "https://www.youtube.com/"
+      : (/^https?:\/\//i.test(normalizeBrowseInput(raw)) ? normalizeBrowseInput(raw) : String(raw || "").trim());
+    if(!replace){
+      proxyBrowseHistory.push({
+        src: proxyBrowserFrame.getAttribute("src") || "",
+        value: proxyBrowserShown
+      });
+    }
+    proxyBrowserFrame.src = frameUrl;
+    proxyBrowserShown = shown;
+    if(proxyBrowserUrl) proxyBrowserUrl.value = shown;
+  }
+  if(proxyBrowserForm){
+    proxyBrowserForm.addEventListener("submit", event => {
+      event.preventDefault();
+      navigateProxyBrowser(proxyBrowserUrl ? proxyBrowserUrl.value : "");
+    });
+  }
+  if(proxyBrowserBack){
+    proxyBrowserBack.addEventListener("click", () => {
+      const previous = proxyBrowseHistory.pop();
+      if(!previous){
+        navigateProxyBrowser("yt.html", {replace:true});
+        return;
+      }
+      proxyBrowserFrame.src = previous.src;
+      proxyBrowserShown = previous.value || "https://www.youtube.com/";
+      if(proxyBrowserUrl) proxyBrowserUrl.value = proxyBrowserShown;
+    });
+  }
+  if(proxyBrowserUrl){
+    proxyBrowserUrl.addEventListener("focus", () => {
+      proxyBrowserUrl.dataset.selectOnRelease = "1";
+      proxyBrowserUrl.select();
+    });
+    proxyBrowserUrl.addEventListener("mouseup", event => {
+      if(proxyBrowserUrl.dataset.selectOnRelease !== "1") return;
+      event.preventDefault();
+      proxyBrowserUrl.select();
+      proxyBrowserUrl.dataset.selectOnRelease = "";
+    });
+  }
+  if(proxyBrowserYoutube){
+    proxyBrowserYoutube.addEventListener("click", () => navigateProxyBrowser("yt.html"));
+  }
+  if(proxyBrowserClose){
+    proxyBrowserClose.addEventListener("click", () => closeProxyBrowser());
+  }
+  document.addEventListener("keydown", event => {
+    if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if(proxyBrowserOpen && event.key === "Escape"){
+      event.preventDefault();
+      event.stopPropagation();
+      closeProxyBrowser();
+      return;
+    }
+    if(!document.body.classList.contains("arcade-ready")) return;
+    if(isEditableTarget(event.target)){
+      gbChord.buffer = "";
+      return;
+    }
+    const key = String(event.key || "").toLowerCase();
+    if(key !== "g" && key !== "b"){
+      gbChord.buffer = "";
+      return;
+    }
+    const now = Date.now();
+    if(now - gbChord.at > 2500) gbChord.buffer = "";
+    gbChord.at = now;
+    gbChord.buffer = (gbChord.buffer + key).slice(-6);
+    if(gbChord.buffer === "gbgbgb"){
+      gbChord.buffer = "";
+      event.preventDefault();
+      event.stopPropagation();
+      if(proxyBrowserOpen) closeProxyBrowser();
+      else openProxyBrowser("yt.html");
+    }
   }, true);
 
   function bootArcade(){
