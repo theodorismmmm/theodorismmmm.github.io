@@ -4,47 +4,188 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050506">
 <title>Browser</title>
+<link rel="preload" href="/fonts/CocomatPro-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/CocomatPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/CocomatPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#0b0b0c;color:#f5f5f5;font-family:Inter,system-ui,-apple-system,sans-serif}
-body{display:flex;flex-direction:column;min-height:0}
-.bar{
-  display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;
-  padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));
-  border-bottom:1px solid rgba(255,255,255,.12);background:#121214;
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Regular.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
 }
-button,input{
-  min-height:44px;border:1px solid rgba(255,255,255,.16);
-  background:#0b0b0c;color:#f5f5f5;font:500 16px/1.2 Inter,system-ui,-apple-system,sans-serif;
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Medium.woff2") format("woff2");
+  font-weight:500;
+  font-style:normal;
+  font-display:swap;
 }
-button{padding:0 12px;border-radius:8px;cursor:pointer;flex:none}
-input{flex:1;min-width:0;padding:0 12px;border-radius:8px;outline:none}
-iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Bold.woff2") format("woff2");
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Bold.woff2") format("woff2");
+  font-weight:600;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Cocomat Pro";
+  src:url("/fonts/CocomatPro-Bold.woff2") format("woff2");
+  font-weight:800;
+  font-style:normal;
+  font-display:swap;
+}
+:root{
+  color-scheme:dark;
+  --bg:#050506;
+  --text:#f5f5f5;
+  --muted:rgba(255,255,255,.55);
+  --line:rgba(255,255,255,.16);
+  --radius:14px;
+  --btn-radius:10px;
+  --glass-fill:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 48%,rgba(255,255,255,.08));
+  --glass-border:rgba(255,255,255,.18);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 28px rgba(0,0,0,.28);
+  --font:"Cocomat Pro",system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.22,.8,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  color:var(--text);
+  font-family:var(--font);
+  letter-spacing:-.01em;
+  background:
+    radial-gradient(120% 80% at 50% -20%,rgba(255,255,255,.08),transparent 55%),
+    linear-gradient(180deg,#121216 0%,#050506 100%);
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.app{
+  height:100vh;height:100dvh;
+  max-width:1920px;margin:auto;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;gap:12px;min-height:0;
+}
+.topbar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+.brand-text{font-size:18px;font-weight:700;letter-spacing:-.6px}
+.brand-sub{margin-top:2px;font-size:11px;color:var(--muted);font-weight:500}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;padding:10px 14px;
+  border:1px solid var(--glass-border);
+  border-radius:var(--btn-radius);
+  background:var(--glass-fill);
+  backdrop-filter:blur(18px) saturate(1.45);
+  -webkit-backdrop-filter:blur(18px) saturate(1.45);
+  box-shadow:var(--glass-shadow);
+  font-size:12px;font-weight:600;white-space:nowrap;
+  transition:transform .28s var(--ease-out),background .28s var(--ease),border-color .28s,opacity .28s,box-shadow .28s;
+}
+.btn:active{transform:translateY(1px) scale(.98)}
+.slot{
+  position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;
+  border:1px solid var(--glass-border);border-radius:var(--radius);overflow:hidden;
+  background:rgba(10,10,12,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.28);
+  backdrop-filter:blur(18px) saturate(1.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+}
+.slot-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-bottom:1px solid var(--line);flex:none;
+  background:rgba(255,255,255,.03);
+}
+.slot-heading{display:flex;align-items:center;gap:10px;min-width:0;flex:none}
+.slot-badge{
+  font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:4px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);flex:none;
+}
+.slot-title{font-size:13px;font-weight:700;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.portal-search{
+  display:flex;align-items:center;flex:1;min-width:0;min-height:42px;padding:0 12px;
+  border:1px solid rgba(255,255,255,.16);border-radius:10px;
+  background:rgba(255,255,255,.06);
+}
+.portal-search input{
+  width:100%;min-height:40px;border:0;background:transparent;color:#f5f5f5;
+  font:inherit;font-size:13px;font-weight:600;outline:none;
+}
+.portal-search input::placeholder{color:rgba(255,255,255,.45);font-weight:500}
+.slot-viewport{position:relative;flex:1;min-height:0;background:#050608;isolation:isolate}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050608}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover{
+    border-color:rgba(255,255,255,.34);
+    background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.08)),rgba(255,255,255,.08);
+  }
+}
 @media(max-width:720px){
-  .bar{padding:8px}
-  input{flex:1 1 100%;order:5;width:100%}
+  .brand-sub{display:none}
+  .app{
+    padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    gap:8px;
+  }
+  .topbar{gap:8px;align-items:flex-start}
+  .btn{min-height:40px;padding:8px 10px}
+  .slot-bar{flex-wrap:wrap;padding:8px}
+  .slot-heading{display:none}
+  .portal-search{flex:1 1 100%;order:5}
+  .portal-search input{font-size:16px}
 }
 </style>
 </head>
 <body>
-  <form class="bar" id="form">
-    <button type="button" id="back">Zurück</button>
-    <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Adresse oder Suche" aria-label="Adresse">
-    <button type="submit">Los</button>
-    <button type="button" id="close">Schließen</button>
-  </form>
-  <iframe id="frame" title="Browser" referrerpolicy="same-origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="brand-text">Arcade</div>
+        <div class="brand-sub">Browser · DuckDuckGo</div>
+      </div>
+      <button type="button" class="btn" id="close">Schließen</button>
+    </header>
+    <section class="slot">
+      <form class="slot-bar" id="form">
+        <button type="button" class="btn" id="back">Zurück</button>
+        <div class="slot-heading">
+          <span class="slot-badge">Web</span>
+          <span class="slot-title" id="slotTitle">DuckDuckGo</span>
+        </div>
+        <label class="portal-search">
+          <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Adresse oder Suche" aria-label="Adresse">
+        </label>
+        <button type="submit" class="btn">Los</button>
+      </form>
+      <div class="slot-viewport">
+        <iframe id="frame" title="Browser" referrerpolicy="same-origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+      </div>
+    </section>
+  </div>
 <script>
 (() => {
   const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
-  const HOME = "https://www.google.com/";
+  const HOME = "https://duckduckgo.com/";
   const frame = document.getElementById("frame");
   const input = document.getElementById("url");
   const form = document.getElementById("form");
+  const slotTitle = document.getElementById("slotTitle");
   const historyStack = [];
   let shown = HOME;
+  let recoveries = 0;
 
   function playerOrigin(){
     const host = location.hostname || "";
@@ -67,7 +208,7 @@ iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
     if(!value) return HOME;
     if(/^https?:\/\//i.test(value)) return value;
     if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(value) && !/\s/.test(value)) return "https://" + value;
-    return "https://www.google.com/search?q=" + encodeURIComponent(value);
+    return "https://duckduckgo.com/?q=" + encodeURIComponent(value);
   }
   function isYoutube(target){
     try{
@@ -79,11 +220,28 @@ iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
     if(isYoutube(target)) return playerOrigin() + "/api/yt?url=" + encodeURIComponent(target);
     return playerOrigin() + "/api/browse?url=" + encodeURIComponent(target);
   }
+  function titleFor(target){
+    try{
+      const host = new URL(target).hostname.replace(/^www\./, "");
+      if(host === "duckduckgo.com" || host.endsWith(".duckduckgo.com")) return "DuckDuckGo";
+      return host || "Browser";
+    }catch(error){
+      return "Browser";
+    }
+  }
+  function showTarget(target){
+    shown = target;
+    input.value = target;
+    slotTitle.textContent = titleFor(target);
+  }
+  function leave(){
+    location.href = safeBack();
+  }
   function navigate(raw, replace){
     const target = normalize(raw);
     if(!replace) historyStack.push({ src: frame.getAttribute("src") || "", value: shown });
-    shown = target;
-    input.value = target;
+    recoveries = 0;
+    showTarget(target);
     frame.src = frameUrl(target);
   }
   form.addEventListener("submit", event => {
@@ -96,28 +254,38 @@ iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
       navigate(HOME, true);
       return;
     }
-    shown = previous.value || HOME;
-    input.value = shown;
+    recoveries = 0;
+    showTarget(previous.value || HOME);
     frame.src = previous.src || frameUrl(HOME);
   });
   frame.addEventListener("load", () => {
     try{
       const href = frame.contentWindow.location.href;
       const proxied = new URL(href).searchParams.get("url");
-      if(proxied){
-        shown = proxied;
-        input.value = proxied;
+      const meta = frame.contentDocument && frame.contentDocument.querySelector('meta[name="browse-target"]');
+      const target = proxied || (meta && meta.getAttribute("content")) || "";
+      if(target) showTarget(target);
+      const doc = frame.contentDocument;
+      const blank = doc && doc.body && !doc.body.innerText.trim() && !doc.querySelector("video,canvas,img,iframe");
+      if(blank && recoveries < 1 && shown){
+        recoveries += 1;
+        frame.src = frameUrl(shown);
       }
-    }catch(error){}
+    }catch(error){
+      if(recoveries < 1 && shown){
+        recoveries += 1;
+        frame.src = frameUrl(shown);
+      }
+    }
   });
-  document.getElementById("close").addEventListener("click", () => {
-    location.href = safeBack();
-  });
+  document.getElementById("close").addEventListener("click", leave);
   input.addEventListener("focus", () => input.select());
   document.addEventListener("keydown", event => {
-    if(event.key === "Escape"){
+    const key = String(event.key || "").toLowerCase();
+    if(event.key === "Escape" || key === "z"){
+      if(key === "z" && (event.target === input || (event.target && event.target.closest && event.target.closest("input,textarea")))) return;
       event.preventDefault();
-      location.href = safeBack();
+      leave();
     }
   });
   const start = new URLSearchParams(location.search).get("url") || HOME;

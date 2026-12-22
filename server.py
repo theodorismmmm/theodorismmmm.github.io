@@ -301,16 +301,37 @@ def target_from_path(path: str, query: str) -> str | None:
 
 def respond_browse(handler) -> bool:
     parsed = urllib.parse.urlparse(handler.path)
-    if parsed.path != "/api/browse":
-        return False
+    fallback = parsed.path != "/api/browse"
+    if fallback:
+        relative = parsed.path.lstrip("/")
+        file_path = (ROOT / relative).resolve() if relative else None
+        reserved = (
+            parsed.path in ("/", "/index.html", "/browse.html", "/yt.html", "/api/browse", "/api/yt", "/api/adfree")
+            or parsed.path.startswith("/api/yt/")
+            or parsed.path.startswith("/api/adfree/")
+        )
+        if reserved or (file_path and file_path.is_file()):
+            return False
+        if "pb_target=" not in (handler.headers.get("Cookie") or ""):
+            return False
     params = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
     target = (params.get("url") or [""])[0]
+    length = int(handler.headers.get("Content-Length") or 0)
+    if length > 2_000_000:
+        handler.send_error(413, "Request is too large")
+        return True
+    body = handler.rfile.read(length) if length > 0 else b""
     payload = {
         "url": target,
         "origin": request_origin(handler.headers.get("Host", "")),
         "cookie": handler.headers.get("Cookie", ""),
         "userAgent": handler.headers.get("User-Agent", ""),
+        "accept": handler.headers.get("Accept", ""),
+        "contentType": handler.headers.get("Content-Type", ""),
+        "method": handler.command,
+        "bodyBase64": base64.b64encode(body).decode("ascii") if body else "",
         "query": parsed.query,
+        "path": parsed.path,
         "referer": handler.headers.get("Referer", ""),
     }
     try:
@@ -614,6 +635,8 @@ class PlayerHandler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         if path == "/api/yt" or is_youtube_path(path):
             respond_yt(self)
+            return
+        if respond_browse(self):
             return
         self.send_error(404)
 
