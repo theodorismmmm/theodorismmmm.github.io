@@ -22,7 +22,12 @@
     { "source": "/api/stats/:path*", "destination": "/api/yt?ytpath=/api/stats/:path*" },
     { "source": "/api/timedtext", "destination": "/api/yt?ytpath=/api/timedtext" },
     { "source": "/api/player", "destination": "/api/yt?ytpath=/api/player" },
-    { "source": "/api/lounge/:path*", "destination": "/api/yt?ytpath=/api/lounge/:path*" }
+    { "source": "/api/lounge/:path*", "destination": "/api/yt?ytpath=/api/lounge/:path*" },
+    {
+      "source": "/:path((?!api/browse|api/yt|api/adfree).*)",
+      "has": [{ "type": "cookie", "key": "pb_target" }],
+      "destination": "/api/browse?browsepath=/:path*"
+    }
   ],
   "headers": [
     {
