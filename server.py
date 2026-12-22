@@ -308,6 +308,10 @@ def respond_browse(handler) -> bool:
     payload = {
         "url": target,
         "origin": request_origin(handler.headers.get("Host", "")),
+        "cookie": handler.headers.get("Cookie", ""),
+        "userAgent": handler.headers.get("User-Agent", ""),
+        "query": parsed.query,
+        "referer": handler.headers.get("Referer", ""),
     }
     try:
         completed = subprocess.run(
@@ -324,17 +328,25 @@ def respond_browse(handler) -> bool:
         print("[browse]", error)
         handler.send_error(502, "Die Seite konnte nicht geladen werden")
         return True
-    body = str(result.get("body") or "").encode("utf-8")
+    if result.get("bodyBase64"):
+        body = base64.b64decode(result.get("bodyBase64") or "")
+    else:
+        body = str(result.get("body") or "").encode("utf-8")
     handler.send_response(int(result.get("status") or 502))
+    if result.get("location"):
+        handler.send_header("Location", result["location"])
     handler.send_header("Content-Type", result.get("contentType") or "text/plain; charset=utf-8")
     handler.send_header("Content-Length", str(len(body)))
     handler.send_header("Cache-Control", "no-store")
-    handler.send_header("Referrer-Policy", "no-referrer")
+    handler.send_header("Referrer-Policy", "same-origin")
     handler.send_header(
         "Content-Security-Policy",
         "frame-ancestors 'self' https://theodorismmmm.github.io https://*.github.io "
-        "http://localhost:8000 http://127.0.0.1:8000 http://localhost:8001 http://127.0.0.1:8001",
+        "http://localhost:8000 http://127.0.0.1:8000 http://localhost:8001 http://127.0.0.1:8001 "
+        "http://localhost:8010 http://127.0.0.1:8010",
     )
+    for cookie in result.get("setCookies") or []:
+        handler.send_header("Set-Cookie", cookie)
     handler.end_headers()
     handler.wfile.write(body)
     return True

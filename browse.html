@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Browser</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0b0b0c;color:#f5f5f5;font-family:Inter,system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;min-height:0}
+.bar{
+  display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;
+  padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));
+  border-bottom:1px solid rgba(255,255,255,.12);background:#121214;
+}
+button,input{
+  min-height:44px;border:1px solid rgba(255,255,255,.16);
+  background:#0b0b0c;color:#f5f5f5;font:500 16px/1.2 Inter,system-ui,-apple-system,sans-serif;
+}
+button{padding:0 12px;border-radius:8px;cursor:pointer;flex:none}
+input{flex:1;min-width:0;padding:0 12px;border-radius:8px;outline:none}
+iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
+@media(max-width:720px){
+  .bar{padding:8px}
+  input{flex:1 1 100%;order:5;width:100%}
+}
+</style>
+</head>
+<body>
+  <form class="bar" id="form">
+    <button type="button" id="back">Zurück</button>
+    <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Adresse oder Suche" aria-label="Adresse">
+    <button type="submit">Los</button>
+    <button type="button" id="close">Schließen</button>
+  </form>
+  <iframe id="frame" title="Browser" referrerpolicy="same-origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
+<script>
+(() => {
+  const PAGES_PROXY = "https://two-ball-3-d-7-bk.vercel.app";
+  const HOME = "https://www.google.com/";
+  const frame = document.getElementById("frame");
+  const input = document.getElementById("url");
+  const form = document.getElementById("form");
+  const historyStack = [];
+  let shown = HOME;
+
+  function playerOrigin(){
+    const host = location.hostname || "";
+    const same = host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".vercel.app");
+    return same ? location.origin : PAGES_PROXY;
+  }
+  function safeBack(){
+    const fallback = "https://theodorismmmm.github.io/";
+    try{
+      const back = new URL(new URLSearchParams(location.search).get("back") || "", location.href);
+      const host = back.hostname;
+      if (host === "theodorismmmm.github.io" || host.endsWith(".github.io") || host === "localhost" || host === "127.0.0.1" || host.endsWith(".vercel.app")) {
+        return back.href;
+      }
+    }catch(error){}
+    return fallback;
+  }
+  function normalize(raw){
+    const value = String(raw || "").trim();
+    if(!value) return HOME;
+    if(/^https?:\/\//i.test(value)) return value;
+    if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(value) && !/\s/.test(value)) return "https://" + value;
+    return "https://www.google.com/search?q=" + encodeURIComponent(value);
+  }
+  function isYoutube(target){
+    try{
+      const host = new URL(target).hostname.toLowerCase();
+      return host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com");
+    }catch(error){ return false; }
+  }
+  function frameUrl(target){
+    if(isYoutube(target)) return playerOrigin() + "/api/yt?url=" + encodeURIComponent(target);
+    return playerOrigin() + "/api/browse?url=" + encodeURIComponent(target);
+  }
+  function navigate(raw, replace){
+    const target = normalize(raw);
+    if(!replace) historyStack.push({ src: frame.getAttribute("src") || "", value: shown });
+    shown = target;
+    input.value = target;
+    frame.src = frameUrl(target);
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    navigate(input.value, false);
+  });
+  document.getElementById("back").addEventListener("click", () => {
+    const previous = historyStack.pop();
+    if(!previous){
+      navigate(HOME, true);
+      return;
+    }
+    shown = previous.value || HOME;
+    input.value = shown;
+    frame.src = previous.src || frameUrl(HOME);
+  });
+  frame.addEventListener("load", () => {
+    try{
+      const href = frame.contentWindow.location.href;
+      const proxied = new URL(href).searchParams.get("url");
+      if(proxied){
+        shown = proxied;
+        input.value = proxied;
+      }
+    }catch(error){}
+  });
+  document.getElementById("close").addEventListener("click", () => {
+    location.href = safeBack();
+  });
+  input.addEventListener("focus", () => input.select());
+  document.addEventListener("keydown", event => {
+    if(event.key === "Escape"){
+      event.preventDefault();
+      location.href = safeBack();
+    }
+  });
+  const start = new URLSearchParams(location.search).get("url") || HOME;
+  navigate(start, true);
+})();
+</script>
+</body>
+</html>
