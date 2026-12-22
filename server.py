@@ -299,6 +299,47 @@ def target_from_path(path: str, query: str) -> str | None:
     return None
 
 
+def respond_browse(handler) -> bool:
+    parsed = urllib.parse.urlparse(handler.path)
+    if parsed.path != "/api/browse":
+        return False
+    params = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
+    target = (params.get("url") or [""])[0]
+    payload = {
+        "url": target,
+        "origin": request_origin(handler.headers.get("Host", "")),
+    }
+    try:
+        completed = subprocess.run(
+            ["node", str(ROOT / "lib" / "browse-cli.mjs")],
+            input=json.dumps(payload).encode("utf-8"),
+            capture_output=True,
+            timeout=20,
+            check=False,
+        )
+        if completed.returncode != 0:
+            print("[browse]", completed.stderr.decode("utf-8", "replace")[:500])
+        result = json.loads(completed.stdout.decode("utf-8") or "{}")
+    except Exception as error:
+        print("[browse]", error)
+        handler.send_error(502, "Die Seite konnte nicht geladen werden")
+        return True
+    body = str(result.get("body") or "").encode("utf-8")
+    handler.send_response(int(result.get("status") or 502))
+    handler.send_header("Content-Type", result.get("contentType") or "text/plain; charset=utf-8")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Referrer-Policy", "no-referrer")
+    handler.send_header(
+        "Content-Security-Policy",
+        "frame-ancestors 'self' https://theodorismmmm.github.io https://*.github.io "
+        "http://localhost:8000 http://127.0.0.1:8000 http://localhost:8001 http://127.0.0.1:8001",
+    )
+    handler.end_headers()
+    handler.wfile.write(body)
+    return True
+
+
 def respond_proxy(handler) -> bool:
     parsed = urllib.parse.urlparse(handler.path)
     target = target_from_path(parsed.path, parsed.query)
@@ -568,6 +609,8 @@ class PlayerHandler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         if path == "/api/yt" or is_youtube_path(path):
             respond_yt(self)
+            return
+        if respond_browse(self):
             return
         if respond_proxy(self):
             return
