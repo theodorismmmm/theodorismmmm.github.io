@@ -4323,7 +4323,10 @@ body.arcade-ready .easy-landing{display:none!important}
       event.preventDefault();
       event.stopPropagation();
       if(proxyBrowserOpen) closeProxyBrowser();
-      else openProxyBrowser("yt.html");
+      else {
+        try{ localStorage.setItem("proxyBrowserReturn", "1"); }catch(error){}
+        location.href = playerOrigin() + "/browse.html?back=" + encodeURIComponent(location.href);
+      }
     }
   }, true);
 
@@ -4393,6 +4396,13 @@ body.arcade-ready .easy-landing{display:none!important}
     document.body.classList.remove("landing-open");
     document.body.classList.add("arcade-ready");
     bootArcade();
+  }else{
+    let resumeArcade = false;
+    try{
+      resumeArcade = localStorage.getItem("proxyBrowserReturn") === "1";
+      if(resumeArcade) localStorage.removeItem("proxyBrowserReturn");
+    }catch(error){}
+    if(resumeArcade) enterArcadeFromLanding();
   }
 })();
 
