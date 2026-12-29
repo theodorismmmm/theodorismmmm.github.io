@@ -1579,6 +1579,7 @@ body.arcade-ready .easy-landing{display:none!important}
   </div>
 </div>
 <script src="coplay.js"></script>
+<script src="jsQR.js"></script>
 <script>
 (() => {
   "use strict";
@@ -4416,6 +4417,7 @@ body.arcade-ready .easy-landing{display:none!important}
   const adminChord = {buffer:"", at:0};
   let adminScanStream = null;
   let adminScanTimer = null;
+  let adminScanCanvas = null;
   let adminCounts = {};
   let adminSaving = false;
   let adminOpenAfterArcade = false;
@@ -4547,22 +4549,53 @@ body.arcade-ready .easy-landing{display:none!important}
     }
     if(adminSearch) adminSearch.focus();
   }
+  function readAdminQrFromVideo(){
+    if(!adminScanVideo || adminScanVideo.readyState < 2 || typeof jsQR !== "function") return "";
+    const width = adminScanVideo.videoWidth;
+    const height = adminScanVideo.videoHeight;
+    if(!width || !height) return "";
+    if(!adminScanCanvas) adminScanCanvas = document.createElement("canvas");
+    adminScanCanvas.width = width;
+    adminScanCanvas.height = height;
+    const context = adminScanCanvas.getContext("2d", {willReadFrequently:true});
+    if(!context) return "";
+    context.drawImage(adminScanVideo, 0, 0, width, height);
+    const image = context.getImageData(0, 0, width, height);
+    const found = jsQR(image.data, width, height, {inversionAttempts:"attemptBoth"});
+    return found && found.data ? String(found.data) : "";
+  }
+  async function readAdminQrCode(){
+    if(window.BarcodeDetector){
+      try{
+        const detector = new BarcodeDetector({formats:["qr_code"]});
+        const codes = await detector.detect(adminScanVideo);
+        if(codes[0] && codes[0].rawValue) return String(codes[0].rawValue);
+      }catch(error){}
+    }
+    try{ return readAdminQrFromVideo(); }catch(error){ return ""; }
+  }
   async function scanAdminFrame(){
     if(!adminPanelOpen() || adminUnlocked() || !adminScanVideo || !adminScanStream) return;
     try{
-      if(window.BarcodeDetector){
-        const detector = new BarcodeDetector({formats:["qr_code"]});
-        const codes = await detector.detect(adminScanVideo);
-        for(const code of codes){
-          if(await acceptAdminToken(code.rawValue)){
-            stopAdminScan();
-            await openAdminPanel();
-            return;
-          }
-        }
+      const raw = await readAdminQrCode();
+      if(raw && await acceptAdminToken(raw)){
+        stopAdminScan();
+        await openAdminPanel();
+        return;
       }
     }catch(error){}
     adminScanTimer = window.setTimeout(scanAdminFrame, 280);
+  }
+  async function requestAdminCamera(){
+    try{
+      return await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:"environment"}},
+        audio:false
+      });
+    }catch(error){
+      if(error && (error.name === "NotAllowedError" || error.name === "PermissionDeniedError")) throw error;
+      return navigator.mediaDevices.getUserMedia({video:true, audio:false});
+    }
   }
   async function startAdminScan(){
     if(!adminLockStatus) return;
@@ -4570,21 +4603,24 @@ body.arcade-ready .easy-landing{display:none!important}
       adminLockStatus.textContent = "Kamera nicht verfügbar. Öffne den gescannten Link auf diesem Gerät.";
       return;
     }
-    if(!window.BarcodeDetector){
-      adminLockStatus.textContent = "Dieser Browser kann QR-Codes nicht lesen. Öffne den gescannten Link auf diesem Gerät.";
-      return;
-    }
     stopAdminScan();
+    adminLockStatus.textContent = "Kamera-Berechtigung wird angefragt.";
+    const cameraRequest = requestAdminCamera();
     try{
-      adminScanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+      adminScanStream = await cameraRequest;
       adminScanVideo.hidden = false;
+      adminScanVideo.setAttribute("playsinline", "");
+      adminScanVideo.muted = true;
       adminScanVideo.srcObject = adminScanStream;
       await adminScanVideo.play();
       adminLockStatus.textContent = "Halte den QR-Code vor die Kamera.";
       scanAdminFrame();
     }catch(error){
       stopAdminScan();
-      adminLockStatus.textContent = "Kamera konnte nicht gestartet werden.";
+      const denied = error && (error.name === "NotAllowedError" || error.name === "PermissionDeniedError");
+      adminLockStatus.textContent = denied
+        ? "Kamera-Berechtigung wurde nicht erlaubt."
+        : "Kamera konnte nicht gestartet werden.";
     }
   }
   function freshAdminDeviceId(){
