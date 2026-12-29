@@ -777,7 +777,76 @@ body.light-theme .vote-status{color:rgba(0,0,0,.55)}
 .admin-card h2{font-size:18px;font-weight:700;letter-spacing:-.4px}
 .admin-card p{margin-top:6px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.62)}
 .admin-lock,.admin-tools{display:flex;flex-direction:column;gap:10px}
-.admin-lock video{width:100%;max-height:240px;border-radius:12px;background:#050608;object-fit:cover}
+.admin-panel{opacity:0;transition:opacity .28s ease}
+.admin-panel.is-open{opacity:1}
+.admin-card{transform:translateY(16px) scale(.97);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.admin-panel.is-open .admin-card{transform:none}
+.admin-scanner{
+  position:relative;overflow:hidden;border-radius:16px;background:#050608;
+  min-height:220px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.admin-scanner[hidden]{display:none!important}
+.admin-lock video{display:block;width:100%;max-height:240px;object-fit:cover;background:#050608}
+.admin-scan-frame{position:absolute;inset:14px;pointer-events:none}
+.admin-scan-frame i{
+  position:absolute;width:28px;height:28px;border:2px solid rgba(255,255,255,.9);
+  transition:border-color .3s ease, transform .3s ease;
+}
+.admin-scan-frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.admin-scan-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.admin-scan-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.admin-scan-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.admin-scan-line{
+  position:absolute;left:8%;right:8%;height:2px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+  box-shadow:0 0 16px rgba(255,255,255,.55);
+  animation:adminScanSweep 1.7s ease-in-out infinite;
+}
+.admin-phone{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);
+}
+.admin-phone canvas{
+  width:168px;height:168px;border-radius:12px;background:#fff;
+  box-shadow:0 0 0 0 rgba(255,255,255,.28);
+  animation:adminQrPulse 2.4s ease-in-out infinite;
+}
+.admin-phone p{margin:0;text-align:center}
+.admin-unlock{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,10,12,.28);opacity:0;pointer-events:none;
+  transition:opacity .25s ease;
+}
+.admin-card{position:relative}
+.admin-panel.is-unlocking .admin-unlock{opacity:1}
+.admin-panel.is-unlocking .admin-scan-line{animation:none;opacity:0}
+.admin-panel.is-unlocking .admin-scan-frame i{border-color:#7dffb2;transform:scale(1.04)}
+.admin-check{
+  width:74px;height:74px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(18,28,22,.92);border:1px solid rgba(125,255,178,.7);
+  box-shadow:0 0 0 0 rgba(125,255,178,.35);
+  transform:scale(.7);opacity:0;
+}
+.admin-panel.is-unlocking .admin-check{
+  animation:adminCheckPop .7s cubic-bezier(.2,.85,.2,1) forwards;
+}
+.admin-check svg{width:36px;height:36px}
+.admin-check path{
+  fill:none;stroke:#7dffb2;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:36;stroke-dashoffset:36;
+}
+.admin-panel.is-unlocking .admin-check path{animation:adminCheckDraw .45s .18s ease forwards}
+.admin-tools{animation:adminToolsIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes adminScanSweep{0%{top:12%}50%{top:82%}100%{top:12%}}
+@keyframes adminQrPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.0)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.08)}}
+@keyframes adminCheckPop{0%{transform:scale(.7);opacity:0;box-shadow:0 0 0 0 rgba(125,255,178,.4)}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 14px rgba(125,255,178,0)}}
+@keyframes adminCheckDraw{to{stroke-dashoffset:0}}
+@keyframes adminToolsIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .admin-panel,.admin-card,.admin-scan-line,.admin-phone canvas,.admin-check,.admin-check path,.admin-tools{animation:none!important;transition:none!important}
+}
 .admin-tools label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:rgba(255,255,255,.7)}
 .admin-tools input,.admin-tools select{
   min-height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
@@ -1503,9 +1572,19 @@ body.arcade-ready .easy-landing{display:none!important}
     </div>
     <div class="admin-lock" id="adminLock">
       <p>Das Panel bleibt gesperrt, bis der Zugangs-QR-Code gescannt ist.</p>
-      <video id="adminScanVideo" playsinline muted hidden></video>
+      <div class="admin-scanner" id="adminScanner" hidden>
+        <video id="adminScanVideo" playsinline muted></video>
+        <div class="admin-scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="admin-scan-line"></span></div>
+      </div>
       <button type="button" class="btn" id="adminScanBtn">Kamera starten</button>
+      <div class="admin-phone">
+        <canvas id="adminPairQr" width="168" height="168" aria-label="QR-Code für das Handy"></canvas>
+        <p>Keine Kamera? Scanne diesen Code mit dem Handy und scanne dort danach den Zugangs-QR-Code.</p>
+      </div>
       <p class="admin-status" id="adminLockStatus"></p>
+    </div>
+    <div class="admin-unlock" id="adminUnlock" aria-hidden="true">
+      <div class="admin-check"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 18.5 15 25.5 28 11.5"/></svg></div>
     </div>
     <form class="admin-tools" id="adminTools" hidden>
       <label>Spiel suchen
@@ -1580,6 +1659,7 @@ body.arcade-ready .easy-landing{display:none!important}
 </div>
 <script src="coplay.js"></script>
 <script src="jsQR.js"></script>
+<script src="qrcode.js"></script>
 <script>
 (() => {
   "use strict";
@@ -4418,6 +4498,12 @@ body.arcade-ready .easy-landing{display:none!important}
   let adminScanStream = null;
   let adminScanTimer = null;
   let adminScanCanvas = null;
+  let adminPairSession = "";
+  let adminPairSocket = null;
+  let adminPairHeartbeat = null;
+  let adminUnlocking = false;
+  const adminScanner = document.getElementById("adminScanner");
+  const adminPairQr = document.getElementById("adminPairQr");
   let adminCounts = {};
   let adminSaving = false;
   let adminOpenAfterArcade = false;
@@ -4463,16 +4549,115 @@ body.arcade-ready .easy-landing{display:none!important}
       adminScanStream.getTracks().forEach(track => track.stop());
       adminScanStream = null;
     }
-    if(adminScanVideo){
-      adminScanVideo.srcObject = null;
-      adminScanVideo.hidden = true;
+    if(adminScanVideo) adminScanVideo.srcObject = null;
+    if(adminScanner) adminScanner.hidden = true;
+  }
+  function stopAdminPair(){
+    if(adminPairHeartbeat){
+      window.clearInterval(adminPairHeartbeat);
+      adminPairHeartbeat = null;
     }
+    if(adminPairSocket){
+      try{ adminPairSocket.close(); }catch(error){}
+      adminPairSocket = null;
+    }
+    adminPairSession = "";
   }
   function closeAdminPanel(){
     stopAdminScan();
+    stopAdminPair();
+    adminUnlocking = false;
     if(!adminPanel) return;
+    adminPanel.classList.remove("is-open", "is-unlocking");
     adminPanel.hidden = true;
     adminPanel.setAttribute("aria-hidden", "true");
+  }
+  function adminPairUrl(session){
+    return location.origin + "/admin-scan.html?pair=" + encodeURIComponent(session);
+  }
+  function drawAdminPairQr(text){
+    if(!adminPairQr || typeof qrcode !== "function") return;
+    const qr = qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    const count = qr.getModuleCount();
+    const cell = 6;
+    const quiet = 4;
+    const size = (count + quiet * 2) * cell;
+    adminPairQr.width = size;
+    adminPairQr.height = size;
+    const context = adminPairQr.getContext("2d");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, size, size);
+    context.fillStyle = "#111111";
+    for(let row = 0; row < count; row++){
+      for(let col = 0; col < count; col++){
+        if(qr.isDark(row, col)) context.fillRect((col + quiet) * cell, (row + quiet) * cell, cell, cell);
+      }
+    }
+  }
+  function playAdminUnlockAnimation(){
+    return new Promise(resolve => {
+      if(!adminPanel){
+        resolve();
+        return;
+      }
+      adminPanel.classList.add("is-unlocking");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.setTimeout(() => {
+        adminPanel.classList.remove("is-unlocking");
+        resolve();
+      }, reduce ? 60 : 980);
+    });
+  }
+  async function finishAdminUnlock(){
+    if(adminUnlocking) return;
+    adminUnlocking = true;
+    setAdminUnlocked();
+    await playAdminUnlockAnimation();
+    stopAdminScan();
+    stopAdminPair();
+    adminUnlocking = false;
+    await openAdminPanel();
+  }
+  async function handleAdminPairMessage(payload){
+    const token = payload && payload.token;
+    if(!token || adminUnlocked() || adminUnlocking) return;
+    const hash = await sha256Hex(String(token));
+    if(hash !== ADMIN_ACCESS_HASH) return;
+    await finishAdminUnlock();
+  }
+  function startAdminPair(){
+    stopAdminPair();
+    adminPairSession = freshAdminDeviceId().replace(/-/g, "");
+    if(adminLockStatus) adminLockStatus.textContent = "Handy-Code wird vorbereitet.";
+    const socket = new WebSocket(SUPABASE_URL.replace("https://", "wss://") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_ANON_KEY) + "&vsn=1.0.0");
+    adminPairSocket = socket;
+    const topic = "realtime:admin-pair-" + adminPairSession;
+    socket.addEventListener("open", () => {
+      socket.send(JSON.stringify({
+        topic,
+        event:"phx_join",
+        payload:{config:{broadcast:{ack:false, self:false}, presence:{key:""}, private:false}},
+        ref:"1"
+      }));
+      adminPairHeartbeat = window.setInterval(() => {
+        if(socket.readyState === WebSocket.OPEN){
+          socket.send(JSON.stringify({topic:"phoenix", event:"heartbeat", payload:{}, ref:String(Date.now())}));
+        }
+      }, 20000);
+    });
+    socket.addEventListener("message", event => {
+      let message = null;
+      try{ message = JSON.parse(event.data); }catch(error){ return; }
+      if(message && message.event === "phx_reply" && message.payload && message.payload.status === "ok" && message.ref === "1"){
+        drawAdminPairQr(adminPairUrl(adminPairSession));
+        if(adminLockStatus && !adminUnlocked()) adminLockStatus.textContent = "Warte auf das Handy.";
+      }
+      if(message && message.event === "broadcast" && message.payload && message.payload.event === "unlock"){
+        handleAdminPairMessage(message.payload.payload || {});
+      }
+    });
   }
   function syncAdminLockView(){
     const unlocked = adminUnlocked();
@@ -4533,13 +4718,17 @@ body.arcade-ready .easy-landing{display:none!important}
     if(!adminPanel || !document.body.classList.contains("arcade-ready")) return;
     adminPanel.hidden = false;
     adminPanel.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => adminPanel.classList.add("is-open"));
     syncAdminLockView();
     if(adminLockStatus) adminLockStatus.textContent = "";
     if(adminStatus) adminStatus.textContent = "";
     if(!adminUnlocked()){
+      startAdminPair();
       if(adminScanBtn) adminScanBtn.focus();
       return;
     }
+    stopAdminPair();
+    if(adminTools) adminTools.hidden = true;
     renderAdminGames();
     try{
       await loadAdminCounts();
@@ -4547,6 +4736,7 @@ body.arcade-ready .easy-landing{display:none!important}
     }catch(error){
       if(adminStatus) adminStatus.textContent = "Stimmen konnten nicht geladen werden.";
     }
+    syncAdminLockView();
     if(adminSearch) adminSearch.focus();
   }
   function readAdminQrFromVideo(){
@@ -4578,9 +4768,9 @@ body.arcade-ready .easy-landing{display:none!important}
     if(!adminPanelOpen() || adminUnlocked() || !adminScanVideo || !adminScanStream) return;
     try{
       const raw = await readAdminQrCode();
-      if(raw && await acceptAdminToken(raw)){
-        stopAdminScan();
-        await openAdminPanel();
+      const token = accessTokenFromText(raw);
+      if(token && window.crypto && crypto.subtle && await sha256Hex(token) === ADMIN_ACCESS_HASH){
+        await finishAdminUnlock();
         return;
       }
     }catch(error){}
@@ -4608,7 +4798,7 @@ body.arcade-ready .easy-landing{display:none!important}
     const cameraRequest = requestAdminCamera();
     try{
       adminScanStream = await cameraRequest;
-      adminScanVideo.hidden = false;
+      if(adminScanner) adminScanner.hidden = false;
       adminScanVideo.setAttribute("playsinline", "");
       adminScanVideo.muted = true;
       adminScanVideo.srcObject = adminScanStream;
