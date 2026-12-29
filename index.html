@@ -762,6 +762,31 @@ body.light-theme .vote-countdown{color:rgba(0,0,0,.48)}
 }
 body.light-theme .vote-status{color:rgba(0,0,0,.55)}
 .top-games-tabs{margin:0 0 12px}
+.admin-panel{
+  position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(5,5,6,.62);backdrop-filter:blur(16px);
+}
+.admin-panel[hidden]{display:none!important}
+.admin-card{
+  width:min(520px,100%);max-height:min(86vh,760px);overflow:auto;
+  padding:18px;border-radius:16px;border:1px solid var(--glass-border);
+  background:linear-gradient(180deg,rgba(24,24,28,.96),rgba(10,10,12,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 48px rgba(0,0,0,.42);
+}
+.admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-card h2{font-size:18px;font-weight:700;letter-spacing:-.4px}
+.admin-card p{margin-top:6px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.62)}
+.admin-lock,.admin-tools{display:flex;flex-direction:column;gap:10px}
+.admin-lock video{width:100%;max-height:240px;border-radius:12px;background:#050608;object-fit:cover}
+.admin-tools label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:rgba(255,255,255,.7)}
+.admin-tools input,.admin-tools select{
+  min-height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#f5f5f5;font:600 14px/1.2 var(--font);
+}
+.admin-status{min-height:1.2em;font-size:12px;color:rgba(255,255,255,.7)}
+body.light-theme .admin-card{background:linear-gradient(180deg,#fff,#f3f3f1);color:#121214}
+body.light-theme .admin-card p,body.light-theme .admin-tools label,body.light-theme .admin-status{color:rgba(0,0,0,.62)}
+body.light-theme .admin-tools input,body.light-theme .admin-tools select{background:#fff;color:#121214;border-color:rgba(0,0,0,.12)}
 .vote-toast{
   position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));
   transform:translateX(-50%) translateY(12px);
@@ -1467,6 +1492,40 @@ body.arcade-ready .easy-landing{display:none!important}
   </div>
 </dialog>
 <div class="vote-toast" id="voteToast" role="status" aria-live="polite" hidden></div>
+<div class="admin-panel" id="adminPanel" hidden aria-hidden="true">
+  <section class="admin-card" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-head">
+      <div>
+        <h2 id="adminTitle">Admin</h2>
+        <p id="adminLead">Scanne den Zugangs-QR-Code, um Likes zu setzen.</p>
+      </div>
+      <button type="button" class="btn" id="adminClose">Schließen</button>
+    </div>
+    <div class="admin-lock" id="adminLock">
+      <p>Das Panel bleibt gesperrt, bis der Zugangs-QR-Code gescannt ist.</p>
+      <video id="adminScanVideo" playsinline muted hidden></video>
+      <button type="button" class="btn" id="adminScanBtn">Kamera starten</button>
+      <p class="admin-status" id="adminLockStatus"></p>
+    </div>
+    <form class="admin-tools" id="adminTools" hidden>
+      <label>Spiel suchen
+        <input id="adminSearch" type="search" autocomplete="off" placeholder="Name">
+      </label>
+      <label>Spiel
+        <select id="adminGame"></select>
+      </label>
+      <p class="admin-status" id="adminCurrent"></p>
+      <label>Likes
+        <input id="adminLikes" type="number" min="0" max="300" step="1" inputmode="numeric">
+      </label>
+      <label>Dislikes
+        <input id="adminDislikes" type="number" min="0" max="300" step="1" inputmode="numeric">
+      </label>
+      <button type="submit" class="btn primary" id="adminSave">Speichern</button>
+      <p class="admin-status" id="adminStatus"></p>
+    </form>
+  </section>
+</div>
 <div class="keyboard-intro" id="keyboardIntro" hidden aria-hidden="true">
   <div class="keyboard-intro-panel" role="dialog" aria-modal="true" aria-labelledby="keyboardIntroCopy">
     <div class="keyboard-intro-media">
@@ -3667,6 +3726,7 @@ body.arcade-ready .easy-landing{display:none!important}
     if(isEditableTarget(event.target)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    if(typeof closeAdminPanel === "function") closeAdminPanel();
     if(tutorial.open){
       setTutorialZUnlocked(true);
       if(tutorialOkBtn) tutorialOkBtn.focus();
@@ -3682,6 +3742,11 @@ body.arcade-ready .easy-landing{display:none!important}
   document.addEventListener("keydown", event => {
     if(event.key !== "Escape") return;
     if(proxyBrowserOpen) return;
+    if(typeof adminPanelOpen === "function" && adminPanelOpen()){
+      closeAdminPanel();
+      event.preventDefault();
+      return;
+    }
     if(tutorial.open) return;
     if(!settingsPanel.hidden){
       setSettingsOpen(false, true);
@@ -3735,6 +3800,7 @@ body.arcade-ready .easy-landing{display:none!important}
     document.body.classList.add("landing-open");
     document.body.classList.remove("arcade-ready", "is-playing", "bay-focus", "dual-mode");
     if(bayRevealBtn) bayRevealBtn.hidden = true;
+    try{ if(typeof closeAdminPanel === "function") closeAdminPanel(); }catch(error){}
     return true;
   }
 
@@ -4330,6 +4396,320 @@ body.arcade-ready .easy-landing{display:none!important}
     }
   }, true);
 
+  const ADMIN_ACCESS_HASH = "0bff2d3e0aecbe8823fc2ef15ca227d084041569f0bbfa6dbaf3ababdd43ab43";
+  const ADMIN_UNLOCK_KEY = "adminAccess";
+  const ADMIN_VOTE_CAP = 300;
+  const adminPanel = document.getElementById("adminPanel");
+  const adminLock = document.getElementById("adminLock");
+  const adminTools = document.getElementById("adminTools");
+  const adminLead = document.getElementById("adminLead");
+  const adminScanVideo = document.getElementById("adminScanVideo");
+  const adminScanBtn = document.getElementById("adminScanBtn");
+  const adminLockStatus = document.getElementById("adminLockStatus");
+  const adminSearch = document.getElementById("adminSearch");
+  const adminGame = document.getElementById("adminGame");
+  const adminCurrent = document.getElementById("adminCurrent");
+  const adminLikes = document.getElementById("adminLikes");
+  const adminDislikes = document.getElementById("adminDislikes");
+  const adminSave = document.getElementById("adminSave");
+  const adminStatus = document.getElementById("adminStatus");
+  const adminChord = {buffer:"", at:0};
+  let adminScanStream = null;
+  let adminScanTimer = null;
+  let adminCounts = {};
+  let adminSaving = false;
+  let adminOpenAfterArcade = false;
+
+  function adminPanelOpen(){
+    return Boolean(adminPanel && !adminPanel.hidden);
+  }
+  function adminUnlocked(){
+    try{ return localStorage.getItem(ADMIN_UNLOCK_KEY) === "1"; }catch(error){ return false; }
+  }
+  function setAdminUnlocked(){
+    try{ localStorage.setItem(ADMIN_UNLOCK_KEY, "1"); }catch(error){}
+  }
+  async function sha256Hex(text){
+    const bytes = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  }
+  function accessTokenFromText(text){
+    const raw = String(text || "").trim();
+    if(!raw) return "";
+    try{
+      const url = new URL(raw, location.href);
+      const fromQuery = url.searchParams.get("zugang");
+      if(fromQuery) return fromQuery.trim();
+    }catch(error){}
+    return raw;
+  }
+  async function acceptAdminToken(text){
+    const token = accessTokenFromText(text);
+    if(!token || !window.crypto || !crypto.subtle) return false;
+    const hash = await sha256Hex(token);
+    if(hash !== ADMIN_ACCESS_HASH) return false;
+    setAdminUnlocked();
+    return true;
+  }
+  function stopAdminScan(){
+    if(adminScanTimer){
+      window.clearTimeout(adminScanTimer);
+      adminScanTimer = null;
+    }
+    if(adminScanStream){
+      adminScanStream.getTracks().forEach(track => track.stop());
+      adminScanStream = null;
+    }
+    if(adminScanVideo){
+      adminScanVideo.srcObject = null;
+      adminScanVideo.hidden = true;
+    }
+  }
+  function closeAdminPanel(){
+    stopAdminScan();
+    if(!adminPanel) return;
+    adminPanel.hidden = true;
+    adminPanel.setAttribute("aria-hidden", "true");
+  }
+  function syncAdminLockView(){
+    const unlocked = adminUnlocked();
+    if(adminLock) adminLock.hidden = unlocked;
+    if(adminTools) adminTools.hidden = !unlocked;
+    if(adminLead){
+      adminLead.textContent = unlocked
+        ? "Wähle ein Spiel und setze Likes und Dislikes."
+        : "Scanne den Zugangs-QR-Code, um Likes zu setzen.";
+    }
+  }
+  function adminGameEntries(){
+    rebuildVoteIndex();
+    return [...LIBRARY, ...IO_ENTRIES, ...PLAYGAMA_ENTRIES].filter(entry => entry && entry.voteId);
+  }
+  function renderAdminGames(){
+    if(!adminGame) return;
+    const query = String(adminSearch && adminSearch.value || "").trim().toLowerCase();
+    const previous = adminGame.value;
+    const entries = adminGameEntries().filter(entry => {
+      if(!query) return true;
+      const name = String(entry.listingName || entry.name || "").toLowerCase();
+      return name.includes(query) || String(entry.voteId).toLowerCase().includes(query);
+    });
+    adminGame.replaceChildren();
+    entries.forEach(entry => {
+      const option = document.createElement("option");
+      option.value = entry.voteId;
+      option.textContent = entry.listingName || entry.name || entry.voteId;
+      adminGame.appendChild(option);
+    });
+    if(previous && [...adminGame.options].some(option => option.value === previous)) adminGame.value = previous;
+    syncAdminCounts();
+  }
+  function syncAdminCounts(){
+    if(!adminGame || !adminCurrent) return;
+    const voteId = adminGame.value;
+    const row = adminCounts[voteId] || {likes:0, dislikes:0};
+    adminCurrent.textContent = voteId
+      ? ("Aktuell: " + row.likes + " Likes, " + row.dislikes + " Dislikes")
+      : "Kein Spiel gewählt.";
+    if(adminLikes && document.activeElement !== adminLikes) adminLikes.value = String(row.likes);
+    if(adminDislikes && document.activeElement !== adminDislikes) adminDislikes.value = String(row.dislikes);
+  }
+  async function loadAdminCounts(){
+    const rows = await supabaseRpc("top_games", {p_period:"all", p_limit:500});
+    adminCounts = {};
+    (Array.isArray(rows) ? rows : []).forEach(row => {
+      if(!row || !row.game_id) return;
+      adminCounts[row.game_id] = {
+        likes:Number(row.likes) || 0,
+        dislikes:Number(row.dislikes) || 0
+      };
+    });
+    syncAdminCounts();
+  }
+  async function openAdminPanel(){
+    if(!adminPanel || !document.body.classList.contains("arcade-ready")) return;
+    adminPanel.hidden = false;
+    adminPanel.setAttribute("aria-hidden", "false");
+    syncAdminLockView();
+    if(adminLockStatus) adminLockStatus.textContent = "";
+    if(adminStatus) adminStatus.textContent = "";
+    if(!adminUnlocked()){
+      if(adminScanBtn) adminScanBtn.focus();
+      return;
+    }
+    renderAdminGames();
+    try{
+      await loadAdminCounts();
+      if(adminStatus) adminStatus.textContent = "";
+    }catch(error){
+      if(adminStatus) adminStatus.textContent = "Stimmen konnten nicht geladen werden.";
+    }
+    if(adminSearch) adminSearch.focus();
+  }
+  async function scanAdminFrame(){
+    if(!adminPanelOpen() || adminUnlocked() || !adminScanVideo || !adminScanStream) return;
+    try{
+      if(window.BarcodeDetector){
+        const detector = new BarcodeDetector({formats:["qr_code"]});
+        const codes = await detector.detect(adminScanVideo);
+        for(const code of codes){
+          if(await acceptAdminToken(code.rawValue)){
+            stopAdminScan();
+            await openAdminPanel();
+            return;
+          }
+        }
+      }
+    }catch(error){}
+    adminScanTimer = window.setTimeout(scanAdminFrame, 280);
+  }
+  async function startAdminScan(){
+    if(!adminLockStatus) return;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      adminLockStatus.textContent = "Kamera nicht verfügbar. Öffne den gescannten Link auf diesem Gerät.";
+      return;
+    }
+    if(!window.BarcodeDetector){
+      adminLockStatus.textContent = "Dieser Browser kann QR-Codes nicht lesen. Öffne den gescannten Link auf diesem Gerät.";
+      return;
+    }
+    stopAdminScan();
+    try{
+      adminScanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+      adminScanVideo.hidden = false;
+      adminScanVideo.srcObject = adminScanStream;
+      await adminScanVideo.play();
+      adminLockStatus.textContent = "Halte den QR-Code vor die Kamera.";
+      scanAdminFrame();
+    }catch(error){
+      stopAdminScan();
+      adminLockStatus.textContent = "Kamera konnte nicht gestartet werden.";
+    }
+  }
+  function freshAdminDeviceId(){
+    if(window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, ch => {
+      const r = Math.random() * 16 | 0;
+      const v = ch === "x" ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  function readAdminAmount(input){
+    const value = Number(input && input.value);
+    if(!Number.isInteger(value) || value < 0 || value > ADMIN_VOTE_CAP) return null;
+    return value;
+  }
+  async function addAdminVotes(voteId, vote, count, label){
+    for(let i = 0; i < count; i++){
+      const deviceId = freshAdminDeviceId();
+      const result = await supabaseRpc("cast_vote", {
+        p_game_id:voteId,
+        p_device_id:deviceId,
+        p_vote:vote
+      });
+      if(result !== "ok" && result !== "moved") throw new Error("vote");
+      if(adminStatus) adminStatus.textContent = label + " " + (i + 1) + "/" + count;
+    }
+  }
+  async function saveAdminVotes(event){
+    event.preventDefault();
+    if(!adminUnlocked() || adminSaving || !adminGame) return;
+    const voteId = adminGame.value;
+    const likes = readAdminAmount(adminLikes);
+    const dislikes = readAdminAmount(adminDislikes);
+    if(!voteId || likes == null || dislikes == null){
+      if(adminStatus) adminStatus.textContent = "Bitte ganze Zahlen von 0 bis " + ADMIN_VOTE_CAP + " eingeben.";
+      return;
+    }
+    adminSaving = true;
+    if(adminSave) adminSave.disabled = true;
+    try{
+      await loadAdminCounts();
+      const current = adminCounts[voteId] || {likes:0, dislikes:0};
+      const notes = [];
+      if(likes < current.likes) notes.push("Likes können nur erhöht werden (aktuell " + current.likes + ").");
+      if(dislikes < current.dislikes) notes.push("Dislikes können nur erhöht werden (aktuell " + current.dislikes + ").");
+      const addLikes = Math.max(0, likes - current.likes);
+      const addDislikes = Math.max(0, dislikes - current.dislikes);
+      if(addLikes) await addAdminVotes(voteId, 1, addLikes, "Likes");
+      if(addDislikes) await addAdminVotes(voteId, -1, addDislikes, "Dislikes");
+      await loadAdminCounts();
+      topCache.today = null;
+      topCache.week = null;
+      await refreshTopGames();
+      const next = adminCounts[voteId] || {likes:0, dislikes:0};
+      if(adminStatus){
+        adminStatus.textContent = notes.length
+          ? notes.join(" ") + " Gespeichert: " + next.likes + " Likes, " + next.dislikes + " Dislikes."
+          : ("Gespeichert: " + next.likes + " Likes, " + next.dislikes + " Dislikes.");
+      }
+    }catch(error){
+      if(adminStatus) adminStatus.textContent = "Speichern fehlgeschlagen.";
+    }finally{
+      adminSaving = false;
+      if(adminSave) adminSave.disabled = false;
+    }
+  }
+  async function consumeAdminAccessUrl(){
+    let token = "";
+    try{ token = new URL(location.href).searchParams.get("zugang") || ""; }catch(error){}
+    if(!token) return;
+    const ok = await acceptAdminToken(token);
+    try{
+      const url = new URL(location.href);
+      url.searchParams.delete("zugang");
+      history.replaceState({}, "", url.pathname + url.search + url.hash);
+    }catch(error){}
+    if(!ok) return;
+    adminOpenAfterArcade = true;
+    if(document.body.classList.contains("arcade-ready")){
+      adminOpenAfterArcade = false;
+      openAdminPanel();
+    }
+  }
+  consumeAdminAccessUrl().then(() => {
+    if(adminOpenAfterArcade && document.body.classList.contains("arcade-ready")){
+      adminOpenAfterArcade = false;
+      openAdminPanel();
+    }
+  });
+  if(adminPanel){
+    const adminClose = document.getElementById("adminClose");
+    if(adminClose) adminClose.addEventListener("click", closeAdminPanel);
+    adminPanel.addEventListener("click", event => {
+      if(event.target === adminPanel) closeAdminPanel();
+    });
+    if(adminScanBtn) adminScanBtn.addEventListener("click", startAdminScan);
+    if(adminSearch) adminSearch.addEventListener("input", renderAdminGames);
+    if(adminGame) adminGame.addEventListener("change", syncAdminCounts);
+    if(adminTools) adminTools.addEventListener("submit", saveAdminVotes);
+    document.addEventListener("keydown", event => {
+      if(event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      if(proxyBrowserOpen || adminPanelOpen()) return;
+      if(!document.body.classList.contains("arcade-ready")) return;
+      if(isEditableTarget(event.target)){
+        adminChord.buffer = "";
+        return;
+      }
+      const key = String(event.key || "").toLowerCase();
+      if(key.length !== 1 || key < "a" || key > "z"){
+        adminChord.buffer = "";
+        return;
+      }
+      const now = Date.now();
+      if(now - adminChord.at > 2500) adminChord.buffer = "";
+      adminChord.at = now;
+      adminChord.buffer = (adminChord.buffer + key).slice(-5);
+      if(adminChord.buffer === "admin"){
+        adminChord.buffer = "";
+        event.preventDefault();
+        event.stopPropagation();
+        openAdminPanel();
+      }
+    }, true);
+  }
+
   function bootArcade(){
     if(arcadeBooted) return;
     arcadeBooted = true;
@@ -4360,6 +4740,12 @@ body.arcade-ready .easy-landing{display:none!important}
       document.body.classList.contains("light-theme") ? "#ececec" : "#050506";
     try{ document.title = HISTORY_TITLE; }catch(error){}
     bootArcade();
+    if(adminOpenAfterArcade){
+      adminOpenAfterArcade = false;
+      const tutorialDialog = document.getElementById("tutorial");
+      if(tutorialDialog && tutorialDialog.open) tutorialDialog.close();
+      openAdminPanel();
+    }
   }
 
   if(easyScrollBtn){
