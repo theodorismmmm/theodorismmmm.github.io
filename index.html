@@ -777,75 +777,108 @@ body.light-theme .vote-status{color:rgba(0,0,0,.55)}
 .admin-card h2{font-size:18px;font-weight:700;letter-spacing:-.4px}
 .admin-card p{margin-top:6px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.62)}
 .admin-lock,.admin-tools{display:flex;flex-direction:column;gap:10px}
-.admin-panel{opacity:0;transition:opacity .28s ease}
+.admin-panel{
+  opacity:0;
+  transition:opacity .35s ease, backdrop-filter .35s ease;
+}
 .admin-panel.is-open{opacity:1}
-.admin-card{transform:translateY(16px) scale(.97);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
-.admin-panel.is-open .admin-card{transform:none}
+.admin-card{
+  position:relative;
+  transform:translateY(22px) scale(.94);
+  transition:transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s ease;
+}
+.admin-panel.is-open .admin-card{
+  transform:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 22px 60px rgba(0,0,0,.5);
+}
 .admin-scanner{
   position:relative;overflow:hidden;border-radius:16px;background:#050608;
   min-height:220px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+  animation:adminScannerIn .45s cubic-bezier(.16,1,.3,1);
 }
 .admin-scanner[hidden]{display:none!important}
 .admin-lock video{display:block;width:100%;max-height:240px;object-fit:cover;background:#050608}
 .admin-scan-frame{position:absolute;inset:14px;pointer-events:none}
 .admin-scan-frame i{
-  position:absolute;width:28px;height:28px;border:2px solid rgba(255,255,255,.9);
-  transition:border-color .3s ease, transform .3s ease;
+  position:absolute;width:28px;height:28px;border:2px solid rgba(255,255,255,.95);
+  filter:drop-shadow(0 0 8px rgba(255,255,255,.35));
+  animation:adminCornerPulse 1.6s ease-in-out infinite;
 }
 .admin-scan-frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
-.admin-scan-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
-.admin-scan-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 8px}
-.admin-scan-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.admin-scan-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0;animation-delay:.15s}
+.admin-scan-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 8px;animation-delay:.3s}
+.admin-scan-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 8px 0;animation-delay:.45s}
 .admin-scan-line{
-  position:absolute;left:8%;right:8%;height:2px;border-radius:99px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
-  box-shadow:0 0 16px rgba(255,255,255,.55);
-  animation:adminScanSweep 1.7s ease-in-out infinite;
+  display:block;position:absolute;left:6%;right:6%;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(125,255,178,.15),#fff,rgba(125,255,178,.15),transparent);
+  box-shadow:0 0 18px rgba(125,255,178,.55),0 0 36px rgba(255,255,255,.25);
+  animation:adminScanSweep 1.55s ease-in-out infinite;
 }
 .admin-phone{
   display:flex;flex-direction:column;align-items:center;gap:8px;
   padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);
   background:rgba(255,255,255,.04);
+  animation:adminPhoneIn .55s cubic-bezier(.16,1,.3,1);
 }
 .admin-phone canvas{
   width:168px;height:168px;border-radius:12px;background:#fff;
-  box-shadow:0 0 0 0 rgba(255,255,255,.28);
-  animation:adminQrPulse 2.4s ease-in-out infinite;
+  animation:adminQrFloat 2.8s ease-in-out infinite;
 }
 .admin-phone p{margin:0;text-align:center}
 .admin-unlock{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:rgba(8,10,12,.28);opacity:0;pointer-events:none;
-  transition:opacity .25s ease;
+  background:radial-gradient(circle at center, rgba(125,255,178,.16), rgba(8,10,12,.42) 62%);
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
 }
-.admin-card{position:relative}
 .admin-panel.is-unlocking .admin-unlock{opacity:1}
 .admin-panel.is-unlocking .admin-scan-line{animation:none;opacity:0}
-.admin-panel.is-unlocking .admin-scan-frame i{border-color:#7dffb2;transform:scale(1.04)}
+.admin-panel.is-unlocking .admin-scan-frame i{
+  border-color:#7dffb2;animation:none;transform:scale(1.08);
+  filter:drop-shadow(0 0 10px rgba(125,255,178,.7));
+}
 .admin-check{
-  width:74px;height:74px;border-radius:50%;
+  width:82px;height:82px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  background:rgba(18,28,22,.92);border:1px solid rgba(125,255,178,.7);
-  box-shadow:0 0 0 0 rgba(125,255,178,.35);
-  transform:scale(.7);opacity:0;
+  background:rgba(16,32,24,.94);border:1px solid rgba(125,255,178,.8);
+  transform:scale(.55);opacity:0;
 }
-.admin-panel.is-unlocking .admin-check{
-  animation:adminCheckPop .7s cubic-bezier(.2,.85,.2,1) forwards;
+.admin-panel.is-unlocking .admin-check{animation:adminCheckPop .72s cubic-bezier(.16,1,.3,1) forwards}
+.admin-panel.is-unlocking .admin-unlock::before,
+.admin-panel.is-unlocking .admin-unlock::after{
+  content:"";position:absolute;width:82px;height:82px;border-radius:50%;
+  border:1px solid rgba(125,255,178,.55);
+  animation:adminRing 1.05s ease-out forwards;
 }
-.admin-check svg{width:36px;height:36px}
+.admin-panel.is-unlocking .admin-unlock::after{animation-delay:.16s}
+.admin-check svg{width:38px;height:38px}
 .admin-check path{
   fill:none;stroke:#7dffb2;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:36;stroke-dashoffset:36;
 }
-.admin-panel.is-unlocking .admin-check path{animation:adminCheckDraw .45s .18s ease forwards}
-.admin-tools{animation:adminToolsIn .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes adminScanSweep{0%{top:12%}50%{top:82%}100%{top:12%}}
-@keyframes adminQrPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.0)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.08)}}
-@keyframes adminCheckPop{0%{transform:scale(.7);opacity:0;box-shadow:0 0 0 0 rgba(125,255,178,.4)}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 14px rgba(125,255,178,0)}}
+.admin-panel.is-unlocking .admin-check path{animation:adminCheckDraw .42s .2s ease forwards}
+.admin-panel.is-revealing .admin-tools{animation:adminToolsIn .55s cubic-bezier(.16,1,.3,1)}
+.admin-panel.is-revealing .admin-tools label,
+.admin-panel.is-revealing .admin-tools button,
+.admin-panel.is-revealing .admin-status{
+  animation:adminFieldIn .5s cubic-bezier(.16,1,.3,1) both;
+}
+.admin-panel.is-revealing .admin-tools label:nth-child(1){animation-delay:.04s}
+.admin-panel.is-revealing .admin-tools label:nth-child(2){animation-delay:.1s}
+.admin-panel.is-revealing .admin-tools label:nth-child(4){animation-delay:.16s}
+.admin-panel.is-revealing .admin-tools label:nth-child(5){animation-delay:.22s}
+.admin-panel.is-revealing .admin-tools button{animation-delay:.28s}
+@keyframes adminScannerIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes adminCornerPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes adminScanSweep{0%{top:10%}50%{top:84%}100%{top:10%}}
+@keyframes adminPhoneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes adminQrFloat{0%,100%{transform:translateY(0);box-shadow:0 0 0 0 rgba(125,255,178,0)}50%{transform:translateY(-4px);box-shadow:0 10px 24px rgba(125,255,178,.18)}}
+@keyframes adminCheckPop{0%{transform:scale(.55);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes adminRing{from{transform:scale(.7);opacity:.8}to{transform:scale(2.1);opacity:0}}
 @keyframes adminCheckDraw{to{stroke-dashoffset:0}}
-@keyframes adminToolsIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes adminToolsIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes adminFieldIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .admin-panel,.admin-card,.admin-scan-line,.admin-phone canvas,.admin-check,.admin-check path,.admin-tools{animation:none!important;transition:none!important}
+  .admin-panel,.admin-card,.admin-scanner,.admin-scan-frame i,.admin-scan-line,.admin-phone,.admin-phone canvas,.admin-check,.admin-check path,.admin-tools,.admin-panel.is-revealing .admin-tools label,.admin-panel.is-revealing .admin-tools button{animation:none!important;transition:none!important}
 }
 .admin-tools label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:rgba(255,255,255,.7)}
 .admin-tools input,.admin-tools select{
@@ -4479,6 +4512,8 @@ body.arcade-ready .easy-landing{display:none!important}
 
   const ADMIN_ACCESS_HASH = "0bff2d3e0aecbe8823fc2ef15ca227d084041569f0bbfa6dbaf3ababdd43ab43";
   const ADMIN_UNLOCK_KEY = "adminAccess";
+  let adminSessionUnlocked = false;
+  try{ localStorage.removeItem(ADMIN_UNLOCK_KEY); }catch(error){}
   const ADMIN_VOTE_CAP = 300;
   const adminPanel = document.getElementById("adminPanel");
   const adminLock = document.getElementById("adminLock");
@@ -4512,10 +4547,13 @@ body.arcade-ready .easy-landing{display:none!important}
     return Boolean(adminPanel && !adminPanel.hidden);
   }
   function adminUnlocked(){
-    try{ return localStorage.getItem(ADMIN_UNLOCK_KEY) === "1"; }catch(error){ return false; }
+    return adminSessionUnlocked;
   }
   function setAdminUnlocked(){
-    try{ localStorage.setItem(ADMIN_UNLOCK_KEY, "1"); }catch(error){}
+    adminSessionUnlocked = true;
+  }
+  function clearAdminUnlock(){
+    adminSessionUnlocked = false;
   }
   async function sha256Hex(text){
     const bytes = new TextEncoder().encode(text);
@@ -4566,6 +4604,7 @@ body.arcade-ready .easy-landing{display:none!important}
   function closeAdminPanel(){
     stopAdminScan();
     stopAdminPair();
+    clearAdminUnlock();
     adminUnlocking = false;
     if(!adminPanel) return;
     adminPanel.classList.remove("is-open", "is-unlocking");
@@ -4607,7 +4646,7 @@ body.arcade-ready .easy-landing{display:none!important}
       window.setTimeout(() => {
         adminPanel.classList.remove("is-unlocking");
         resolve();
-      }, reduce ? 60 : 980);
+      }, reduce ? 80 : 1100);
     });
   }
   async function finishAdminUnlock(){
@@ -4719,16 +4758,15 @@ body.arcade-ready .easy-landing{display:none!important}
     adminPanel.hidden = false;
     adminPanel.setAttribute("aria-hidden", "false");
     requestAnimationFrame(() => adminPanel.classList.add("is-open"));
-    syncAdminLockView();
     if(adminLockStatus) adminLockStatus.textContent = "";
     if(adminStatus) adminStatus.textContent = "";
     if(!adminUnlocked()){
+      syncAdminLockView();
       startAdminPair();
       if(adminScanBtn) adminScanBtn.focus();
       return;
     }
     stopAdminPair();
-    if(adminTools) adminTools.hidden = true;
     renderAdminGames();
     try{
       await loadAdminCounts();
@@ -4737,6 +4775,8 @@ body.arcade-ready .easy-landing{display:none!important}
       if(adminStatus) adminStatus.textContent = "Stimmen konnten nicht geladen werden.";
     }
     syncAdminLockView();
+    adminPanel.classList.add("is-revealing");
+    window.setTimeout(() => adminPanel.classList.remove("is-revealing"), 800);
     if(adminSearch) adminSearch.focus();
   }
   function readAdminQrFromVideo(){
